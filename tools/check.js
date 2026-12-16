@@ -4,13 +4,16 @@
    2. every pair in every level pool: neutral, lowest ratio, at most MAXT tiles; goal salts are in their pool
    3. known formulas and names (hand-checked list)
    4. Name it: 4 different choices, the right name is one, every wrong one has a reason, no wrong one is also right
-   5. 2,000 random pools all fit */
+   5. 2,000 random pools all fit (and 2,000 with ❓ mystery metals)
+   6. Build the name: for every pair the right words are there and check out; every single trap is caught with the right slip
+   7. Mystery metals and paths: judge() on hand-made paths
+   8. Level ids, v1.0 star ids, order and mystery levels */
 const fs = require('fs'), path = require('path');
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const ionsFile = process.argv[3] || path.join(__dirname, '..', '..', 'questionbank', 'data', 'ions.json');
 const src = fs.readFileSync(file, 'utf8');
 const core = src.split('/*CORE-START*/')[1].split('/*CORE-END*/')[0];
-const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM};')();
+const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM,MYST,nameChips,joinName,gradeBuild,judge,poolPairs,rightToks,R,PRE,numeralOf,OLD_MINE,orderWhy};')();
 let fails = 0; const bad = m => { fails++; console.log('  ✗ ' + m); };
 
 console.log('1. Ions vs ions.json');
@@ -19,6 +22,7 @@ const norm = s => s.toLowerCase().replace(/\s+/g, '');
 const jAll = [...J.cations, ...J.anions, ...J.polyatomic];
 const jBy = {}; jAll.forEach(x => { jBy[x.formula] = x; });
 for (const I of Object.values(K.ION)) {
+  if (I.myst) continue;
   const j = jBy[I.id];
   if (!j) { bad(`${I.id} (${I.name}) is not in ions.json`); continue; }
   if (j.charge !== undefined && j.charge !== I.q && j.charge !== Math.abs(I.q)) bad(`${I.id} charge ${I.q} vs ${j.charge}`);
@@ -32,8 +36,8 @@ if (left.some(f => f !== 'H3O^+')) bad('unexpected ions left out: ' + left.join(
 console.log('2. Level pools');
 const pools = [...K.LEARN.map(l => ['Learn: ' + l.t, l]), ...K.MINE.filter(l => !l.random).map(l => ['Mine: ' + l.t, l])];
 for (const [t, l] of pools) {
-  for (const c of l.cat) for (const a of l.an) {
-    const C = K.ION[c], A = K.ION[a]; if (!C || !A) { bad(`${t}: unknown ${c}/${a}`); continue; }
+  for (const c of l.cat) for (const a of l.an) for (const C of (K.ION[c] && K.ION[c].myst ? K.ION[c].opts.map(o => K.ION[o]) : [K.ION[c]])) {
+    const A = K.ION[a]; if (!C || !A) { bad(`${t}: unknown ${c}/${a}`); continue; }
     if (!C.cat || A.cat) bad(`${t}: ${c}/${a} wrong side`);
     const cp = K.compound(C, A);
     if (cp.m * C.q + cp.n * A.q !== 0) bad(`${t}: ${cp.text} not neutral`);
@@ -44,6 +48,9 @@ for (const [t, l] of pools) {
   if (g.k === 'make' && !(l.cat.includes(g.c) && l.an.includes(g.a))) bad(`${t}: goal salt not in pool`);
   if (g.k === 'ion' && ![...l.cat, ...l.an].includes(g.ion)) bad(`${t}: goal ion not in pool`);
   if (g.k === 'type2' && !l.cat.some(c => K.ION[c].type2)) bad(`${t}: no Type II cation for goal`);
+  if (g.k === 'myst' && !l.cat.some(c => K.ION[c].myst)) bad(`${t}: no mystery metal for goal`);
+  if (g.k === 'order' && l.name) bad(`${t}: order level should not ask for names`);
+  if (g.k === 'order' && K.poolPairs(l.cat, l.an).length < 4) bad(`${t}: too few orders`);
 }
 
 console.log('3. Known formulas and names');
@@ -71,7 +78,7 @@ console.log('4. Name it choices (every playable pair)');
 /* names that would also be right: old -ous/-ic names (accepted in Naming & Formulas) */
 const OLD = { 'iron(II)': 'ferrous', 'iron(III)': 'ferric', 'copper(I)': 'cuprous', 'copper(II)': 'cupric', 'tin(II)': 'stannous', 'tin(IV)': 'stannic', 'lead(II)': 'plumbous', 'lead(IV)': 'plumbic', 'mercury(I)': 'mercurous', 'mercury(II)': 'mercuric', 'chromium(II)': 'chromous', 'chromium(III)': 'chromic', 'cobalt(II)': 'cobaltous' };
 let pairs = 0;
-const cats = Object.values(K.ION).filter(i => i.cat), ans = Object.values(K.ION).filter(i => !i.cat);
+const cats = Object.values(K.ION).filter(i => i.cat && !i.myst), ans = Object.values(K.ION).filter(i => !i.cat);
 for (const C of cats) for (const A of ans) {
   if (K.tilesFor(C, A) > K.MAXT) continue; pairs++;
   const cp = K.compound(C, A), q = K.nameQ(cp);
@@ -94,6 +101,64 @@ for (let i = 0; i < 2000; i++) {
   if (!p.cat.some(id => K.ION[id].type2) || !p.an.some(id => K.ION[id].poly)) { bad('pool mix ' + JSON.stringify(p)); break; }
   for (const c of p.cat) for (const a of p.an) if (K.tilesFor(K.ION[c], K.ION[a]) > K.MAXT) { bad('too big ' + c + a); i = 1e9; }
 }
+for (let i = 0; i < 2000; i++) {
+  const p = K.randomPool(true);
+  if (p.cat.length !== 3 || p.an.length !== 3 || !p.cat.some(id => K.ION[id].myst)) { bad('myst pool ' + JSON.stringify(p)); break; }
+  for (const c of p.cat) for (const a of p.an) for (const o of (K.ION[c].myst ? K.ION[c].opts : [c])) if (K.tilesFor(K.ION[o], K.ION[a]) > K.MAXT) { bad('myst too big ' + o + a); i = 1e9; }
+}
+console.log('  4,000 pools (2,000 with ❓ metals)');
+
+console.log('6. Build the name (every playable pair)');
+let built = 0, traps = 0;
+for (const C of cats) for (const A of ans) {
+  if (C.myst || K.tilesFor(C, A) > K.MAXT) continue;
+  const cp = K.compound(C, A), ch = K.nameChips(cp), right = K.rightToks(cp, ch); built++;
+  if (ch.length > 9) bad(`${cp.text}: ${ch.length} chips`);
+  if (K.joinName(right) !== cp.name || !K.gradeBuild(cp, right).ok) { bad(`${cp.text}: right words give "${K.joinName(right)}"`); continue; }
+  const tryIt = (toks, want, label) => { traps++; const g = K.gradeBuild(cp, toks), s = K.joinName(toks);
+    if (g.ok) { if (s !== cp.name) bad(`${cp.text}: "${s}" graded right (${label})`); return; }
+    if (s === cp.name) bad(`${cp.text}: right name "${s}" graded wrong`);
+    if (want && g.slip !== want) bad(`${cp.text}: "${s}" slip ${g.slip}, expected ${want} (${label})`);
+    if (!g.why) bad(`${cp.text}: no reason for "${s}"`); };
+  const [cw, nw, aw] = C.type2 ? right : [right[0], null, right[1]];
+  for (const k of ch) {
+    if (k.k === 'num' && C.type2 && k !== nw) tryIt([cw, k, aw], 'numeral-wrong', 'other numeral');
+    if (k.k === 'num' && !C.type2) tryIt([cw, k, aw], 'numeral-extra', 'extra numeral');
+    if (k.k === 'pre') tryIt(nw ? [cw, nw, k, aw] : [cw, k, aw], 'prefix', 'prefix');
+    if (k.k === 'an' && k !== aw) tryIt(nw ? [cw, nw, k] : [cw, k], null, 'anion ' + k.t);
+    if (k.k === 'amm') tryIt([k, aw], 'ammonia', 'ammonia');
+  }
+  if (C.type2) { tryIt([cw, aw], 'numeral-missing', 'no numeral'); tryIt([cw, aw, nw], 'numeral-place', 'numeral at end'); }
+  tryIt(nw ? [aw, cw, nw] : [aw, cw], 'order', 'anion first');
+  tryIt([cw], 'incomplete', 'one word');
+}
+console.log(`  ${built} pairs, ${traps} trap names checked`);
+
+console.log('7. Mystery metals and paths');
+const P = (o) => new Map(Object.entries(o));
+const JT = [
+  [{ 'Fe?': 1, 'Cl^-': 3 }, 'FeCl3', 'iron(III) chloride'], [{ 'Fe?': 1, 'Cl^-': 2 }, 'FeCl2', 'iron(II) chloride'], [{ 'Fe?': 1, 'Cl^-': 1 }, 'charge'],
+  [{ 'Fe?': 2, 'O^2-': 3 }, 'Fe2O3', 'iron(III) oxide'], [{ 'Fe?': 1, 'O^2-': 1 }, 'FeO', 'iron(II) oxide'], [{ 'Fe?': 2, 'O^2-': 2 }, 'ratio'], [{ 'Fe?': 1, 'O^2-': 3 }, 'charge'],
+  [{ 'Cu?': 2, 'O^2-': 1 }, 'Cu2O', 'copper(I) oxide'], [{ 'Cu?': 1, 'S^2-': 1 }, 'CuS', 'copper(II) sulfide'], [{ 'Sn?': 1, 'O^2-': 2 }, 'SnO2', 'tin(IV) oxide'],
+  [{ 'Pb?': 1, 'Cl^-': 4 }, 'PbCl4', 'lead(IV) chloride'], [{ 'Cr?': 2, 'O^2-': 3 }, 'Cr2O3', 'chromium(III) oxide'], [{ 'Fe?': 1, 'PO4^3-': 1 }, 'FePO4', 'iron(III) phosphate'],
+  [{ 'Fe?': 3, 'PO4^3-': 2 }, 'Fe3(PO4)2', 'iron(II) phosphate'], [{ 'Fe?': 1, 'Cu?': 1, 'Cl^-': 2 }, 'mixed'],
+  [{ 'Ca^2+': 1, 'Cl^-': 2 }, 'CaCl2', 'calcium chloride'], [{ 'Ca^2+': 1, 'Cl^-': 1 }, 'charge'], [{ 'Mg^2+': 2, 'O^2-': 2 }, 'ratio'], [{ 'Na^+': 2 }, 'same'], [{ 'Na^+': 1 }, 'one']];
+for (const [o, f, n] of JT) {
+  const v = K.judge(P(o));
+  if (n) { if (!v.ok || v.cp.text !== f || v.cp.name !== n) bad(`judge ${JSON.stringify(o)}: ${v.ok ? v.cp.text + ' ' + v.cp.name : v.slip}, expected ${f}`); }
+  else if (v.ok || v.slip !== f) bad(`judge ${JSON.stringify(o)}: ${v.ok ? 'ok' : v.slip}, expected ${f}`);
+  else if (!v.why) bad(`judge ${JSON.stringify(o)}: no reason`);
+}
+console.log(`  ${JT.length} paths; mystery metals: ${K.MYST.map(m => m + '? (' + K.ION[m + '?'].opts.join(', ') + ')').join(' · ')}`);
+
+console.log('8. Levels');
+const ids = K.MINE.map(l => l.id);
+if (new Set(ids).size !== ids.length || ids.some(x => !x)) bad('mine level ids: ' + ids);
+K.OLD_MINE.forEach(x => { if (!ids.includes(x)) bad('v1.0 level id gone: ' + x); });
+for (const l of [...K.LEARN, ...K.MINE, K.RUSH]) if (l.name && !['pick', 'build', undefined].includes(l.nm)) bad(l.t + ': nm ' + l.nm);
+console.log(`  ${K.LEARN.length} lessons, ${K.MINE.length} levels (${K.MINE.filter(l => l.goal.k === 'order').length} order, ${K.MINE.filter(l => l.show === 'bare').length} no-charge)`);
+const fc = K.compound(K.ION['Fe^3+'], K.ION['SO4^2-']);
+console.log('  sample chips for Fe2(SO4)3: ' + K.nameChips(fc).map(k => k.k === 'num' ? '(' + k.t + ')' : k.t).join(' | '));
 const sample = K.nameQ(K.compound(K.ION['Pb^4+'], K.ION['O^2-']));
 console.log('  sample Name it for PbO2: ' + sample.options.join(' | '));
 console.log(fails ? `\n${fails} problem(s)` : '\nAll checks passed');

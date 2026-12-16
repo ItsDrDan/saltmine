@@ -6,14 +6,33 @@
     "CHEM 3A": "Chapter 4 (ionic compounds: writing formulas and naming)",
     "CHEM 1A": "Chapter 2.7: Chemical Nomenclature (OpenStax)"
   },
-  "description": "Arcade game for ionic formulas and naming. Drag across touching ion tiles on a 6×6 mine (diagonals count) to build a neutral salt: one kind of cation and one kind of anion, charges adding to zero, in the lowest ratio (Ca²⁺ + 2 Cl⁻ → CaCl₂; 2 Al³⁺ + 3 O²⁻ → Al₂O₃). A live charge meter adds up the charges with Dr. Dan's double check, (cation charge)(cation #) + (anion charge)(anion #) = 0. Wrong tries cost nothing and explain the fix: charges that don't add to zero, a ratio that isn't reduced, or two kinds of cation or anion. After each new salt the student names it from 4 choices; every wrong choice is a real mistake with its reason (wrong, missing or extra Roman numeral, numeral read from a subscript, prefixes on an ionic name, chlorine vs chloride, -ate/-ite swaps, ammonia vs ammonium, anion first), and a wrong pick shows the class method card. Modes: Salt School (5 lessons: charges add to zero, swap-drop 1:2, big ratios and lowest terms, Roman numerals, polyatomic ions as units), Mine Levels (12 levels from Table Salt Tunnel to The Mother Lode, with goals, move limits and 3 stars) and Salt Rush (90 seconds with a new mix of ions, or 20 salts with the timer off). Type I and Type II metals, Green Sheet polyatomic ions, combos, hints, XP and badges, matched ItsDrDan videos, Present to class (naming questions). Deep links: ?course=3A, ?mode=learn|mine|rush, &level=N.",
-  "tags": ["arcade", "CHEM 1A", "CHEM 3A", "chemistry", "ionic compounds", "writing ionic formulas", "swap-drop", "criss-cross", "naming ionic compounds", "Roman numerals", "Type I", "Type II", "polyatomic ions", "Green Sheet", "nomenclature", "match game"],
-  "version": "1.0",
+  "description": "Arcade game for ionic formulas and naming. Drag across touching ion tiles on a 6×6 mine (diagonals count) to build a neutral salt: one kind of cation and one kind of anion, charges adding to zero, in the lowest ratio (Ca²⁺ + 2 Cl⁻ → CaCl₂; 2 Al³⁺ + 3 O²⁻ → Al₂O₃). A live charge meter adds up the charges with Dr. Dan's double check, (cation charge)(cation #) + (anion charge)(anion #) = 0. Wrong tries cost nothing and explain the fix: charges that don't add to zero, a ratio that isn't reduced, or two kinds of cation or anion. After each new salt the student names it: from 4 choices in early lessons, then by building the name from word tiles that include real traps (wrong, missing or extra Roman numeral, numeral read from a subscript, di-/tri- prefixes, chlorine vs chloride, -ate/-ite swaps, ammonia vs ammonium, anion first); every slip gets its reason and the class method card. Training wheels come off: tile names go, then charges go, and ❓ mystery-metal tiles (Fe, Cu, Sn, Pb, Cr) hide the charge so the student works it out from the anions and puts it in the name. 🧾 Order levels go name → formula. Modes: Salt School (8 lessons: charges add to zero, swap-drop 1:2, big ratios and lowest terms, Roman numerals, polyatomic ions as units, build the name, mystery metals, order up), Mine Levels (16 levels from Table Salt Tunnel to The Mother Lode, with goals, move limits or misses, and 3 stars) and Salt Rush (90 seconds with a new mix of ions, or 20 salts with the timer off). Type I and Type II metals, Green Sheet polyatomic ions, combos, hints, XP and badges, matched ItsDrDan videos, Present to class (naming questions). Deep links: ?course=3A, ?mode=learn|mine|rush, &level=N.",
+  "tags": [
+    "arcade",
+    "CHEM 1A",
+    "CHEM 3A",
+    "chemistry",
+    "ionic compounds",
+    "writing ionic formulas",
+    "swap-drop",
+    "criss-cross",
+    "naming ionic compounds",
+    "Roman numerals",
+    "Type I",
+    "Type II",
+    "polyatomic ions",
+    "Green Sheet",
+    "nomenclature",
+    "match game",
+    "formula from name",
+    "mystery metals"
+  ],
+  "version": "1.1",
   "status": "working",
   "provides": [
     {
-      "what": "Ion data with formula/name builders and a naming-mistake generator: compound(C, A) gives the lowest-ratio formula (brackets for polyatomic units) and name; nameQ(cp) gives the right name plus 3 wrong names, each a real slip with its reason and a slip code",
-      "where": "index.html (between CORE-START and CORE-END: CATIONS, ANIONS, SWAP, compound, nameQ, nameWhy, randomPool)",
+      "what": "Ion data with formula/name builders and naming-mistake tools: compound(C, A) gives the lowest-ratio formula and name; nameQ(cp) gives 3 wrong names with reasons; nameChips/gradeBuild build-the-name word tiles with slip codes; judge(counts) checks a set of ions (incl. ❓ mystery metals whose charge comes from the anions)",
+      "where": "index.html (between CORE-START and CORE-END: CATIONS, ANIONS, MYST, SWAP, WHY, compound, nameQ, nameChips, joinName, gradeBuild, judge, orderWhy, poolPairs, randomPool)",
       "use": "Copy the CORE block for any ionic naming or formula question; tools/check.js shows how to load it in Node and checks it against questionbank/data/ions.json"
     },
     {
