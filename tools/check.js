@@ -159,6 +159,10 @@ console.log('8. Levels');
 const ids = K.MINE.map(l => l.id);
 if (new Set(ids).size !== ids.length || ids.some(x => !x)) bad('mine level ids: ' + ids);
 K.OLD_MINE.forEach(x => { if (!ids.includes(x)) bad('v1.0 level id gone: ' + x); });
+/* v1.4: lesson progress is kept by lesson id, so a new lesson can go anywhere without moving old ticks */
+const lids = K.LEARN.map(l => l.id);
+if (new Set(lids).size !== lids.length || lids.some(x => !x)) bad('lesson ids: ' + lids);
+['zero', 'swap', 'ratio', 'roman', 'poly', 'build', 'myst', 'order', 'cov', 'acid', 'hyd', 'mix'].forEach(x => { if (!lids.includes(x)) bad('saved lesson id gone: ' + x); });
 for (const l of [...K.LEARN, ...K.MINE, K.RUSH]) if (l.name && !['pick', 'build', undefined].includes(l.nm)) bad(l.t + ': nm ' + l.nm);
 console.log(`  ${K.LEARN.length} lessons, ${K.MINE.length} levels (${K.MINE.filter(l => l.goal.k === 'order').length} order, ${K.MINE.filter(l => l.show === 'bare').length} no-charge)`);
 const fc = K.compound(K.ION['Fe^3+'], K.ION['SO4^2-']);
@@ -249,6 +253,12 @@ for (const cp of Object.values(K.HYD)) {
   const v3 = K.judge(new Map([[cp.C.id, cp.m], [cp.A.id, cp.n]])); if (!v3.ok || v3.cp.hyd) bad(`judge ${cp.text} no water should be the plain salt`);
 }
 if (K.judge(new Map([['H2O', 3]])).slip !== 'water-only') bad('water only');
+/* v1.4: a prefix in the salt part of a hydrate name gets a hydrate reason (hydrates do use a prefix, on hydrate) */
+{ const cp = K.HYD['Ca^2+|Cl^-'], ch = K.nameChips(cp), right = K.rightToks(cp, ch), di = ch.find(k => k.k === 'pre' && k.t === 'di');
+  const g = K.gradeBuild(cp, [right[0], di, ...right.slice(1)]); if (g.ok || g.slip !== 'prefix' || !/hydrate/.test(g.why)) bad('hydrate salt-part prefix: ' + (g.slip || 'ok') + ' ' + (g.why || ''));
+  const wt = ch.find(k => k.t === 'water'), g2 = K.gradeBuild(cp, [...right.slice(0, -1), wt, right[right.length - 1]]); if (g2.ok || g2.slip !== 'hyd-water') bad('two water words: ' + (g2.slip || 'ok'));
+  if (/only for covalent/.test(K.gradeBuild(K.compound(K.ION['Ca^2+'], K.ION['Cl^-']), [ch.find(k => k.t === 'di'), right[0], right[1]]).why)) bad('prefix reason says prefixes are only for covalent names (hydrates use one)'); }
+{ const v = K.judge(new Map([['Na^+', 1], ['Cl^-', 1], ['H2O', 2]])); if (v.why.length > 160) bad('hyd-none reason too long for the meter: ' + v.why.length + ' chars'); }
 if (K.judge(new Map([['Na^+', 1], ['Cl^-', 1], ['H2O', 2]])).slip !== 'hyd-none') bad('NaCl·2H2O should be hyd-none');
 if (K.judge(new Map([['Ca^2+', 1], ['Cl^-', 1], ['H2O', 2]])).slip !== 'charge') bad('CaCl·2H2O should be a charge slip');
 for (const l of [...K.LEARN, ...K.MINE].filter(l => l.hyd)) { const ps = K.hydPairs(l); if (ps.some(x => !x)) bad(l.t + ': unknown hydrate'); if (l.goal.k !== 'order') bad(l.t + ': hydrate levels must be order levels'); if (ps.length < 4) bad(l.t + ': only ' + ps.length); }

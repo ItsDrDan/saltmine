@@ -2,7 +2,7 @@
 
 Arcade game for CHEM 1A (OpenStax 2.7) and CHEM 3A (Ch 4). Live at https://itsdrdan.github.io/saltmine/
 
-Current version: 1.3
+Current version: 1.4
 
 Drag across touching ion tiles to build a neutral salt (one cation kind + one anion kind, charges add to zero, lowest ratio), then build its name from word tiles. Salt School (8 lessons) → Mine Levels (16) → Salt Rush (90 s).
 
@@ -12,6 +12,7 @@ Training wheels come off level by level: tile names go, then charges go (recall 
 - Check: `node tools/check.js` (needs the `questionbank` clone next to this repo). It checks every ion against `questionbank/data/ions.json`, 36 hand-checked formulas and names, the Name-it choices for every cation–anion pair, and random Rush pools. In the browser console, `audit()` runs the pool checks.
 
 ## Versions
+- v1.4 (2026-12-16): review fixes. Phones: the name panel grows below the board instead of scrolling inside it, its word tiles and Check ✓ never jump while tapping, the panel is no longer cut off, Start keeps Make it / Hint / Clear clear of Safari's bottom toolbar; "Your salts" hides a salt's name until you have named it; a drag starts fresh where the finger lands (a stray tapped tile no longer sticks to the path); hydrate levels deal half water tiles and reshuffle far less (Hydrate Orders 41% → ~12% of turns); switching level during a make no longer opens an old name panel; hints no longer show a ❓ metal's or a no-charge level's charges; lesson ticks saved by lesson id (v1.2 → v1.3 had shifted Metal or not?); clearer hydrate slips (prefix in the salt part, two water words, short not-a-hydrate reason); 💎 Big Crystal counts ions only; tour step for the Reference panel; check.js section 8 and 11 additions.
 - v1.3 (2026-12-16): hydrates for CHEM 1A: blue-ringed H₂O tiles, 13 real hydrates (≤8 tiles), name = salt + prefix + hydrate with traps; lesson 11 (formula orders, then name) and 2 levels (Crystal Cave, Hydrate Orders); 💧 Crystal Clear badge; water kept out of Salt Rush; check.js section 11.
 - v1.2 (2026-12-16): covalent zone (hexagon atom tiles, 53 real molecules, prefix names and traps), acid zone (H⁺ + anion, -ide/-ate/-ite acid rules and traps), Metal or Not? mixed levels; 3 new lessons, 7 new levels; ⬡ Prefix Pro and 🧪 Acid Ace badges; checks 9–10.
 - v1.1 (2026-12-16): build the name from word tiles (traps: wrong/missing/extra numeral, prefixes, -ine, -ate/-ite, ammonia, order); ❓ mystery metals (Fe?, Cu?, Sn?, Pb?, Cr?); 🧾 order levels (name → formula); levels hide names, then charges; 3 new lessons, 4 new levels; v1.0 stars move to level ids.

@@ -5,7 +5,7 @@
  Drag across touching ion tiles to build a neutral salt: one kind of cation + one kind
  of anion, charges add to zero, lowest ratio. Each new salt is then named (4 choices;
  the wrong ones are real naming mistakes, each with a reason).
- Modes: 🎓 Salt School (5 lessons) → ⛏️ Mine Levels (12) → ⏱️ Salt Rush (90 s).
+ Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) → ⏱️ Salt Rush (90 s). Version 1.4 (2026-12-16).
  Built from game-template.html (2026-12-16). Shared pieces: chemparse, tour.v2, track,
  present, icons, embed, party, methods.v1 (class method cards for naming).
  Ion list: copied from questionbank/data/ions.json (tools/check.js keeps it in step and
@@ -100,6 +100,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .floater b{display:block;font-size:15px;color:#ffe9a8;text-align:center}
 @keyframes floatup{0%{opacity:0;margin-top:10px}15%{opacity:1}100%{opacity:0;margin-top:-50px}}
 .ov{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:10px;background:#1d2430b8;border-radius:20px}
+.ov.top{align-items:flex-start}/* name panels grow down only, so the word tiles never move up under a finger */
 .ov .box{background:#fffefa;border-radius:18px;padding:14px 16px;max-width:440px;width:100%;max-height:100%;overflow:auto;box-shadow:0 10px 30px #0005;text-align:center}
 .ov h3{margin:2px 0 6px;font-size:22px;font-weight:900;line-height:1.15}
 .ov p{margin:6px 0;font-size:15px;text-align:left}
@@ -160,6 +161,10 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
  #practice{padding:12px 10px}.toprow h2{font-size:21px}.stat{min-width:60px;padding:4px 6px}.stat b{font-size:18px}.hud{gap:6px;margin:8px 0 6px}
  .goal{font-size:14px;flex-basis:100%;min-height:42px}.meter{font-size:13.5px;height:84px;padding:4px 10px;line-height:1.3}.meter .ch{padding:1px 8px}.nopt{font-size:14.5px}}
 @media(max-width:380px){.nopts{grid-template-columns:1fr}.nopt{min-height:46px}}
+/* phones: a panel taller than the board grows down over the buttons (no scroll box inside a small board) */
+@media(max-width:700px){.ov{bottom:auto;min-height:100%}.ov .box{max-height:none}}
+/* the answer slot keeps room for two rows of words + the preview, so the word tiles and Check ✓ never jump while tapping */
+.bslot{min-height:96px;align-content:center}@media(max-width:480px){.bslot{min-height:144px}.bslot .tk{min-height:36px}.bslot .prev{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
@@ -307,14 +312,14 @@ function chargeWhy(cp){const {C,A,m,n}=cp,neg=n*Math.abs(A.q);
  return `In ${cp.html}, ${n} ${ionH(A)} ${n>1?'give':'gives'} ${neg}−, so ${m>1?m+' '+C.sym+' share '+neg+'+ and each '+C.sym+' is':C.sym+' is'} <b>${C.q}+</b>: ${C.name}.`}
 function nameWhy(cp){if(cp.hyd)return `${nameWhy(cp.base)} Then the water: ${cp.hyd} H<sub>2</sub>O → <b>${hydName(cp.hyd)}</b>.`;if(cp.cov)return covWhy(cp);if(cp.acid)return acidWhy(cp);const {C,A}=cp;
  const c=C.type2?`${cap(baseName(C))} can have more than one charge. ${chargeWhy(cp)}`:C.id==='NH4^+'?`NH<sub>4</sub><sup>+</sup> is <b>ammonium</b>.`:`${cap(C.name)} always has a ${C.q}+ charge (${FIXED_WHY[C.sym]||'fixed charge'}), so no Roman numeral.`;
- const a=A.poly?`${ionH(A)} keeps its Green Sheet name: <b>${A.name}</b>.`:`The anion ${A.el} becomes <b>${A.name}</b> (-ide).`;
+ const a=A.poly?`${ionH(A)} keeps its Green Sheet name: <b>${A.name}</b>.`:`As an anion, ${A.el} becomes <b>${A.name}</b> (-ide).`;
  return `${c} ${a}`}
 /* Reasons for each naming slip (used by Name it choices and by Build the name) */
 const WHY={missing:cp=>`${cap(baseName(cp.C))} can have more than one charge, so its name needs a Roman numeral. ${chargeWhy(cp)}`,
  wrongNum:(cp,v)=>v===cp.n&&v!==(OTHERQ[cp.C.sym]||[]).find(x=>x!==numeralOf(cp.C))?`The Roman numeral is the metal's charge, not a subscript. ${chargeWhy(cp)}`:`The Roman numeral is the metal's own charge. ${chargeWhy(cp)}`,
  extra:cp=>`${cap(cp.C.name)} always has a ${cp.C.q}+ charge (${FIXED_WHY[cp.C.sym]||'fixed charge'}), so it gets no Roman numeral.`,
  ammonia:()=>'Ammonia is NH<sub>3</sub>, a neutral molecule. The NH<sub>4</sub><sup>+</sup> ion is <b>ammonium</b>.',
- prefix:()=>'Prefixes like di- and tri- are only for covalent (nonmetal + nonmetal) names. Ionic names never count the ions: the charges set the ratio.',
+ prefix:()=>'Ionic names never count the ions with prefixes like di- or tri-: the charges set the ratio. Prefixes that count atoms are for covalent (nonmetal + nonmetal) names.',
  ide:cp=>`${cap(cp.A.el)} is the element. As an anion it ends in -ide: <b>${cp.A.name}</b>.`,
  anion:(cp,w)=>{const f=((SWAP[cp.A.name]||[]).find(x=>x[0]===w)||[])[1];return `${cap(w)} is ${f?fH(f):'a different ion'}. This salt has ${ionH(cp.A)}, which is <b>${cp.A.name}</b>.`},
  order:()=>'Name the cation first, then the anion.'};
@@ -374,13 +379,13 @@ function gradeBuild(cp,toks){if(cp.hyd)return gradeHyd(cp,toks);if(cp.cov)return
 function chipsHyd(cp){const n=cp.hyd,ch=nameChips(cp.base),add=(t,k)=>{if(!ch.some(c=>c.t===t&&c.k===k))ch.push({t,k})};
  add(PRE[n],'pre');add(PRE[n===1?2:n-1],'pre');add('hydrate','hy');add('water','hy');return ch}
 function gradeHyd(cp,toks){const n=cp.hyd;if(joinName(toks)===cp.name)return {ok:true};const r=(slip,why)=>({ok:false,slip,why});
- const h=toks.findIndex(k=>k.k==='hy');
+ const h=toks.findIndex(k=>k.k==='hy');if(toks.filter(k=>k.k==='hy').length>1)return r('hyd-water',`Use one water word: <b>hydrate</b>. ${n} H<sub>2</sub>O → <b>${hydName(n)}</b>.`);
  if(h<0)return r('hyd-missing',`${cp.html} has water in its crystal, so the name ends with the water part: ${n} H<sub>2</sub>O → <b>${hydName(n)}</b>.`);
  if(h<toks.length-1)return r('order','Name the salt first, then the water part (prefix + hydrate) last.');
  if(toks[h].t==='water')return r('hyd-water',`Waters in a crystal are named <b>-hydrate</b>, not “water”: ${n} H<sub>2</sub>O → <b>${hydName(n)}</b>.`);
  const p=h>0&&toks[h-1].k==='pre'?toks[h-1]:null,salt=toks.slice(0,p?h-1:h);
  if(!salt.length)return r('incomplete','Name the salt first, then the waters.');
- const g=gradeBuild(cp.base,salt);if(!g.ok)return g;
+ const g=gradeBuild(cp.base,salt);if(!g.ok)return g.slip==='prefix'?r('prefix',`No prefixes in the salt part: the charges set its ratio. The only prefix goes on <b>hydrate</b>, to count the waters: <b>${hydName(n)}</b>.`):g;
  if(!p)return r('hyd-prefix',`Count the waters with a prefix: ${n} H<sub>2</sub>O → <b>${hydName(n)}</b>${n===1?' (mono- is used here)':''}.`);
  if(p.t!==PRE[n])return r('hyd-prefix',`${cp.html} has <b>${n}</b> H<sub>2</sub>O, so it is <b>${hydName(n)}</b> (${PRE[n]}- = ${n}).`);
  return r('other',`The name is <b>${cp.name}</b>.`)}
@@ -429,7 +434,7 @@ const fmtQ=q=>Number.isInteger(q)?String(q):q.toFixed(2).replace(/0+$/,'');
 function judge(cnt){if(cnt.has('H2O')){const w=cnt.get('H2O'),c2=new Map(cnt);c2.delete('H2O');
   if(!c2.size)return {cnt,ok:false,net:0,slip:'water-only',why:'That is only water. A hydrate is a salt with water molecules in its crystal: link the salt’s ions and its waters.',nudge:'Add a salt’s ions.'};
   const v=judge(c2);v.cnt=cnt;if(!v.ok)return v;const hc=HYD[v.cp.key];
-  if(!hc)return Object.assign(v,{ok:false,slip:'hyd-none',why:`${v.cp.html} is not one of the hydrates in this mine. Hydrates here: ${Object.values(HYD).map(c=>c.html).join(', ')}.`,nudge:'Try a salt that forms a hydrate.'});
+  if(!hc)return Object.assign(v,{ok:false,slip:'hyd-none',why:`${v.cp.html} is not one of the hydrates in this game. Check the order: link that salt’s ions plus its H<sub>2</sub>O tiles.`,nudge:'Try a salt that forms a hydrate.'});
   if(hc.hyd!==w)return Object.assign(v,{ok:false,slip:'hyd-count',why:`${v.cp.html} crystallizes with ${hc.hyd} water${hc.hyd>1?'s':''}: ${hc.html} (${hc.name}). You linked ${w}.`,nudge:`Use ${hc.hyd} H<sub>2</sub>O.`});
   v.cp=Object.assign({},hc,{tc:v.cp.tc,ta:v.cp.ta});return v}
  if([...cnt.keys()].some(i=>ION[i].atom)){const ids=[...cnt.keys()];if(!ids.some(i=>ION[i].cat))return judgeCov(cnt);
@@ -468,29 +473,29 @@ const hydPairs=l=>l.hyd.map(k=>HYD[k]),hydIons=l=>{const c=new Set(),a=new Set()
 const levelAtoms=l=>[...new Set((l.mol||[]).flatMap(f=>[MOLS[f].C.id,MOLS[f].A.id]).concat(l.at||[]))];
 /* Level pools (ids). show: full (formula, charge, name) · charge (no names) · bare (no charges). nm: pick (4 choices) or build (word tiles) */
 const LEARN=[
- {t:'Charges add to zero',cat:['Na^+','K^+'],an:['Cl^-','Br^-'],goal:{k:'count',n:3},name:false,video:'swap',
+ {id:'zero',t:'Charges add to zero',cat:['Na^+','K^+'],an:['Cl^-','Br^-'],goal:{k:'count',n:3},name:false,video:'swap',
   coach:'A salt is neutral: its charges add to <b>zero</b>. Na<sup>+</sup> (+1) and Cl<sup>−</sup> (−1) make NaCl. <b>Drag</b> from a cation (square) to a touching anion (circle). Diagonals count.'},
- {t:'Swap-drop: 1 to 2',cat:['Ca^2+','Mg^2+'],an:['Cl^-','F^-'],goal:{k:'count',n:3},name:false,video:'swap',
+ {id:'swap',t:'Swap-drop: 1 to 2',cat:['Ca^2+','Mg^2+'],an:['Cl^-','F^-'],goal:{k:'count',n:3},name:false,video:'swap',
   coach:'Ca<sup>2+</sup> is +2 and Cl<sup>−</sup> is −1, so one Ca<sup>2+</sup> needs <b>two</b> Cl<sup>−</sup>: (2+)(1) + (1−)(2) = 0 → CaCl<sub>2</sub>. Drag through all three tiles in one path.'},
- {t:'Big ratios, lowest terms',cat:['Al^3+','Mg^2+'],an:['O^2-','Cl^-'],goal:{k:'make',c:'Al^3+',a:'O^2-',n:1},name:false,video:'swap',
+ {id:'ratio',t:'Big ratios, lowest terms',cat:['Al^3+','Mg^2+'],an:['O^2-','Cl^-'],goal:{k:'make',c:'Al^3+',a:'O^2-',n:1},name:false,video:'swap',
   coach:'Swap-drop: Al<sup>3+</sup> and O<sup>2−</sup> → Al<sub>2</sub>O<sub>3</sub>, so link 2 Al<sup>3+</sup> and 3 O<sup>2−</sup>. Formulas use the <b>lowest</b> ratio: MgO, not Mg<sub>2</sub>O<sub>2</sub>.'},
- {t:'Roman numerals',cat:['Fe^2+','Fe^3+'],an:['Cl^-','O^2-'],goal:{k:'count',n:3},name:true,video:'name',
+ {id:'roman',t:'Roman numerals',cat:['Fe^2+','Fe^3+'],an:['Cl^-','O^2-'],goal:{k:'count',n:3},name:true,video:'name',
   coach:'Iron can be +2 or +3. The tile shows the charge, and the name says it with a Roman numeral: Fe<sup>3+</sup> is iron(III). Now you <b>name</b> each new salt.'},
- {t:'Polyatomic ions are units',cat:['Ca^2+','NH4^+'],an:['OH^-','NO3^-','SO4^2-'],goal:{k:'count',n:4},name:true,video:'poly',
+ {id:'poly',t:'Polyatomic ions are units',cat:['Ca^2+','NH4^+'],an:['OH^-','NO3^-','SO4^2-'],goal:{k:'count',n:4},name:true,video:'poly',
   coach:'A polyatomic ion is <b>one tile</b>, one unit. Never change the numbers inside it. Two of a unit get brackets: Ca(OH)<sub>2</sub>.'},
- {t:'Build the name',cat:['Na^+','Ca^2+','Fe^3+'],an:['Cl^-','O^2-'],goal:{k:'count',n:3},name:true,nm:'build',video:'name',
+ {id:'build',t:'Build the name',cat:['Na^+','Ca^2+','Fe^3+'],an:['Cl^-','O^2-'],goal:{k:'count',n:3},name:true,nm:'build',video:'name',
   coach:'Now you <b>build</b> each name from word tiles: tap them in order, then <b>Check ✓</b>. Some tiles are traps: a Roman numeral a metal doesn’t need, a prefix like di-, or chlorine instead of chlor<b>ide</b>.'},
- {t:'Mystery metals',cat:['Fe?','Cu?'],an:['Cl^-','O^2-'],goal:{k:'count',n:3},name:true,nm:'build',show:'charge',video:'name',
+ {id:'myst',t:'Mystery metals',cat:['Fe?','Cu?'],an:['Cl^-','O^2-'],goal:{k:'count',n:3},name:true,nm:'build',show:'charge',video:'name',
   coach:'A <b>?</b> tile hides the metal’s charge. Iron is 2+ or 3+, so <b>count the anions</b>: Fe + 3 Cl<sup>−</sup> is 3−, so Fe is 3+ → FeCl<sub>3</sub>, iron(III) chloride. Fe + 2 Cl<sup>−</sup> works too: iron(II) chloride. Names are off now.'},
- {t:'Order up!',cat:['Na^+','Ca^2+','Al^3+','Fe^3+'],an:['Cl^-','O^2-'],goal:{k:'order',n:4},name:false,show:'charge',video:'swap',
+ {id:'order',t:'Order up!',cat:['Na^+','Ca^2+','Al^3+','Fe^3+'],an:['Cl^-','O^2-'],goal:{k:'order',n:4},name:false,show:'charge',video:'swap',
   coach:'Now the other way. An <b>order</b> gives you a <b>name</b>; you build its formula. Calcium chloride: Ca<sup>2+</sup> and Cl<sup>−</sup> → CaCl<sub>2</sub>. Iron(III) means Fe<sup>3+</sup>. Only the ordered salt counts.'},
- {t:'Nonmetals share',mol:['CO','CO2','NO','NO2','SO2','SO3'],goal:{k:'count',n:3},name:true,nm:'build',noun:'molecules',video:'cov',
+ {id:'cov',t:'Nonmetals share',mol:['CO','CO2','NO','NO2','SO2','SO3'],goal:{k:'count',n:3},name:true,nm:'build',noun:'molecules',video:'cov',
   coach:'Hexagon tiles are <b>atoms</b>. Two nonmetals share electrons, so there are no charges: link atoms into a real molecule. Covalent names <b>count atoms with prefixes</b>: CO<sub>2</sub> is carbon <b>di</b>oxide. The first element gets a prefix only if there are 2 or more; the second always gets one, even mono-: CO is carbon <b>mon</b>oxide.'},
- {t:'Acids in water',cat:['H^+'],an:['Cl^-','SO4^2-','NO3^-','SO3^2-'],goal:{k:'count',n:4},name:true,nm:'build',noun:'acids',video:'acid',
+ {id:'acid',t:'Acids in water',cat:['H^+'],an:['Cl^-','SO4^2-','NO3^-','SO3^2-'],goal:{k:'count',n:4},name:true,nm:'build',noun:'acids',video:'acid',
   coach:'H<sup>+</sup> + an anion in water is an <b>acid</b>. Charges still add to zero: SO<sub>4</sub><sup>2−</sup> takes 2 H<sup>+</sup> → H<sub>2</sub>SO<sub>4</sub>. Names: <b>-ide → hydro-…-ic acid</b> (HCl, hydrochloric acid) · <b>-ate → -ic acid</b> (H<sub>2</sub>SO<sub>4</sub>, sulfuric acid) · <b>-ite → -ous acid</b> (H<sub>2</sub>SO<sub>3</sub>, sulfurous acid).'},
- {t:'Hydrates',hyd:['Li^+|Cl^-','Ca^2+|Cl^-','Ca^2+|SO4^2-','Cu^2+|NO3^-'],goal:{k:'order',n:3},tk:'formula',name:true,nm:'build',noun:'hydrates',video:'hyd',
+ {id:'hyd',t:'Hydrates',hyd:['Li^+|Cl^-','Ca^2+|Cl^-','Ca^2+|SO4^2-','Cu^2+|NO3^-'],goal:{k:'order',n:3},tk:'formula',name:true,nm:'build',noun:'hydrates',video:'hyd',
   coach:'Some salts trap <b>water molecules</b> in their crystals: a <b>hydrate</b>. The pale tiles with a blue ring are H<sub>2</sub>O. Link the salt’s ions <b>plus</b> its waters: CaCl<sub>2</sub>·2H<sub>2</sub>O is Ca<sup>2+</sup> + 2 Cl<sup>−</sup> + 2 H<sub>2</sub>O. Name the salt as usual, then count the waters with a prefix + <b>hydrate</b>: calcium chloride <b>di</b>hydrate.'},
- {t:'Metal or not?',cat:['Na^+','Mg^2+'],mol:['CO2','NO2','SO2'],at:['at:Cl'],goal:{k:'count',n:4},name:true,nm:'build',mixed:true,noun:'compounds',video:'bond',
+ {id:'mix',t:'Metal or not?',cat:['Na^+','Mg^2+'],mol:['CO2','NO2','SO2'],at:['at:Cl'],goal:{k:'count',n:4},name:true,nm:'build',mixed:true,noun:'compounds',video:'bond',
   coach:'First question every time: <b>is there a metal?</b> Metal + nonmetal → <b>ionic</b>: charges, no prefixes (Mg + 2 Cl → MgCl<sub>2</sub>, magnesium chloride). Two nonmetals → <b>covalent</b>: prefixes (CO<sub>2</sub>, carbon dioxide).'}];
 /* Training wheels come off as you go: names (full) → no names (charge) → no charges (bare); ❓ mystery metals; 🧾 orders */
 const MINE=[
@@ -547,7 +552,8 @@ const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in orde
  ['#lvRow','Levels. Later ones take the training wheels off: first the names go, then the charges, and ❓ tiles hide a metal’s charge. Then come covalent molecules (hexagon atom tiles, prefixes), acids and hydrates (blue-ringed water tiles).'],
  ['#boardwrap','Drag across touching ions to make a salt. Diagonals count. You can also tap tiles one at a time. Then build its name from word tiles.'],
  ['#meter','This adds up the charges. A salt is neutral, so the total must be 0.'],
- ['#actRow','Make it ✓ makes your salt. 💡 Hint makes a salt glow (half points).'],['#hud','Your score, combo, moves left and goal. On 🧾 order levels the goal shows a name: build that formula.'],['#journey','Your XP, level and badges.']];
+ ['#actRow','Make it ✓ makes your salt. 💡 Hint makes a salt glow (half points).'],['#hud','Your score, combo, moves left and goal. On 🧾 order levels the goal shows a name: build that formula.'],
+ ['#refPanel','Reference: the ions in this mine, the naming rules and Dr. Dan’s method cards. On no-charge levels you can peek at the charges here.'],['#journey','Your XP, level and badges.']];
 const W=6,H=6;
 const CAT_COL=['#ffb3a7','#ffd38f','#f7b0d2','#ffc8a2','#f4c27a','#e9b3f0'],AN_COL=['#9fd3f5','#a8e6cf','#c9b8f5','#b8e3ea','#d6e98f','#f3d0a6','#c4d0dc'];
 
@@ -574,13 +580,15 @@ function sfx(k,n){if(!SND)return;try{if(k==='tick')tone(392*Math.pow(2,Math.min(
  else if(k==='bad')tone(150,.2,'sawtooth',.025);else if(k==='ding'){tone(880,.15,'sine',.06);tone(1320,.22,'sine',.05,.08)}
  else if(k==='win')[0,4,7,12,16,19].forEach((s,i)=>tone(523*Math.pow(2,s/12),.25,'triangle',.06,i*.09))}catch(e){}}
 /* ---------- journey (XP, badges) ---------- */
-const JK=GAME_KEY+'-journey',jBlank=()=>({v:2,xp:0,correct:0,best:0,names:0,big:0,t2:0,paren:0,orders:0,myst:0,cov:0,acid:0,hyd:0,learn:{},mine:{},rush:0,badges:{}});
+const JK=GAME_KEY+'-journey',jBlank=()=>({v:3,xp:0,correct:0,best:0,names:0,big:0,t2:0,paren:0,orders:0,myst:0,cov:0,acid:0,hyd:0,learn:{},mine:{},rush:0,badges:{}});
 let J=jBlank();try{const o=JSON.parse(localStorage.getItem(JK)||'{}');J=Object.assign(jBlank(),o);
  /* v1.0 kept stars by level number: move them to level ids */
- if(!o.v&&o.xp!=null){const m={};Object.keys(J.mine).forEach(k=>{m[OLD_MINE[k]||k]=J.mine[k]});J.mine=m;J.v=2;if(ui.lv&&ui.lv.mine!=null){ui.lv.mine=Math.max(0,MINE.findIndex(l=>l.id===OLD_MINE[ui.lv.mine]));saveUI()}localStorage.setItem(JK,JSON.stringify(J))}}catch(e){}
+ if(!o.v&&o.xp!=null){const m={};Object.keys(J.mine).forEach(k=>{m[OLD_MINE[k]||k]=J.mine[k]});J.mine=m;J.v=2;if(ui.lv&&ui.lv.mine!=null){ui.lv.mine=Math.max(0,MINE.findIndex(l=>l.id===OLD_MINE[ui.lv.mine]));saveUI()}}
+ /* v1.0–v1.3 kept lessons by number: move them to lesson ids (v1.2 had Metal or not? at 11, before Hydrates came in) */
+ if(J.v<3&&o.xp!=null){const L={},v12=J.learn[10]&&!J.learn[11]&&!J.hyd;Object.keys(J.learn).forEach(k=>{const l=v12&&+k===10?LEARN.find(x=>x.id==='mix'):LEARN[k];if(l&&J.learn[k])L[l.id]=1});J.learn=L;J.v=3;localStorage.setItem(JK,JSON.stringify(J))}}catch(e){}
 const BADGES=[['first','🧂 First Salt','Make a salt',j=>j.correct>=1],['ten','🔟 Ten Salts','10 on your own',j=>j.correct>=10],['fifty','🏅 Fifty Salts','50 on your own',j=>j.correct>=50],
  ['names','🏷️ Name Pro','15 names right first try',j=>j.names>=15],['big','💎 Big Crystal','Make a 5-ion salt',j=>j.big>=1],['t2','🔢 Numeral Master','10 Roman-numeral salts',j=>j.t2>=10],
- ['paren','🧱 Bracket Boss','Make a salt with ( )',j=>j.paren>=1],['school','🎓 Graduate','Finish Salt School',j=>LEARN.every((_,i)=>j.learn[i])],
+ ['paren','🧱 Bracket Boss','Make a salt with ( )',j=>j.paren>=1],['school','🎓 Graduate','Finish Salt School',j=>LEARN.every(l=>j.learn[l.id])],
  ['stars','⭐ Three Stars','3 stars on a level',j=>Object.values(j.mine).some(s=>s>=3)],['allmine','⛏️ Mother Lode','Clear all '+MINE.length+' levels',j=>MINE.every(l=>j.mine[l.id])],
  ['orders','🧾 Order Up!','10 orders right first try',j=>j.orders>=10],['myst','🕵️ Charge Detective','10 salts with a ❓ metal',j=>j.myst>=10],
  ['bare','🧠 No Training Wheels','3 stars on a no-charge level',j=>MINE.some(l=>l.show==='bare'&&j.mine[l.id]>=3)],
@@ -596,8 +604,10 @@ function track(o){try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,cour
 
 /* ---------- board ---------- */
 const pct=x=>(x*100/6)+'%',same=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1],adj=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))===1,idxIn=(s,p)=>s.findIndex(q=>same(q,p));
-function spawnIon(){let net=0;for(const row of S.grid)for(const t of row)if(t)net+=ION[t.ion].q;
- const pAn=Math.max(.3,Math.min(.7,.5+net*.03)),side=!S.pool.cat.length?S.pool.an:!S.pool.an.length?S.pool.cat:Math.random()<pAn?S.pool.an:S.pool.cat,w=side.map(id=>S.bias[id]||1),tot=w.reduce((a,b)=>a+b,0);
+/* hydrate levels: half the new tiles are water (a hydrate needs 1 to 5 of them), the rest are ions */
+function spawnIon(){if(S.def&&S.def.hyd&&Math.random()<.5)return 'H2O';let net=0;for(const row of S.grid)for(const t of row)if(t)net+=ION[t.ion].q;
+ const an=S.def&&S.def.hyd?S.pool.an.filter(id=>id!=='H2O'):S.pool.an;
+ const pAn=Math.max(.3,Math.min(.7,.5+net*.03)),side=!S.pool.cat.length?an:!an.length?S.pool.cat:Math.random()<pAn?an:S.pool.cat,w=side.map(id=>S.bias[id]||1),tot=w.reduce((a,b)=>a+b,0);
  let x=Math.random()*tot;for(let i=0;i<side.length;i++){x-=w[i];if(x<=0)return side[i]}return side[side.length-1]}
 const newTile=()=>({id:++S.idc,ion:spawnIon()});
 /* what a tile shows: bare levels hide charges (❓ metals always show ?) */
@@ -635,8 +645,8 @@ function shuffleBoard(){const all=[];for(const row of S.grid)for(const t of row)
  for(let k=0;k<40;k++){const s=shuf(all);for(let r=0;r<H;r++)for(let c=0;c<W;c++)S.grid[r][c]=s[r*W+c];if(findMove())return true}
  for(let k=0;k<60;k++){for(let r=0;r<H;r++)for(let c=0;c<W;c++){const old=S.grid[r][c];if(old&&EL.has(old.id)){EL.get(old.id).remove();EL.delete(old.id)}S.grid[r][c]=null}
   for(let r=0;r<H;r++)for(let c=0;c<W;c++){const t=newTile();t.spawn=r-H;S.grid[r][c]=t}if(findMove())return true}return false}
-function ensureMove(){if(!findMove()){shuffleBoard();sync();S.msg='🔀 No salt could form, so the mine was reshuffled.';S.msgK='';meter()}
- const gp=goalPair();if(gp&&!goalDone()){const m=findMove(gp);if(m&&m.cp.key===gp)S.noGoal=0;else{S.noGoal++;const g=S.def.goal;S.bias[g.c]=S.bias[g.a]=Math.min(4,1.8*Math.pow(1.3,S.noGoal))}}}
+function ensureMove(){let sh=false;if(!findMove()){shuffleBoard();sync();sh=true}
+ const gp=goalPair();if(gp&&!goalDone()){const m=findMove(gp);if(m&&m.cp.key===gp)S.noGoal=0;else{S.noGoal++;const g=S.def.goal;S.bias[g.c]=S.bias[g.a]=Math.min(4,1.8*Math.pow(1.3,S.noGoal))}}return sh}
 
 /* ---------- selection ---------- */
 function evaluate(sel){const cnt=new Map();sel.forEach(([r,c])=>{const id=S.grid[r][c].ion;cnt.set(id,(cnt.get(id)||0)+1)});return judge(cnt)}
@@ -651,10 +661,10 @@ function meter(){const m=$('meter');
  const coach=S.mode!=='rush',take=willTake(v);
  const net=v.cov?(v.ok?'Molecule ✓':'No charges'):v.myst?`${v.myst.sym} = ${v.ok?v.C.q+'+':'?'}`:'Charge '+(v.net===0?'0':(v.net>0?'+':'−')+Math.abs(v.net));
  let tail='';if(take)tail=`<span class="nudge">✓ ${v.cov?'Real molecule: ':v.myst?`${v.myst.sym} is ${v.C.q}+ here, so `:'Neutral: '}${v.cp.html}. ${S.dragging?'Let go to make it.':'Tap <b>Make it ✓</b> (or the last tile again).'}</span>`;
- else if(v.ok&&isOrder())tail=`<span class="nudge">Neutral, but ${v.cp.html} is not the order.</span>`;
+ else if(v.ok&&isOrder())tail=`<span class="nudge">${v.cov?'Real molecule':'Neutral'}, but ${v.cp.html} is not the order.</span>`;
  else if(S.sel.length>1&&coach&&v.nudge)tail=`<span class="nudge">${v.nudge}</span>`;
  m.className='meter'+(take?' ok':'');m.innerHTML=chips+`<span class="net">${net}</span>`+tail}
-function defaultTip(){if(!S.playing)return 'Press <b>Start ▶</b> to begin.';if(isOrder()&&S.ticket)return `🧾 Order: build <b>${tkShow()}</b>.`;
+function defaultTip(){if(!S.playing)return 'Press <b>Start ▶</b> to begin.';if(S.nq)return `✍️ Name <b>${S.nq.cp.html}</b>, then keep mining.`;if(isOrder()&&S.ticket)return `🧾 Order: build <b>${tkShow()}</b>.`;
  if(S.def.mixed)return 'Metal + nonmetal → ionic (charges). Two nonmetals (hexagons) → covalent (prefixes).';if(S.def.mol)return 'Two nonmetals share electrons: link atoms into a real molecule.';
  return S.show==='bare'?'No charges on the tiles: recall them, then link a neutral salt.':'Drag across touching ions (diagonals count). The charges must add to <b>0</b>.'}
 function drawSel(){const ids=new Set(S.sel.map(([r,c])=>S.grid[r][c]&&S.grid[r][c].id)),ok=S.sel.length>1&&willTake(evaluate(S.sel));
@@ -665,7 +675,7 @@ function clearHint(){EL.forEach(el=>el.classList.remove('hintg'))}
 /* one tap / pointer-down step. Returns what the press was, for the pointer-up rule */
 function selectStep(p){const sel=S.sel,i=idxIn(sel,p),last=sel[sel.length-1],f={onLast:false,onSingle:false};
  if(i>=0){f.onLast=i===sel.length-1&&sel.length>=2;f.onSingle=sel.length===1;sel.length=i+1}
- else if(last&&adj(last,p)&&sel.length<10){sel.push(p);sfx('tick')}
+ else if(last&&adj(last,p)&&sel.length<10){sel.push(p);f.ext=true;sfx('tick')}
  else{S.sel=[p];sfx('tick')}
  if(S.msg){S.msg='';S.msgK=''}drawSel();return f}
 function tapCell(p){if(!S.playing||S.lock)return;const f=selectStep(p);if(f.onLast)submit();else if(f.onSingle){S.sel=[];drawSel()}}
@@ -674,7 +684,9 @@ function cellAt(e,strict){const rc=$('board').getBoundingClientRect(),x=(e.clien
 {const bd=$('board');let flags=null;
  bd.addEventListener('pointerdown',e=>{if(!S.playing||S.lock||e.button>0)return;const p=cellAt(e,false);if(!p)return;e.preventDefault();ac();
   try{bd.setPointerCapture(e.pointerId)}catch(x){}S.dragging=true;S.moved=false;S.kf=p;flags=selectStep(p)});
- bd.addEventListener('pointermove',e=>{if(!S.dragging)return;e.preventDefault();const p=cellAt(e,true);if(!p)return;const sel=S.sel,last=sel[sel.length-1];if(!last||same(p,last))return;
+ bd.addEventListener('pointermove',e=>{if(!S.dragging)return;if(!S.playing||S.lock){S.dragging=false;return}e.preventDefault();const p=cellAt(e,true);if(!p)return;let sel=S.sel,last=sel[sel.length-1];if(!last||same(p,last))return;
+  /* a tap next to the path adds on to it, but a drag starts fresh where the finger went down */
+  if(flags&&flags.ext){flags.ext=false;S.sel=sel=[last]}
   if(sel.length>=2&&same(p,sel[sel.length-2])){sel.pop();S.moved=true;drawSel();return}
   if(adj(last,p)&&idxIn(sel,p)<0&&sel.length<10){sel.push(p);S.moved=true;sfx('tick');drawSel()}});
  const up=e=>{if(!S.dragging)return;S.dragging=false;if(e.type==='pointercancel'){drawSel();return}
@@ -696,49 +708,56 @@ function bad(v){S.combo=0;if(!S.slip)S.slip=v.slip;if(isOrder())S.miss++;sfx('ba
  S.sel=[];S.msg='🔎 '+v.why;S.msgK='bad';drawSel();sr(v.why);hud()}
 function goalHit(cp){const g=S.def.goal;switch(g.k){case 'count':case 'rush':case 'order':return 1;case 'make':return cp.C.id===g.c&&cp.A.id===g.a?1:0;case 'ion':return(cp.C.id===g.ion||cp.tc===g.ion||cp.A.id===g.ion)?1:0;case 'type2':return cp.C.type2?1:0;case 'myst':return cp.tc?1:0}return 0}
 function goalDone(){const g=S.def.goal;if(g.k==='score')return S.score>=g.n;if(g.k==='rush')return !S.timerOn&&S.prog>=g.n;return S.prog>=g.n}
-function make(cp,path){S.lock=true;const clean=!S.slip&&!S.hinted;let pts=10*cp.tiles*cp.tiles;
+function make(cp,path){S.lock=true;const gen=S.gen;const clean=!S.slip&&!S.hinted;let pts=10*cp.tiles*cp.tiles;
  if(clean){S.combo++;pts=Math.round(pts*(1+.25*Math.min(S.combo-1,4)))}else{S.combo=0;if(S.hinted)pts=Math.round(pts/2)}
  S.score+=pts;S.made++;S.prog+=goalHit(cp);if(Number.isFinite(S.moves))S.moves--;
  track({topic:(isOrder()?'Formula from name: ':'')+(cp.tc?'Type II (find the charge)':topicOf(cp)),correct:clean,slip:clean?'':(S.slip||'hint')});
- if(clean){xp(10+Math.min(S.combo,5)*2);J.correct++;J.best=Math.max(J.best,S.combo);if(cp.tiles>=5)J.big++;if(cp.C.type2)J.t2++;if(cp.tc)J.myst++;if(cp.cov)J.cov++;if(cp.hyd)J.hyd++;if(cp.acid)J.acid++;if(isOrder())J.orders++;if(/\(/.test(cp.text))J.paren++}else xp(2);badgeCheck();
- S.log.unshift(cp);renderLog();
+ if(clean){xp(10+Math.min(S.combo,5)*2);J.correct++;J.best=Math.max(J.best,S.combo);if(!cp.cov&&cp.tiles-(cp.hyd||0)>=5)J.big++;if(cp.C.type2)J.t2++;if(cp.tc)J.myst++;if(cp.cov)J.cov++;if(cp.hyd)J.hyd++;if(cp.acid)J.acid++;if(isOrder())J.orders++;if(/\(/.test(cp.text))J.paren++}else xp(2);badgeCheck();
+ S.hideName=S.def.name&&!S.named.has(cp.key)?cp:null;S.log.unshift(cp);renderLog();
  const cx=path.reduce((s,p)=>s+p[1]+.5,0)/path.length,cy=path.reduce((s,p)=>s+p[0]+.5,0)/path.length,fl=document.createElement('div');
  fl.className='floater';fl.style.left=(cx*100/W)+'%';fl.style.top=(cy*100/H)+'%';fl.innerHTML=`${cp.html}<b>+${pts}${clean&&S.combo>1?' 🔥×'+S.combo:''}</b>`;$('boardwrap').appendChild(fl);setTimeout(()=>fl.remove(),1000);
  path.forEach(([r,c])=>{const t=S.grid[r][c],el=EL.get(t.id);if(el){el.classList.add('pop');setTimeout(()=>el.remove(),280)}EL.delete(t.id);S.grid[r][c]=null});
  S.sel=[];S.slip='';S.hinted=false;clearHint();drawSel();sfx('make',cp.tiles);hud();
- setTimeout(()=>{gravity();sync();setTimeout(()=>{ensureMove();
-  if(isOrder()&&S.def.name&&!S.named.has(cp.key)){newTicket();askName(cp)}
-  else if(isOrder()){newTicket();S.msg=`✅ Order filled: ${cp.html} is <b>${cp.name}</b>.${goalDone()?'':` Next: 🧾 <b>${tkShow()}</b>.`}`;S.msgK='good';sr(`Order filled. ${cp.text}. Next order: ${S.def.tk==='formula'?S.ticket.text:S.ticket.name}`);finishTurn()}
-  else if(S.def.name&&!S.named.has(cp.key))askName(cp);else{S.msg=`✅ ${cp.html} is <b>${cp.name}</b>.`;S.msgK='good';sr(`Made ${cp.text}, ${cp.name}`);finishTurn()}},RM?0:340)},RM?0:270)}
+ setTimeout(()=>{if(gen!==S.gen)return;gravity();sync();setTimeout(()=>{if(gen!==S.gen)return;const sh=ensureMove()?'🔀 Reshuffled: no salt could form. ':'';
+  if(isOrder()&&S.def.name&&!S.named.has(cp.key)){newTicket();S.nqNote=sh;askName(cp)}
+  else if(isOrder()){newTicket();S.msg=`${sh}✅ Order filled: ${cp.html} is <b>${cp.name}</b>.${goalDone()?'':` Next: 🧾 <b>${tkShow()}</b>.`}`;S.msgK='good';sr(`Order filled. ${cp.text}. Next order: ${S.def.tk==='formula'?S.ticket.text:S.ticket.name}`);finishTurn()}
+  else if(S.def.name&&!S.named.has(cp.key)){S.nqNote=sh;askName(cp)}else{S.msg=`${sh}✅ ${cp.html} is <b>${cp.name}</b>.`;S.msgK='good';sr(`Made ${cp.text}, ${cp.name}`);finishTurn()}},RM?0:340)},RM?0:270)}
 function finishTurn(){S.lock=false;drawSel();hud();if(!S.playing)return;
  if(goalDone())return S.mode==='rush'?endRush():win();
  if(Number.isFinite(S.moves)&&S.moves<=0)return lose()}
-function hint(){if(!S.playing||S.lock)return;const mv=findMove(goalDone()?null:prefPair());if(!mv){ensureMove();return}if(isOrder()&&!S.hinted)S.miss++;S.hinted=true;clearHint();
- mv.path.forEach(([r,c])=>{const el=EL.get(S.grid[r][c].id);if(el)el.classList.add('hintg')});S.sel=[];
- S.msg=mv.cp.cov?`💡 Look at the glowing atoms: ${mv.cp.C.sym} and ${mv.cp.A.sym}. Which real molecule can they make?`:`💡 Look at the glowing tiles: ${ionH(mv.cp.C)} and ${mv.cp.ta?mv.cp.A.sym:ionH(mv.cp.A)}. How many of each make the charge 0?`;S.msgK='';drawSel();sr(S.msg)}
+function hint(){if(!S.playing||S.lock)return;const mv=findMove(goalDone()?null:prefPair());if(!mv){ensureMove();S.msg='🔀 No salt could form, so the mine was reshuffled.';S.msgK='';drawSel();return}if(isOrder()&&!S.hinted)S.miss++;S.hinted=true;clearHint();
+ mv.path.forEach(([r,c])=>{const el=EL.get(S.grid[r][c].id);if(el)el.classList.add('hintg')});S.sel=[];const tC=ION[mv.cp.tc||mv.cp.C.id];
+ S.msg=mv.cp.hyd?`💡 Look at the glowing tiles: ${ionShow(tC)}, ${ionShow(mv.cp.A)} and ${mv.cp.hyd} H<sub>2</sub>O. How many of each ion make the charge 0?`:mv.cp.cov?`💡 Look at the glowing atoms: ${mv.cp.C.sym} and ${mv.cp.A.sym}. Which real molecule can they make?`:`💡 Look at the glowing tiles: ${ionShow(tC)} and ${mv.cp.ta?mv.cp.A.sym:ionShow(mv.cp.A)}. How many of each make the charge 0?`;S.msgK='';drawSel();sr(S.msg)}
 
 /* ---------- Name it ---------- */
-function ovShow(html){$('ovBox').innerHTML=html;$('ov').classList.remove('hidden');$('board').inert=true;$('actRow').inert=true}
-function ovHide(){$('ov').classList.add('hidden');$('board').inert=false;$('actRow').inert=false}
+function ovShow(html,top){$('ovBox').innerHTML=html;$('ov').classList.remove('hidden');$('ov').classList.toggle('top',!!top);ovFit();$('board').inert=true;$('actRow').inert=true}
+/* phones: bring the feedback into view (the panel can run past the screen) */
+/* phones: Safari's floating bottom toolbar covers ~80 px, so leave that much room (margin) */
+const phone=()=>matchMedia('(max-width:700px)').matches;
+function fbView(keep){if(window.ddView&&phone())try{ddView.reveal($('nfb'),{block:'nearest',keep,margin:84})}catch(e){}}
+/* phones: the panel may be taller than the board; the board's wrapper grows with it so the card (overflow hidden) never cuts it off */
+function ovFit(){const bw=$('boardwrap');bw.style.minHeight=phone()&&!$('ov').classList.contains('hidden')?Math.max($('board').offsetHeight,$('ovBox').offsetHeight+20)+'px':''}
+if(window.ResizeObserver)new ResizeObserver(ovFit).observe($('ovBox'));
+function ovHide(){$('ov').classList.add('hidden');$('boardwrap').style.minHeight='';$('board').inert=false;$('actRow').inert=false}
 function askName(cp){if(S.def.nm==='build'||cp.cov||cp.acid||cp.hyd)return askBuild(cp);S.named.add(cp.key);const q=nameQ(cp);q.options=shuf(q.options);S.nq={cp,q,missed:false};
- ovShow(`<p class="ovk">You made</p><div class="big">${cp.html}</div><p id="ovT" style="text-align:center;font-weight:900;margin:2px 0">Name it:</p><div class="nopts">${q.options.map(o=>`<button type="button" class="nopt" data-k="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="nfb" id="nfb" role="status" aria-live="polite"></div>`);
- $('ovBox').querySelectorAll('.nopt').forEach(b=>b.onclick=()=>pickName(b));setTimeout(()=>{const f=$('ovBox').querySelector('.nopt');if(f)f.focus({preventScroll:true})},60)}
+ ovShow(`<p class="ovk">You made</p><div class="big">${cp.html}</div><p id="ovT" style="text-align:center;font-weight:900;margin:2px 0">Name it:</p><div class="nopts">${q.options.map(o=>`<button type="button" class="nopt" data-k="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="nfb" id="nfb" role="status" aria-live="polite"></div>`,true);
+ $('ovBox').querySelectorAll('.nopt').forEach(b=>b.onclick=()=>pickName(b));meter();setTimeout(()=>{const f=$('ovBox').querySelector('.nopt');if(f)f.focus({preventScroll:true})},60)}
 function pickName(b){const nq=S.nq;if(!nq||b.disabled)return;const {cp,q}=nq,k=b.dataset.k,topic='Naming: '+topicOf(cp);
  if(k===cp.name){b.classList.add('right');$('ovBox').querySelectorAll('.nopt').forEach(x=>x.disabled=true);
   if(!nq.missed){S.score+=50;S.nameRight++;J.names++;xp(5);badgeCheck();sfx('ding');track({topic,correct:true,slip:''});
    $('nfb').innerHTML=`<div class="good">✅ <b>+50</b> ${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;nq.auto=setTimeout(closeName,RM?4000:2600)}
   else $('nfb').innerHTML=`<div class="good">✅ ${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;
   $('ovBox').querySelectorAll('.nopt').forEach(x=>{if(x!==b)x.classList.add('hidden')});$('ovBox').querySelector('.nopts').style.gridTemplateColumns='1fr';
-  $('goOn').onclick=closeName;$('goOn').focus({preventScroll:true});$('ovBox').scrollTop=$('ovBox').scrollHeight;sr('Correct. '+cp.name);hud();return}
+  $('goOn').onclick=closeName;$('goOn').focus({preventScroll:true});$('ovBox').scrollTop=$('ovBox').scrollHeight;fbView();sr('Correct. '+cp.name);hud();return}
  b.classList.add('wrong');b.disabled=true;S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:q.slip[k]||'other'})}
  const card=window.ddMethod?ddMethod.html(cp.C.type2?'name.romanNumeral':'name.ionicName'):'';
- $('nfb').innerHTML=`<div class="bad">🔎 ${q.whyNot[k]||'Not quite.'} Try again.</div>${card}`;sr('Not quite. '+(q.whyNot[k]||''));hud()}
+ $('nfb').innerHTML=`<div class="bad">🔎 ${q.whyNot[k]||'Not quite.'} Try again.</div>${card}`;fbView($('ovBox').querySelector('.nopts'));sr('Not quite. '+(q.whyNot[k]||''));hud()}
 /* Build the name: tap word tiles in order, then Check ✓ */
 function askBuild(cp){S.named.add(cp.key);S.nq={cp,build:true,chips:shuf(nameChips(cp,S.def.mixed)),toks:[],missed:false};
  ovShow(`<div class="big" style="margin-top:0">${cp.html}</div><p id="ovT" style="text-align:center;font-weight:900;margin:0 0 2px">Build its name:</p>
  <div class="bslot" id="bslot" aria-live="polite"></div><div class="bchips" id="bchips"></div>
- <div class="brow" id="brow"><button type="button" class="dd-btn-quiet" id="bUndo">⌫ Undo</button><button type="button" class="dd-btn" id="bCheck" disabled>Check ✓</button></div><div class="nfb" id="nfb" role="status" aria-live="polite"></div>`);
- $('bUndo').onclick=()=>{S.nq.toks.pop();paintBuild()};$('bCheck').onclick=checkBuild;paintBuild();
+ <div class="brow" id="brow"><button type="button" class="dd-btn-quiet" id="bUndo">⌫ Undo</button><button type="button" class="dd-btn" id="bCheck" disabled>Check ✓</button></div><div class="nfb" id="nfb" role="status" aria-live="polite"></div>`,true);
+ $('bUndo').onclick=()=>{S.nq.toks.pop();paintBuild()};$('bCheck').onclick=checkBuild;paintBuild();meter();
  setTimeout(()=>{const f=$('bchips').querySelector('.bchip');if(f)f.focus({preventScroll:true})},60)}
 function paintBuild(){const nq=S.nq;if(!nq||!nq.build)return;
  $('bslot').className='bslot';$('bslot').innerHTML=nq.toks.length?nq.toks.map((k,i)=>`<button type="button" class="tk k-${k.k}" data-i="${i}" aria-label="Remove ${esc(k.t)}">${esc(k.k==='num'?'('+k.t+')':k.k==='pre'||k.k==='hyd'?k.t+'-':k.t)}</button>`).join('')+`<span class="prev">= ${esc(joinName(nq.toks))}</span>`:'<span class="ph">Tap words below, in order</span><span class="prev">&nbsp;</span>';
@@ -750,14 +769,14 @@ function checkBuild(){const nq=S.nq;if(!nq||!nq.build)return;const {cp}=nq,g=gra
  if(g.ok){$('bslot').classList.add('right');$('bslot').querySelectorAll('.tk').forEach(b=>b.disabled=true);$('bchips').classList.add('hidden');$('brow').classList.add('hidden');
   if(!nq.missed){S.score+=50;S.nameRight++;J.names++;xp(5);badgeCheck();sfx('ding');track({topic,correct:true,slip:''})}
   $('nfb').innerHTML=`<div class="good">✅ ${nq.missed?'':'<b>+50</b> '}${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;
-  if(!nq.missed)nq.auto=setTimeout(closeName,RM?4500:3200);$('goOn').onclick=closeName;$('goOn').focus({preventScroll:true});$('ovBox').scrollTop=$('ovBox').scrollHeight;sr('Correct. '+cp.name);hud();return}
+  if(!nq.missed)nq.auto=setTimeout(closeName,RM?4500:3200);$('goOn').onclick=closeName;$('goOn').focus({preventScroll:true});$('ovBox').scrollTop=$('ovBox').scrollHeight;fbView($('bslot'));sr('Correct. '+cp.name);hud();return}
  S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:g.slip})}
  const sl=$('bslot');sl.classList.remove('shake');void sl.offsetWidth;sl.classList.add('bad','shake');
  const mid=cp.cov?(S.def.mixed?'name.ionicOrCovalent':'name.covalent'):cp.acid?(ACIDS[cp.A.id][2]==='ide'?'name.binaryAcid':'name.oxyacid'):S.def.mixed&&g.slip==='prefix'?'name.ionicOrCovalent':cp.C.type2?'name.romanNumeral':'name.ionicName';
  const card=window.ddMethod&&ddMethod.has(mid)?ddMethod.html(mid):'';
  $('nfb').innerHTML=`<div class="bad">🔎 ${g.why} Fix it and check again.</div>${card}`;sr('Not quite. '+g.why);
- $('ovBox').scrollTop=Math.max(0,$('nfb').offsetTop-$('bslot').offsetHeight-60);hud()}
-function closeName(){const nq=S.nq;if(!nq)return;clearTimeout(nq.auto);S.nq=null;ovHide();S.msg=`✅ ${nq.cp.html} is <b>${nq.cp.name}</b>.${isOrder()&&S.ticket&&!goalDone()?` Next: 🧾 <b>${tkShow()}</b>.`:''}`;S.msgK='good';finishTurn()}
+ $('ovBox').scrollTop=Math.max(0,$('nfb').offsetTop-$('bslot').offsetHeight-60);fbView($('bslot'));hud()}
+function closeName(){const nq=S.nq;if(!nq)return;clearTimeout(nq.auto);S.nq=null;S.hideName=null;renderLog();ovHide();if(window.ddView&&phone())try{ddView.reveal($('meter'),{block:'nearest'})}catch(e){}S.msg=`${S.nqNote||''}✅ ${nq.cp.html} is <b>${nq.cp.name}</b>.${isOrder()&&S.ticket&&!goalDone()?` Next: 🧾 <b>${tkShow()}</b>.`:''}`;S.nqNote='';S.msgK='good';finishTurn()}
 
 /* ---------- levels, start and end ---------- */
 const levelList=()=>S.mode==='learn'?LEARN:S.mode==='mine'?MINE:null;
@@ -772,9 +791,10 @@ function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==String(v)){e.
  else{set('hMoves',Number.isFinite(S.moves)?S.moves:'∞');$('hMovesL').textContent='⛏️ Moves'}
  if(!S.def)return;const g=S.def.goal,done=S.def&&goalDone(),pr=g.k==='score'?`${Math.min(S.score,g.n)}/${g.n}`:g.k==='rush'&&S.timerOn?`${S.made} made`:`${Math.min(S.prog,g.n)}/${g.n}`;
  $('goal').className='goal'+(done?' done':'')+(isOrder()&&!done?' order':'');$('goal').innerHTML=`<span>${isOrder()?'🧾':'🎯'} ${goalText(true)}</span><span class="gp">${pr}</span>`}
-function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,8).map(cp=>`<li><b>${cp.html}</b><span>${esc(cp.name)}</span></li>`).join(''):'<li class="empty">No salts yet. Make one!</li>'}
+/* a salt waiting to be named shows no name yet (the list sits right under the board on phones) */
+function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,8).map((cp,i)=>`<li><b>${cp.html}</b><span>${i===0&&S.hideName===cp?'✍️ name it…':esc(cp.name)}</span></li>`).join(''):'<li class="empty">No salts yet. Make one!</li>'}
 function lvRow(){const L=levelList();if(!L){$('lvRow').innerHTML='';$('lvRow').classList.add('hidden');return}$('lvRow').classList.remove('hidden');
- $('lvRow').innerHTML=L.map((l,i)=>{const sm=S.mode==='mine'?J.mine[l.id]:0,st=S.mode==='mine'?(sm?'★'.repeat(sm)+'☆'.repeat(3-sm):'☆☆☆'):(J.learn[i]?'✓':'');
+ $('lvRow').innerHTML=L.map((l,i)=>{const sm=S.mode==='mine'?J.mine[l.id]:0,st=S.mode==='mine'?(sm?'★'.repeat(sm)+'☆'.repeat(3-sm):'☆☆☆'):(J.learn[l.id]?'✓':'');
   return `<button type="button" class="lv ${i===S.lv?'on':''}" aria-pressed="${i===S.lv}" aria-label="Level ${i+1}: ${esc(l.t)}${st?', '+st.replace(/★/g,'star ').replace(/☆/g,''):''}" data-i="${i}">${i+1}<small>${st||'&nbsp;'}</small></button>`}).join('');
  $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.i;ui.lv[S.mode]=S.lv;saveUI();setup()});
  const on=$('lvRow').querySelector('.lv.on');if(on)$('lvRow').scrollLeft=Math.max(0,on.offsetLeft-$('lvRow').clientWidth/2)}
@@ -799,9 +819,9 @@ function paintToggles(){const n=namesOn();$('namesBtn').setAttribute('aria-press
 function setup(){stopTimer();ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:RUSH;
  S.show=S.def.show||'full';S.pool=S.def.random?randomPool(S.def.myst):S.def.hyd?hydIons(S.def):{cat:S.def.cat||[],an:[...(S.def.an||[]),...levelAtoms(S.def)]};S.colors={};S.pool.cat.forEach((id,i)=>S.colors[id]=CAT_COL[i%CAT_COL.length]);S.pool.an.forEach((id,i)=>S.colors[id]=AN_COL[i%AN_COL.length]);
  S.bias={};const g=S.def.goal;if(g.k==='make'){S.bias[g.c]=S.bias[g.a]=1.8}if(g.k==='ion')S.bias[g.ion]=1.6;S.noGoal=0;
- S.pairs=S.def.hyd?hydPairs(S.def):poolPairs(S.pool.cat,S.pool.an,S.def.mol);if(S.def.hyd){S.bias['H2O']=5;S.colors['H2O']='#f2fbff'}
+ S.pairs=S.def.hyd?hydPairs(S.def):poolPairs(S.pool.cat,S.pool.an,S.def.mol);if(S.def.hyd){S.colors['H2O']='#f2fbff';const need={};S.pairs.forEach(cp=>{need[cp.C.id]=(need[cp.C.id]||0)+cp.m;need[cp.A.id]=(need[cp.A.id]||0)+cp.n});Object.keys(need).forEach(id=>S.bias[id]=need[id]/S.pairs.length)}
  if(S.def.mol){const need={};S.def.mol.forEach(f=>{const c=MOLS[f];need[c.C.id]=(need[c.C.id]||0)+c.m;need[c.A.id]=(need[c.A.id]||0)+c.n});Object.keys(need).forEach(id=>S.bias[id]=Math.max(.6,need[id]/S.def.mol.length))}
- Object.assign(S,{score:0,combo:0,made:0,prog:0,moves:S.def.moves||Infinity,time:S.def.time||0,named:new Set(),log:[],sel:[],slip:'',hinted:false,msg:'',msgK:'',playing:false,lock:false,nq:null,nameRight:0,ticket:null,miss:0,tkHist:[]});
+ S.gen=(S.gen||0)+1;S.dragging=false;S.nqNote='';S.hideName=null;Object.assign(S,{score:0,combo:0,made:0,prog:0,moves:S.def.moves||Infinity,time:S.def.time||0,named:new Set(),log:[],sel:[],slip:'',hinted:false,msg:'',msgK:'',playing:false,lock:false,nq:null,nameRight:0,ticket:null,miss:0,tkHist:[]});
  EL.forEach(el=>el.remove());EL.clear();S.grid=Array.from({length:H},()=>Array(W).fill(null));
  for(let r=H-1;r>=0;r--)for(let c=0;c<W;c++){const t=newTile();t.spawn=r-H;S.grid[r][c]=t}
  if(!findMove())shuffleBoard();if(isOrder())newTicket();sync();
@@ -823,13 +843,15 @@ function intro(){const d=S.def,mv=Number.isFinite(S.moves)?` in ${S.moves} moves
  if(S.mode==='rush')h+=`<p>A new mix of ions each round. Make salts fast; build each new name for +50.</p><div class="row2"><button type="button" class="sw" id="tmBtn" aria-pressed="${S.timerOn}">${S.timerOn?'⏱️ Timer on (90 s)':'⏱️ Timer off (20 salts)'}</button></div>`;
  h+=`<p class="ovgoal">🎯 ${goalText()}${mv}</p><button type="button" class="dd-btn dd-wide" id="goBtn">Start ▶</button>`;
  ovShow(h);$('goBtn').onclick=start;const tb=$('tmBtn');if(tb)tb.onclick=()=>{S.timerOn=!S.timerOn;ui.timer=S.timerOn;saveUI();S.time=S.timerOn?RUSH.time:0;intro();hud()}}
-function start(){ac();ovHide();S.playing=true;S.t0=Date.now();S.msg='';drawSel();if(S.mode==='rush'&&S.timerOn)startTimer();
+function start(){ac();ovHide();S.playing=true;S.t0=Date.now();S.msg='';drawSel();
+ /* phones: meter, board and Make it / Hint / Clear all on screen, clear of Safari's bottom toolbar */
+ if(window.ddView&&phone())try{ddView.reveal($('actRow'),{block:'nearest',keep:$('meter'),margin:84})}catch(e){}if(S.mode==='rush'&&S.timerOn)startTimer();
  const t=S.grid[S.kf[0]]&&S.grid[S.kf[0]][S.kf[1]];if(t&&EL.get(t.id)&&matchMedia('(hover:hover)').matches)EL.get(t.id).focus({preventScroll:true})}
 let TM=0;function startTimer(){stopTimer();let last=Date.now();TM=setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(!S.playing||S.nq||document.hidden)return;S.time-=dt;hud();if(S.time<=0&&!S.lock)endRush()},250)}
 function stopTimer(){clearInterval(TM);TM=0}
-function endOverlay(h){S.playing=false;stopTimer();S.sel=[];clearHint();drawSel();ovShow(h)}
+function endOverlay(h){S.playing=false;S.dragging=false;stopTimer();S.sel=[];clearHint();drawSel();ovShow(h)}
 function win(){const L=levelList(),i=S.lv;sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti();
- if(S.mode==='learn'){J.learn[i]=1;badgeCheck();const last=i===L.length-1;
+ if(S.mode==='learn'){J.learn[S.def.id]=1;badgeCheck();const last=i===L.length-1;
   endOverlay(`<p class="ovk">Lesson ${i+1} done</p><h3 id="ovT">✅ ${esc(S.def.t)}</h3><p style="text-align:center">You made ${S.made} salt${S.made>1?'s':''}. Score: <b>${S.score}</b></p>
   <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Go to Mine Levels ⛏️':'Next lesson →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
   $('nxBtn').onclick=()=>{if(last){pickMode('mine')}else{S.lv++;ui.lv.learn=S.lv;saveUI();setup()}}}
