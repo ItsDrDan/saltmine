@@ -9,13 +9,14 @@
    7. Mystery metals and paths: judge() on hand-made paths
    8. Level ids, v1.0 star ids, order and mystery levels
    9. Covalent molecules: hand-checked names, every molecule's word tiles and traps, judge() on atom paths
-   10. Acids: hand-checked names, word tiles and traps; covalent/acid/mixed level pools */
+   10. Acids: hand-checked names, word tiles and traps; covalent/acid/mixed level pools
+   11. Hydrates: hand-checked names, word tiles and traps, judge() with water tiles, hydrate levels */
 const fs = require('fs'), path = require('path');
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const ionsFile = process.argv[3] || path.join(__dirname, '..', '..', 'questionbank', 'data', 'ions.json');
 const src = fs.readFileSync(file, 'utf8');
 const core = src.split('/*CORE-START*/')[1].split('/*CORE-END*/')[0];
-const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM,MYST,nameChips,joinName,gradeBuild,judge,poolPairs,rightToks,R,PRE,numeralOf,OLD_MINE,orderWhy,MOLS,MAXC,ACIDS,levelAtoms};')();
+const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM,MYST,nameChips,joinName,gradeBuild,judge,poolPairs,rightToks,R,PRE,numeralOf,OLD_MINE,orderWhy,MOLS,MAXC,ACIDS,levelAtoms,HYD,HYDRATES,MAXH,hydPairs};')();
 let fails = 0; const bad = m => { fails++; console.log('  ✗ ' + m); };
 
 console.log('1. Ions vs ions.json');
@@ -24,7 +25,7 @@ const norm = s => s.toLowerCase().replace(/\s+/g, '');
 const jAll = [...J.cations, ...J.anions, ...J.polyatomic];
 const jBy = {}; jAll.forEach(x => { jBy[x.formula] = x; });
 for (const I of Object.values(K.ION)) {
-  if (I.myst || I.atom || I.h) continue;
+  if (I.myst || I.atom || I.h || I.water) continue;
   const j = jBy[I.id];
   if (!j) { bad(`${I.id} (${I.name}) is not in ions.json`); continue; }
   if (j.charge !== undefined && j.charge !== I.q && j.charge !== Math.abs(I.q)) bad(`${I.id} charge ${I.q} vs ${j.charge}`);
@@ -36,7 +37,7 @@ console.log('  left out on purpose: ' + (left.join(', ') || 'none'));
 if (left.some(f => f !== 'H3O^+')) bad('unexpected ions left out: ' + left.join(', '));
 
 console.log('2. Level pools');
-const pools = [...K.LEARN.map(l => ['Learn: ' + l.t, l]), ...K.MINE.filter(l => !l.random).map(l => ['Mine: ' + l.t, l])].filter(([, l]) => !l.mol && !l.cat.includes('H^+'));
+const pools = [...K.LEARN.map(l => ['Learn: ' + l.t, l]), ...K.MINE.filter(l => !l.random).map(l => ['Mine: ' + l.t, l])].filter(([, l]) => !l.mol && !l.hyd && !l.cat.includes('H^+'));
 for (const [t, l] of pools) {
   for (const c of l.cat) for (const a of l.an) for (const C of (K.ION[c] && K.ION[c].myst ? K.ION[c].opts.map(o => K.ION[o]) : [K.ION[c]])) {
     const A = K.ION[a]; if (!C || !A) { bad(`${t}: unknown ${c}/${a}`); continue; }
@@ -80,7 +81,7 @@ console.log('4. Name it choices (every playable pair)');
 /* names that would also be right: old -ous/-ic names (accepted in Naming & Formulas) */
 const OLD = { 'iron(II)': 'ferrous', 'iron(III)': 'ferric', 'copper(I)': 'cuprous', 'copper(II)': 'cupric', 'tin(II)': 'stannous', 'tin(IV)': 'stannic', 'lead(II)': 'plumbous', 'lead(IV)': 'plumbic', 'mercury(I)': 'mercurous', 'mercury(II)': 'mercuric', 'chromium(II)': 'chromous', 'chromium(III)': 'chromic', 'cobalt(II)': 'cobaltous' };
 let pairs = 0;
-const cats = Object.values(K.ION).filter(i => i.cat && !i.myst && !i.h), ans = Object.values(K.ION).filter(i => !i.cat && !i.atom);
+const cats = Object.values(K.ION).filter(i => i.cat && !i.myst && !i.h), ans = Object.values(K.ION).filter(i => !i.cat && !i.atom && !i.water);
 for (const C of cats) for (const A of ans) {
   if (K.tilesFor(C, A) > K.MAXT) continue; pairs++;
   const cp = K.compound(C, A), q = K.nameQ(cp);
@@ -100,6 +101,7 @@ for (let i = 0; i < 2000; i++) {
   const p = K.randomPool();
   if (p.cat.length !== 3 || p.an.length !== 3) { bad('pool size ' + JSON.stringify(p)); break; }
   if (p.cat.concat(p.an).some(id => K.NOT_RANDOM.includes(id))) { bad('rare ion in pool ' + JSON.stringify(p)); break; }
+  if (p.cat.concat(p.an).some(id => K.ION[id].water || K.ION[id].atom || K.ION[id].h || K.ION[id].q === 0)) { bad('water, atom or H+ in random pool ' + JSON.stringify(p)); break; }
   if (!p.cat.some(id => K.ION[id].type2) || !p.an.some(id => K.ION[id].poly)) { bad('pool mix ' + JSON.stringify(p)); break; }
   for (const c of p.cat) for (const a of p.an) if (K.tilesFor(K.ION[c], K.ION[a]) > K.MAXT) { bad('too big ' + c + a); i = 1e9; }
 }
@@ -219,5 +221,37 @@ for (const l of [...K.LEARN, ...K.MINE].filter(l => l.mol || (l.cat || []).inclu
     const r = K.rightToks(cp, K.nameChips(cp, l.mixed)); if (!K.gradeBuild(cp, r).ok) bad(l.t + ': cannot build ' + cp.name); }
 }
 console.log(`  ${KA.length} hand-checked acids, ${Object.keys(K.ACIDS).length} acids with tiles, ${atraps} trap names; ${[...K.LEARN, ...K.MINE].filter(l => l.mol || (l.cat || []).includes('H^+')).length} covalent/acid/mixed levels`);
+console.log('11. Hydrates');
+const KH = [['Cu^2+|SO4^2-', 'CuSO4·5H2O', 'copper(II) sulfate pentahydrate'], ['Ca^2+|Cl^-', 'CaCl2·2H2O', 'calcium chloride dihydrate'], ['Li^+|Cl^-', 'LiCl·H2O', 'lithium chloride monohydrate'],
+  ['Ca^2+|NO3^-', 'Ca(NO3)2·4H2O', 'calcium nitrate tetrahydrate'], ['Na^+|C2H3O2^-', 'NaC2H3O2·3H2O', 'sodium acetate trihydrate'], ['Na^+|S2O3^2-', 'Na2S2O3·5H2O', 'sodium thiosulfate pentahydrate'],
+  ['Mn^2+|Cl^-', 'MnCl2·4H2O', 'manganese(II) chloride tetrahydrate'], ['Sn^2+|Cl^-', 'SnCl2·2H2O', 'tin(II) chloride dihydrate']];
+for (const c of Object.values(K.HYD)) { const want = c.base.html + '·' + (c.hyd > 1 ? c.hyd : '') + 'H<sub>2</sub>O'; if (!c.html.endsWith(want.slice(c.base.html.length)) || /·<sub>/.test(c.html)) bad(`${c.text}: water coefficient shown as ${c.html}`); }
+for (const [k, f, n] of KH) { const c = K.HYD[k]; if (!c) bad('hydrate missing ' + k); else if (c.text !== f || c.name !== n) bad(`${k}: ${c.text} "${c.name}", expected ${f} "${n}"`); }
+let htraps = 0;
+for (const cp of Object.values(K.HYD)) {
+  if (cp.tiles > K.MAXH) bad(cp.text + ' too many tiles');
+  const ch = K.nameChips(cp), right = K.rightToks(cp, ch), n = cp.hyd;
+  if (K.joinName(right) !== cp.name || !K.gradeBuild(cp, right).ok) { bad(`${cp.text}: right words give "${K.joinName(right)}"`); continue; }
+  const want = (toks, slips, label) => { htraps++; const g = K.gradeBuild(cp, toks), s2 = K.joinName(toks);
+    if (g.ok && s2 !== cp.name) bad(`${cp.text}: "${s2}" graded right (${label})`); if (!g.ok && !g.why) bad(`${cp.text}: no reason (${label})`);
+    if (slips && (g.ok || !slips.includes(g.slip))) bad(`${cp.text}: "${s2}" gave ${g.ok ? 'ok' : g.slip}, expected ${slips} (${label})`); };
+  const hy = ch.find(k => k.t === 'hydrate'), wt = ch.find(k => k.t === 'water'), pr = right[right.length - 2], other = ch.find(k => k.k === 'pre' && k.t !== pr.t && !right.includes(k));
+  want(right.filter(k => k !== hy && k !== pr), ['hyd-missing'], 'no water part');
+  want(right.map(k => k === hy ? wt : k), ['hyd-water'], 'water word');
+  want(right.filter(k => k !== pr), ['hyd-prefix'], 'no prefix');
+  if (other) want(right.map(k => k === pr ? other : k), ['hyd-prefix'], 'wrong prefix');
+  want([hy, ...right.filter(k => k !== hy)], null, 'hydrate first');
+  const base = K.rightToks(cp.base, K.nameChips(cp.base));
+  for (const k of ch) if (!right.includes(k) && k.k !== 'pre' && k.k !== 'hy') { const t = right.slice(); const i = t.findIndex(x => x.k === k.k); if (i >= 0) { t[i] = k; want(t, null, 'salt trap ' + k.t); } }
+  const cnt = new Map([[cp.C.id, cp.m], [cp.A.id, cp.n], ['H2O', n]]), v = K.judge(cnt);
+  if (!v.ok || v.cp.key !== cp.key) bad(`judge ${cp.text}: ${v.slip}`);
+  const v2 = K.judge(new Map([[cp.C.id, cp.m], [cp.A.id, cp.n], ['H2O', n + 1]])); if (v2.ok || v2.slip !== 'hyd-count') bad(`judge ${cp.text} +1 water: ${v2.slip}`);
+  const v3 = K.judge(new Map([[cp.C.id, cp.m], [cp.A.id, cp.n]])); if (!v3.ok || v3.cp.hyd) bad(`judge ${cp.text} no water should be the plain salt`);
+}
+if (K.judge(new Map([['H2O', 3]])).slip !== 'water-only') bad('water only');
+if (K.judge(new Map([['Na^+', 1], ['Cl^-', 1], ['H2O', 2]])).slip !== 'hyd-none') bad('NaCl·2H2O should be hyd-none');
+if (K.judge(new Map([['Ca^2+', 1], ['Cl^-', 1], ['H2O', 2]])).slip !== 'charge') bad('CaCl·2H2O should be a charge slip');
+for (const l of [...K.LEARN, ...K.MINE].filter(l => l.hyd)) { const ps = K.hydPairs(l); if (ps.some(x => !x)) bad(l.t + ': unknown hydrate'); if (l.goal.k !== 'order') bad(l.t + ': hydrate levels must be order levels'); if (ps.length < 4) bad(l.t + ': only ' + ps.length); }
+console.log(`  ${Object.keys(K.HYD).length} hydrates (≤${K.MAXH} tiles), ${KH.length} hand-checked names, ${htraps} trap names; ${[...K.LEARN, ...K.MINE].filter(l => l.hyd).length} hydrate levels`);
 console.log(fails ? `\n${fails} problem(s)` : '\nAll checks passed');
 process.exit(fails ? 1 : 0);

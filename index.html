@@ -126,6 +126,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .brow{display:grid;grid-template-columns:1fr 2fr;gap:8px}.brow .dd-btn,.brow .dd-btn-quiet{min-height:48px}
 .goal.order{background:#fff8e6;border-color:#f0cf86}
 .tile.myst .f sup{color:#7a2b9c}
+.tile.water .in{border-radius:50% 50% 46% 46%/58% 58% 42% 42%;box-shadow:inset 0 -5px 0 #0000001f,inset 0 0 0 5px #3d9fd9,inset 0 0 0 8px #ffffffb0}
 .tile.atom .in{border-radius:0;clip-path:polygon(25% 3%,75% 3%,99% 50%,75% 97%,25% 97%,1% 50%);box-shadow:inset 0 -5px 0 #0000002a,inset 0 0 0 4px #ffffff8c}
 .sw{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #cfd3e6;background:#eef0f7;font-weight:800;cursor:pointer}.sw[aria-pressed=true]{background:#e3f5e7;border-color:#6fb07f;color:#1f6b35}
 .actrow{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin-top:10px}
@@ -186,7 +187,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
  <li><b>💡 Hint</b> makes a salt glow, but that salt scores half.</li>
  <li>Later levels take the training wheels off: no names, then no charges. A <b>❓</b> tile hides a metal’s charge: count the anions.</li>
  <li>🧾 <b>Orders</b> give you a name. Build that formula.</li>
- <li>⬡ Hexagon tiles are <b>atoms</b>: two nonmetals make a covalent molecule, named with prefixes. H<sup>+</sup> tiles make <b>acids</b>.</li></ul></details></div>
+ <li>⬡ Hexagon tiles are <b>atoms</b>: two nonmetals make a covalent molecule, named with prefixes. H<sup>+</sup> tiles make <b>acids</b>. Blue-ringed H<sub>2</sub>O tiles make <b>hydrates</b>.</li></ul></details></div>
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
@@ -252,7 +253,7 @@ const gcd=(a,b)=>b?gcd(b,a%b):a,cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function ratio(C,A){const a=Math.abs(A.q),c=C.q,g=gcd(c,a);return {m:a/g,n:c/g}}
 const bodyH=b=>b.replace(/(\d+)/g,'<sub>$1</sub>');
 const chg=q=>(Math.abs(q)>1?Math.abs(q):'')+(q>0?'+':'−');
-const ionH=I=>I.atom?bodyH(I.body):bodyH(I.body)+'<sup>'+(I.myst?'?':chg(I.q))+'</sup>';
+const ionH=I=>I.atom||I.water?bodyH(I.body):bodyH(I.body)+'<sup>'+(I.myst?'?':chg(I.q))+'</sup>';
 const qsText=M=>M.qs.map(q=>q+'+').join(' or ');
 /* ---------- v1.2: atoms (hexagon tiles) for covalent molecules; H⁺ for acids ---------- */
 /* [symbol, element, -ide name, its simple anion (used when a metal is in the path)] */
@@ -277,25 +278,34 @@ const ACIDS={'F^-':['fluoric','fluorous','ide'],'Cl^-':['chloric','chlorous','id
  'NO3^-':['nitric','nitrous','ate'],'SO4^2-':['sulfuric','sulfurous','ate'],'SO3^2-':['sulfuric','sulfurous','ite'],'PO4^3-':['phosphoric','phosphorous','ate'],'CO3^2-':['carbonic','carbonous','ate'],
  'ClO4^-':['perchloric','perchlorous','ate'],'ClO3^-':['chloric','chlorous','ate'],'ClO2^-':['chloric','chlorous','ite'],'ClO^-':['hypochloric','hypochlorous','ite'],'BrO3^-':['bromic','bromous','ate'],'IO3^-':['iodic','iodous','ate'],
  'C2H3O2^-':['acetic','acetous','ate'],'C2O4^2-':['oxalic','oxalous','ate'],'CrO4^2-':['chromic','chromous','ate'],'MnO4^-':['permanganic','permanganous','ate']};
+ION['H2O']={id:'H2O',body:'H2O',sym:'H2O',name:'water',water:true,cat:false,poly:false,q:0,el:'water'};
+/* Hydrates: real, common ones from Name That Compound! (ionicformula HYDRATES), up to 8 tiles: [cation, anion, waters] */
+const HYDRATES=[['Li^+','Cl^-',1],['Ca^2+','SO4^2-',2],['Ca^2+','Cl^-',2],['Ba^2+','Cl^-',2],['Cu^2+','Cl^-',2],['Sn^2+','Cl^-',2],['Ba^2+','Br^-',2],
+ ['Na^+','C2H3O2^-',3],['Cu^2+','NO3^-',3],['Ca^2+','NO3^-',4],['Mn^2+','Cl^-',4],['Cu^2+','SO4^2-',5],['Na^+','S2O3^2-',5]];
+const MAXH=8;
 const acidName=A=>{const [ic,ous,f]=ACIDS[A.id];return f==='ide'?'hydro'+ic+' acid':(f==='ite'?ous:ic)+' acid'};
 const fH=f=>{const m=f.match(/^(.+)\^(\d*)([+-])$/);return bodyH(m[1])+'<sup>'+(m[2]||'')+(m[3]==='+'?'+':'−')+'</sup>'};
 const partH=(I,k)=>k>1?(I.poly?'('+bodyH(I.body)+')':bodyH(I.body))+'<sub>'+k+'</sub>':bodyH(I.body);
 const partT=(I,k)=>k>1?(I.poly?'('+I.body+')':I.body)+k:I.body;
 function compound(C,A){const {m,n}=ratio(C,A),cp={C,A,m,n,tiles:m+n,html:partH(C,m)+partH(A,n),text:partT(C,m)+partT(A,n),name:C.name+' '+A.name,key:C.id+'|'+A.id};
  if(C.h&&ACIDS[A.id]){cp.acid=true;cp.name=acidName(A);cp.html+='<small>(aq)</small>'}return cp}
+const watT=n=>(n>1?n:'')+'H2O',hydName=n=>pfx(PRE[n],'hydrate');
+function hydrate(base,n){return Object.assign({},base,{base,hyd:n,tiles:base.tiles+n,html:base.html+'·'+(n>1?n:'')+bodyH('H2O'),text:base.text+'·'+watT(n),name:base.name+' '+hydName(n),key:base.key+'·'+n})}
+
 const tilesFor=(C,A)=>{const r=ratio(C,A);return r.m+r.n};
-const topicOf=cp=>cp.cov?'Covalent (prefixes)':cp.acid?'Acids':(cp.C.poly||cp.A.poly)?'Polyatomic ions':cp.C.type2?'Type II (Roman numeral)':'Type I (fixed charge)';
+const topicOf=cp=>cp.hyd?'Hydrates':cp.cov?'Covalent (prefixes)':cp.acid?'Acids':(cp.C.poly||cp.A.poly)?'Polyatomic ions':cp.C.type2?'Type II (Roman numeral)':'Type I (fixed charge)';
 /* Dr. Dan's double check: (cation charge)(cation #) + (anion charge)(anion #) = 0 */
 const checkLine=(C,a,A,b)=>`(${C.q}+)(${a}) + (${Math.abs(A.q)}−)(${b}) = ${C.q*a+A.q*b>0?'+':C.q*a+A.q*b<0?'−':''}${Math.abs(C.q*a+A.q*b)}`;
 const numeralOf=C=>{const m=C.name.match(/\(([IVX]+)\)/);return m?R.indexOf(m[1]):0};
 const baseName=C=>C.name.replace(/\([IVX]+\)$/,'');
 const pfx=(p,w)=>(/[ao]$/.test(p)&&/^o/.test(w))?p.slice(0,-1)+w:p+w;
 const MOLS={};REAL_COVALENT.forEach(r=>{if(r[2]+r[3]<=MAXC){const cp=molecule(...r);MOLS[cp.text]=cp}});
+const HYD={};HYDRATES.forEach(([c,a,n])=>{HYD[c+'|'+a]=hydrate(compound(ION[c],ION[a]),n)});
 /* Why the metal has this charge (Type II): from the anions in the formula */
 function chargeWhy(cp){const {C,A,m,n}=cp,neg=n*Math.abs(A.q);
  if(C.id==='Hg2^2+')return `Mercury(I) is the Hg<sub>2</sub><sup>2+</sup> ion: two Hg atoms, each +1. In ${cp.html}: ${checkLine(C,m,A,n)}.`;
  return `In ${cp.html}, ${n} ${ionH(A)} ${n>1?'give':'gives'} ${neg}−, so ${m>1?m+' '+C.sym+' share '+neg+'+ and each '+C.sym+' is':C.sym+' is'} <b>${C.q}+</b>: ${C.name}.`}
-function nameWhy(cp){if(cp.cov)return covWhy(cp);if(cp.acid)return acidWhy(cp);const {C,A}=cp;
+function nameWhy(cp){if(cp.hyd)return `${nameWhy(cp.base)} Then the water: ${cp.hyd} H<sub>2</sub>O → <b>${hydName(cp.hyd)}</b>.`;if(cp.cov)return covWhy(cp);if(cp.acid)return acidWhy(cp);const {C,A}=cp;
  const c=C.type2?`${cap(baseName(C))} can have more than one charge. ${chargeWhy(cp)}`:C.id==='NH4^+'?`NH<sub>4</sub><sup>+</sup> is <b>ammonium</b>.`:`${cap(C.name)} always has a ${C.q}+ charge (${FIXED_WHY[C.sym]||'fixed charge'}), so no Roman numeral.`;
  const a=A.poly?`${ionH(A)} keeps its Green Sheet name: <b>${A.name}</b>.`:`The anion ${A.el} becomes <b>${A.name}</b> (-ide).`;
  return `${c} ${a}`}
@@ -328,7 +338,7 @@ function nameQ(cp){const {C,A,m,n}=cp,ans=cp.name,cat=[],an=[],pr=[],ot=[];
  const whyNot={},slip={};ds.forEach(d=>{whyNot[d.t]=d.why;slip[d.t]=d.slip});
  return {answer:ans,options:[ans,...ds.map(d=>d.t)],whyNot,slip}}
 /* Build the name: word tiles (k: cat, amm, num, pre, an). The right words plus real traps. */
-function nameChips(cp,mono){if(cp.cov)return chipsCov(cp);if(cp.acid)return chipsAcid(cp);const {C,A}=cp,ch=[],add=(t,k)=>{if(t&&!ch.some(c=>c.t===t&&c.k===k))ch.push({t,k})};
+function nameChips(cp,mono){if(cp.hyd)return chipsHyd(cp);if(cp.cov)return chipsCov(cp);if(cp.acid)return chipsAcid(cp);const {C,A}=cp,ch=[],add=(t,k)=>{if(t&&!ch.some(c=>c.t===t&&c.k===k))ch.push({t,k})};
  if(mono&&cp.m===1&&cp.n===1)add('mono','pre');
  add(C.type2?baseName(C):C.name,'cat');if(C.id==='NH4^+')add('ammonia','amm');
  if(C.type2){const cur=numeralOf(C);add(R[cur],'num');const o=(OTHERQ[C.sym]||[]).find(x=>x!==cur);if(o)add(R[o],'num');if(cp.n!==cur)add(R[cp.n],'num')}
@@ -338,6 +348,7 @@ function nameChips(cp,mono){if(cp.cov)return chipsCov(cp);if(cp.acid)return chip
  return ch}
 /* the right words, in order, from a chip set (for checks) */
 function rightToks(cp,ch){const used=new Set(),take=(t,k)=>{const c=ch.find(x=>x.t===t&&x.k===k&&!used.has(x));if(c)used.add(c);return c};
+ if(cp.hyd){const r=rightToks(cp.base,ch);return [...r,ch.find(x=>x.k==='pre'&&x.t===PRE[cp.hyd]&&!r.includes(x)),ch.find(x=>x.k==='hy'&&x.t==='hydrate')].filter(Boolean)}
  if(cp.cov)return [cp.m>1?take(PRE[cp.m],'pre'):null,take(cp.C.name,'cat'),take(PRE[cp.n],'pre'),take(cp.A.ide,'an')].filter(Boolean);
  if(cp.acid){const [ic,ous,f]=ACIDS[cp.A.id];return [f==='ide'?take('hydro','hyd'):null,take(f==='ite'?ous:ic,'stem'),take('acid','acid')].filter(Boolean)}
  const {C,A}=cp,base=C.type2?baseName(C):C.name;return [ch.find(k=>k.k==='cat'&&k.t===base),C.type2?ch.find(k=>k.k==='num'&&k.t===R[numeralOf(C)]):null,ch.find(k=>k.k==='an'&&k.t===A.name)].filter(Boolean)}
@@ -345,7 +356,7 @@ function rightToks(cp,ch){const used=new Set(),take=(t,k)=>{const c=ch.find(x=>x
 function joinName(toks){const out=[];let pre='';
  toks.forEach(k=>{if(k.k==='pre'||k.k==='hyd'){pre+=k.t;return}if(k.k==='num'&&out.length&&!pre){out[out.length-1]+='('+k.t+')';return}
   const w=k.k==='num'?'('+k.t+')':k.t;out.push(pre?pfx(pre,w):w);pre=''});if(pre)out.push(pre+'-');return out.join(' ')}
-function gradeBuild(cp,toks){if(cp.cov)return gradeCov(cp,toks);if(cp.acid)return gradeAcid(cp,toks);const {C,A}=cp;if(joinName(toks)===cp.name)return {ok:true};
+function gradeBuild(cp,toks){if(cp.hyd)return gradeHyd(cp,toks);if(cp.cov)return gradeCov(cp,toks);if(cp.acid)return gradeAcid(cp,toks);const {C,A}=cp;if(joinName(toks)===cp.name)return {ok:true};
  const iC=toks.findIndex(k=>k.k==='cat'||k.k==='amm'),iA=toks.findIndex(k=>k.k==='an'),cs=toks.filter(k=>k.k==='cat'||k.k==='amm'),as=toks.filter(k=>k.k==='an'),ns=toks.filter(k=>k.k==='num');
  const r=(slip,why)=>({ok:false,slip,why});
  if(iC<0||iA<0)return r('incomplete',`An ionic name has two parts: the cation, then the anion. Use one word for each.`);
@@ -358,6 +369,20 @@ function gradeBuild(cp,toks){if(cp.cov)return gradeCov(cp,toks);if(cp.acid)retur
   if(toks.indexOf(ns[0])!==iC+1)return r('numeral-place',`The Roman numeral goes right after the metal: <b>${C.name}</b>.`)}
  else if(ns.length)return r('numeral-extra',C.id==='NH4^+'?'Ammonium never gets a Roman numeral.':WHY.extra(cp));
  const w=as[0].t;if(w!==A.name)return w===A.el?r('ide',WHY.ide(cp)):r(/ide$/.test(w)&&A.poly?'ide':'anion',WHY.anion(cp,w));
+ return r('other',`The name is <b>${cp.name}</b>.`)}
+/* Hydrates: salt name, then a prefix + hydrate for the waters (CuSO₄·5H₂O, copper(II) sulfate pentahydrate) */
+function chipsHyd(cp){const n=cp.hyd,ch=nameChips(cp.base),add=(t,k)=>{if(!ch.some(c=>c.t===t&&c.k===k))ch.push({t,k})};
+ add(PRE[n],'pre');add(PRE[n===1?2:n-1],'pre');add('hydrate','hy');add('water','hy');return ch}
+function gradeHyd(cp,toks){const n=cp.hyd;if(joinName(toks)===cp.name)return {ok:true};const r=(slip,why)=>({ok:false,slip,why});
+ const h=toks.findIndex(k=>k.k==='hy');
+ if(h<0)return r('hyd-missing',`${cp.html} has water in its crystal, so the name ends with the water part: ${n} H<sub>2</sub>O → <b>${hydName(n)}</b>.`);
+ if(h<toks.length-1)return r('order','Name the salt first, then the water part (prefix + hydrate) last.');
+ if(toks[h].t==='water')return r('hyd-water',`Waters in a crystal are named <b>-hydrate</b>, not “water”: ${n} H<sub>2</sub>O → <b>${hydName(n)}</b>.`);
+ const p=h>0&&toks[h-1].k==='pre'?toks[h-1]:null,salt=toks.slice(0,p?h-1:h);
+ if(!salt.length)return r('incomplete','Name the salt first, then the waters.');
+ const g=gradeBuild(cp.base,salt);if(!g.ok)return g;
+ if(!p)return r('hyd-prefix',`Count the waters with a prefix: ${n} H<sub>2</sub>O → <b>${hydName(n)}</b>${n===1?' (mono- is used here)':''}.`);
+ if(p.t!==PRE[n])return r('hyd-prefix',`${cp.html} has <b>${n}</b> H<sub>2</sub>O, so it is <b>${hydName(n)}</b> (${PRE[n]}- = ${n}).`);
  return r('other',`The name is <b>${cp.name}</b>.`)}
 /* Covalent: prefixes count atoms; no mono- on the first element; the second ends in -ide */
 function chipsCov(cp){const {C,A,m,n}=cp,ch=[],add=(t,k,dup)=>{if(t&&(dup||!ch.some(c=>c.t===t&&c.k===k)))ch.push({t,k})};
@@ -401,7 +426,13 @@ function judgeCov(cnt){const ids=[...cnt.keys()],out={cnt,ok:false,net:NaN,cov:t
   why:`${what} is not a molecule we name here. ${known.length?`${cap(ION[ids[0]].name)} and ${ION[ids[1]].name} make ${known.map(c=>c.html).join(', ')}.`:`${cap(ION[ids[0]].name)} and ${ION[ids[1]].name} don’t make a common molecule.`}`})}
 /* Judge a path: Map(ion id → count). ok, or the slip with its reason and a nudge */
 const fmtQ=q=>Number.isInteger(q)?String(q):q.toFixed(2).replace(/0+$/,'');
-function judge(cnt){if([...cnt.keys()].some(i=>ION[i].atom)){const ids=[...cnt.keys()];if(!ids.some(i=>ION[i].cat))return judgeCov(cnt);
+function judge(cnt){if(cnt.has('H2O')){const w=cnt.get('H2O'),c2=new Map(cnt);c2.delete('H2O');
+  if(!c2.size)return {cnt,ok:false,net:0,slip:'water-only',why:'That is only water. A hydrate is a salt with water molecules in its crystal: link the salt’s ions and its waters.',nudge:'Add a salt’s ions.'};
+  const v=judge(c2);v.cnt=cnt;if(!v.ok)return v;const hc=HYD[v.cp.key];
+  if(!hc)return Object.assign(v,{ok:false,slip:'hyd-none',why:`${v.cp.html} is not one of the hydrates in this mine. Hydrates here: ${Object.values(HYD).map(c=>c.html).join(', ')}.`,nudge:'Try a salt that forms a hydrate.'});
+  if(hc.hyd!==w)return Object.assign(v,{ok:false,slip:'hyd-count',why:`${v.cp.html} crystallizes with ${hc.hyd} water${hc.hyd>1?'s':''}: ${hc.html} (${hc.name}). You linked ${w}.`,nudge:`Use ${hc.hyd} H<sub>2</sub>O.`});
+  v.cp=Object.assign({},hc,{tc:v.cp.tc,ta:v.cp.ta});return v}
+ if([...cnt.keys()].some(i=>ION[i].atom)){const ids=[...cnt.keys()];if(!ids.some(i=>ION[i].cat))return judgeCov(cnt);
   /* a metal + atom tiles: ionic, so each atom acts as its simple anion */
   const no=ids.find(i=>ION[i].atom&&!ION[i].ion);if(no)return {cnt,ok:false,net:NaN,slip:'no-ion',why:`${cap(ION[no].name)} doesn’t form a simple ion with a metal here. Metal + nonmetal is ionic: pair the metal with N, O, S or a halogen.`};
   const c2=new Map();cnt.forEach((k,id)=>{const t=ION[id].atom?ION[id].ion:id;c2.set(t,(c2.get(t)||0)+k)});const v=judge(c2);v.cnt=cnt;
@@ -425,7 +456,7 @@ function judge(cnt){if([...cnt.keys()].some(i=>ION[i].atom)){const ids=[...cnt.k
  if(a!==cp.m)return Object.assign(out,{slip:'ratio',C,A,cp,nudge:`Neutral, but reduce it: ${cp.html}.`,why:`That makes ${partH(C,a)}${partH(A,b)}. It is neutral, but formulas use the <b>lowest</b> ratio: ${cp.html} (${cp.m} ${ionH(C)} and ${cp.n} ${ionH(A)}).`});
  return Object.assign(out,{ok:true,C,A,cp})}
 /* Orders (name → formula) */
-const orderWhy=tk=>tk.cov?`Prefixes are counts: ${tk.m>1?`${PRE[tk.m]}- = ${tk.m} ${tk.C.sym}`:`no prefix = 1 ${tk.C.sym}`}, ${PRE[tk.n]}- = ${tk.n} ${tk.A.sym} → ${tk.html}.`
+const orderWhy=tk=>tk.hyd?`${cap(hydName(tk.hyd))} means ${tk.hyd} H<sub>2</sub>O: ${tk.base.html} + ${tk.hyd} H<sub>2</sub>O → ${tk.html}.`:tk.cov?`Prefixes are counts: ${tk.m>1?`${PRE[tk.m]}- = ${tk.m} ${tk.C.sym}`:`no prefix = 1 ${tk.C.sym}`}, ${PRE[tk.n]}- = ${tk.n} ${tk.A.sym} → ${tk.html}.`
  :tk.acid?(f=>`${f==='ide'?'Hydro-…-ic means an -ide anion':f==='ate'?'-ic (no hydro-) means an -ate anion':'-ous means an -ite anion'}: ${tk.A.name}, ${ionH(tk.A)}. ${checkLine(tk.C,tk.m,tk.A,tk.n)} → ${tk.html}.`)(ACIDS[tk.A.id][2])
  :`${cap(tk.C.name)} is ${ionH(tk.C)}${tk.C.type2?' (the Roman numeral is its charge)':''} and ${tk.A.name} is ${ionH(tk.A)}. ${checkLine(tk.C,tk.m,tk.A,tk.n)} → ${tk.html}.`;
 const orderMiss=(cp,tk)=>`You built ${cp.html}, which is ${cp.name}. The order is <b>${tk.name}</b>. ${orderWhy(tk)}`;
@@ -433,6 +464,7 @@ const orderMiss=(cp,tk)=>`You built ${cp.html}, which is ${cp.name}. The order i
 function poolPairs(cat,an,mol){const out=(mol||[]).map(f=>MOLS[f]);cat.forEach(c=>{const I=ION[c];(I.myst?I.opts.map(o=>ION[o]):[I]).forEach(C=>an.forEach(a=>{const X=ION[a];if(X.atom&&!X.ion)return;
  const cp=compound(C,X.atom?ION[X.ion]:X);if(I.myst)cp.tc=c;if(X.atom)cp.ta=a;if(cp.tiles<=MAXT)out.push(cp)}))});return out}
 /* tiles of a level: its cations and anions, plus the atoms of its molecules */
+const hydPairs=l=>l.hyd.map(k=>HYD[k]),hydIons=l=>{const c=new Set(),a=new Set();l.hyd.forEach(k=>{const [x,y]=k.split('|');c.add(x);a.add(y)});return {cat:[...c],an:[...a,'H2O']}};
 const levelAtoms=l=>[...new Set((l.mol||[]).flatMap(f=>[MOLS[f].C.id,MOLS[f].A.id]).concat(l.at||[]))];
 /* Level pools (ids). show: full (formula, charge, name) · charge (no names) · bare (no charges). nm: pick (4 choices) or build (word tiles) */
 const LEARN=[
@@ -456,6 +488,8 @@ const LEARN=[
   coach:'Hexagon tiles are <b>atoms</b>. Two nonmetals share electrons, so there are no charges: link atoms into a real molecule. Covalent names <b>count atoms with prefixes</b>: CO<sub>2</sub> is carbon <b>di</b>oxide. The first element gets a prefix only if there are 2 or more; the second always gets one, even mono-: CO is carbon <b>mon</b>oxide.'},
  {t:'Acids in water',cat:['H^+'],an:['Cl^-','SO4^2-','NO3^-','SO3^2-'],goal:{k:'count',n:4},name:true,nm:'build',noun:'acids',video:'acid',
   coach:'H<sup>+</sup> + an anion in water is an <b>acid</b>. Charges still add to zero: SO<sub>4</sub><sup>2−</sup> takes 2 H<sup>+</sup> → H<sub>2</sub>SO<sub>4</sub>. Names: <b>-ide → hydro-…-ic acid</b> (HCl, hydrochloric acid) · <b>-ate → -ic acid</b> (H<sub>2</sub>SO<sub>4</sub>, sulfuric acid) · <b>-ite → -ous acid</b> (H<sub>2</sub>SO<sub>3</sub>, sulfurous acid).'},
+ {t:'Hydrates',hyd:['Li^+|Cl^-','Ca^2+|Cl^-','Ca^2+|SO4^2-','Cu^2+|NO3^-'],goal:{k:'order',n:3},tk:'formula',name:true,nm:'build',noun:'hydrates',video:'hyd',
+  coach:'Some salts trap <b>water molecules</b> in their crystals: a <b>hydrate</b>. The pale tiles with a blue ring are H<sub>2</sub>O. Link the salt’s ions <b>plus</b> its waters: CaCl<sub>2</sub>·2H<sub>2</sub>O is Ca<sup>2+</sup> + 2 Cl<sup>−</sup> + 2 H<sub>2</sub>O. Name the salt as usual, then count the waters with a prefix + <b>hydrate</b>: calcium chloride <b>di</b>hydrate.'},
  {t:'Metal or not?',cat:['Na^+','Mg^2+'],mol:['CO2','NO2','SO2'],at:['at:Cl'],goal:{k:'count',n:4},name:true,nm:'build',mixed:true,noun:'compounds',video:'bond',
   coach:'First question every time: <b>is there a metal?</b> Metal + nonmetal → <b>ionic</b>: charges, no prefixes (Mg + 2 Cl → MgCl<sub>2</sub>, magnesium chloride). Two nonmetals → <b>covalent</b>: prefixes (CO<sub>2</sub>, carbon dioxide).'}];
 /* Training wheels come off as you go: names (full) → no names (charge) → no charges (bare); ❓ mystery metals; 🧾 orders */
@@ -482,6 +516,8 @@ const MINE=[
  {id:'acid2',t:'Chlorine Acid Orders',cat:['H^+'],an:['Cl^-','ClO4^-','ClO3^-','ClO2^-','ClO^-'],goal:{k:'order',n:5},name:false,show:'bare',noun:'acids',video:'acid'},
  {id:'acid3',t:'-ic or -ous Orders',cat:['H^+'],an:['SO4^2-','SO3^2-','NO3^-','PO4^3-','S^2-','C2H3O2^-'],goal:{k:'order',n:5},name:false,show:'bare',noun:'acids',video:'acid'},
  {id:'mix1',t:'Metal or Not?',cat:['Na^+','Ca^2+','Al^3+'],mol:['CO2','SO2','NO2','N2O'],at:['at:Cl'],goal:{k:'count',n:8},moves:15,show:'bare',mixed:true,noun:'compounds',video:'bond'},
+ {id:'hyd1',t:'Crystal Cave',hyd:['Ca^2+|SO4^2-','Ba^2+|Cl^-','Cu^2+|Cl^-','Na^+|C2H3O2^-','Cu^2+|NO3^-','Cu^2+|SO4^2-'],goal:{k:'order',n:5},tk:'formula',noun:'hydrates',video:'hyd'},
+ {id:'hyd2',t:'Hydrate Orders',hyd:['Li^+|Cl^-','Sn^2+|Cl^-','Ba^2+|Br^-','Ca^2+|NO3^-','Mn^2+|Cl^-','Cu^2+|SO4^2-','Na^+|S2O3^2-'],goal:{k:'order',n:5},name:false,show:'charge',noun:'hydrates',video:'hyd'},
  {id:'lode',t:'The Mother Lode',random:true,myst:true,goal:{k:'score',n:1500},moves:15,show:'bare',video:'green'}].map(l=>Object.assign({name:true,nm:'build'},l));
 /* v1.0 saved stars by position; these were its 12 levels in order */
 const OLD_MINE=['salt','shell','baux','nitride','rust','copper','tinlead','ammon','phos','ateite','mixed','lode'];
@@ -489,7 +525,7 @@ const RUSH={t:'Salt Rush',random:true,myst:true,time:90,name:true,nm:'build',sho
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 /* Random pool: 3 cations (a fixed-charge one, a Roman-numeral one, any) + 3 anions (a monatomic, a polyatomic, any); every pair fits in MAXT tiles */
 /* myst: Roman-numeral metals become ❓ tiles (Fe?, Cu?...) and every charge they can take must fit */
-function randomPool(myst){const cs=Object.values(ION).filter(i=>i.cat&&!i.myst&&!i.h&&!NOT_RANDOM.includes(i.id)),as=Object.values(ION).filter(i=>!i.cat&&!i.atom&&!NOT_RANDOM.includes(i.id));
+function randomPool(myst){const cs=Object.values(ION).filter(i=>i.cat&&!i.myst&&!i.h&&!NOT_RANDOM.includes(i.id)),as=Object.values(ION).filter(i=>!i.cat&&!i.atom&&!i.water&&!NOT_RANDOM.includes(i.id));
  const tid=i=>myst&&i.type2&&ION[i.sym+'?']?i.sym+'?':i.id,fits=(c,a)=>(ION[c].myst?ION[c].opts:[c]).every(o=>tilesFor(ION[o],ION[a])<=MAXT);
  for(let t=0;t<500;t++){const cat=[...new Set([pickR(cs.filter(i=>!i.type2)),pickR(cs.filter(i=>i.type2&&(!myst||ION[i.sym+'?']))),pickR(cs)].map(tid))],an=[...new Set([pickR(as.filter(i=>!i.poly)).id,pickR(as.filter(i=>i.poly)).id,pickR(as).id])];
   if(cat.length<3||an.length<3)continue;if(cat.every(c=>an.every(a=>fits(c,a))))return {cat,an}}
@@ -500,15 +536,15 @@ function randomPool(myst){const cs=Object.values(ION).filter(i=>i.cat&&!i.myst&&
 const GAME_ID='saltmine',GAME_NAME='Salt Mine!',GAME_ICON='⛏️',GAME_KEY='itsdrdan-saltmine';
 const COURSES=['1A','3A'];
 const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
-const MODES=[{id:'learn',title:'Salt School',short:'11 short lessons, no move limit',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
- {id:'mine',title:'Mine Levels',short:'23 levels: ionic, covalent, acids',icon:'⛏️',mb:'#fff1d6',ma:'#d9a441',group:'Practice'},
+const MODES=[{id:'learn',title:'Salt School',short:'12 short lessons, no move limit',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
+ {id:'mine',title:'Mine Levels',short:'25 levels: ionic, covalent, acids, hydrates',icon:'⛏️',mb:'#fff1d6',ma:'#d9a441',group:'Practice'},
  {id:'rush',title:'Salt Rush',short:'90 seconds, mixed ions, ❓ metals',icon:'⏱️',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'}];
 const GROUPS=['Learn','Practice','Test yourself'];
 const VIDEO_FOR={swap:['2ZT9T8M2CWM',0,'Writing Ionic Formulas with the Swap-Drop Method'],name:['CTvvJRGMdxY',0,'How to Name Ionic Compounds! Binary Compounds Explained!'],
  poly:['A1-PS3fGOw8',0,'Writing Ionic Formulas with Polyatomic Ions (Part II)'],green:['wCVdwxuh__U',0,'How to Use the Polyatomic Naming Green Sheet'],
- cov:['VjF8XYfvkLI',0,'Naming Covalent Molecules'],acid:['hLxGdWoM7Fk',0,'Naming Acids and Bases'],bond:['u_Y1sC58C7M',0,'Chemical Bonding: Introduction to Covalent, Ionic, and Metallic Bonds!']};
+ cov:['VjF8XYfvkLI',0,'Naming Covalent Molecules'],hyd:['W_AHDPMBqrA',0,'How to Name Hydrates: Exam and HW Examples of Nomenclature of Hydrated Salts!'],acid:['hLxGdWoM7Fk',0,'Naming Acids and Bases'],bond:['u_Y1sC58C7M',0,'Chemical Bonding: Introduction to Covalent, Ionic, and Metallic Bonds!']};
 const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Salt School, then Mine Levels, then Salt Rush.'],
- ['#lvRow','Levels. Later ones take the training wheels off: first the names go, then the charges, and ❓ tiles hide a metal’s charge. Then come covalent molecules (hexagon atom tiles, prefixes) and acids.'],
+ ['#lvRow','Levels. Later ones take the training wheels off: first the names go, then the charges, and ❓ tiles hide a metal’s charge. Then come covalent molecules (hexagon atom tiles, prefixes), acids and hydrates (blue-ringed water tiles).'],
  ['#boardwrap','Drag across touching ions to make a salt. Diagonals count. You can also tap tiles one at a time. Then build its name from word tiles.'],
  ['#meter','This adds up the charges. A salt is neutral, so the total must be 0.'],
  ['#actRow','Make it ✓ makes your salt. 💡 Hint makes a salt glow (half points).'],['#hud','Your score, combo, moves left and goal. On 🧾 order levels the goal shows a name: build that formula.'],['#journey','Your XP, level and badges.']];
@@ -538,7 +574,7 @@ function sfx(k,n){if(!SND)return;try{if(k==='tick')tone(392*Math.pow(2,Math.min(
  else if(k==='bad')tone(150,.2,'sawtooth',.025);else if(k==='ding'){tone(880,.15,'sine',.06);tone(1320,.22,'sine',.05,.08)}
  else if(k==='win')[0,4,7,12,16,19].forEach((s,i)=>tone(523*Math.pow(2,s/12),.25,'triangle',.06,i*.09))}catch(e){}}
 /* ---------- journey (XP, badges) ---------- */
-const JK=GAME_KEY+'-journey',jBlank=()=>({v:2,xp:0,correct:0,best:0,names:0,big:0,t2:0,paren:0,orders:0,myst:0,cov:0,acid:0,learn:{},mine:{},rush:0,badges:{}});
+const JK=GAME_KEY+'-journey',jBlank=()=>({v:2,xp:0,correct:0,best:0,names:0,big:0,t2:0,paren:0,orders:0,myst:0,cov:0,acid:0,hyd:0,learn:{},mine:{},rush:0,badges:{}});
 let J=jBlank();try{const o=JSON.parse(localStorage.getItem(JK)||'{}');J=Object.assign(jBlank(),o);
  /* v1.0 kept stars by level number: move them to level ids */
  if(!o.v&&o.xp!=null){const m={};Object.keys(J.mine).forEach(k=>{m[OLD_MINE[k]||k]=J.mine[k]});J.mine=m;J.v=2;if(ui.lv&&ui.lv.mine!=null){ui.lv.mine=Math.max(0,MINE.findIndex(l=>l.id===OLD_MINE[ui.lv.mine]));saveUI()}localStorage.setItem(JK,JSON.stringify(J))}}catch(e){}
@@ -548,7 +584,7 @@ const BADGES=[['first','🧂 First Salt','Make a salt',j=>j.correct>=1],['ten','
  ['stars','⭐ Three Stars','3 stars on a level',j=>Object.values(j.mine).some(s=>s>=3)],['allmine','⛏️ Mother Lode','Clear all '+MINE.length+' levels',j=>MINE.every(l=>j.mine[l.id])],
  ['orders','🧾 Order Up!','10 orders right first try',j=>j.orders>=10],['myst','🕵️ Charge Detective','10 salts with a ❓ metal',j=>j.myst>=10],
  ['bare','🧠 No Training Wheels','3 stars on a no-charge level',j=>MINE.some(l=>l.show==='bare'&&j.mine[l.id]>=3)],
- ['cov','⬡ Prefix Pro','10 covalent molecules',j=>j.cov>=10],['acid','🧪 Acid Ace','10 acids',j=>j.acid>=10],
+ ['cov','⬡ Prefix Pro','10 covalent molecules',j=>j.cov>=10],['hyd','💧 Crystal Clear','5 hydrates',j=>j.hyd>=5],['acid','🧪 Acid Ace','10 acids',j=>j.acid>=10],
  ['rush','⏱️ Rush Hour','2000 in Salt Rush',j=>j.rush>=2000]];
 function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
@@ -566,11 +602,11 @@ function spawnIon(){let net=0;for(const row of S.grid)for(const t of row)if(t)ne
 const newTile=()=>({id:++S.idc,ion:spawnIon()});
 /* what a tile shows: bare levels hide charges (❓ metals always show ?) */
 const ionShow=I=>S.show==='bare'&&!I.myst?bodyH(I.body):ionH(I);
-function tileEl(t){const I=ION[t.ion],b=document.createElement('button');b.type='button';b.tabIndex=-1;b.className='tile '+(I.atom?'atom':I.cat?'cat':'an')+(I.poly?' poly':'')+(I.myst?' myst':'');
+function tileEl(t){const I=ION[t.ion],b=document.createElement('button');b.type='button';b.tabIndex=-1;b.className='tile '+(I.water?'water':I.atom?'atom':I.cat?'cat':'an')+(I.poly?' poly':'')+(I.myst?' myst':'');
  const len=I.body.replace(/\d/g,'').length+(S.show==='bare'&&!I.myst?0:(Math.abs(I.q)>1&&!I.myst?1:0)+1);
  b.style.setProperty('--c',S.colors[t.ion]||'#ddd');b.style.setProperty('--k',len<=3?.34:len<=4?.29:len<=5?.25:len<=6?.21:.18);
  b.innerHTML=`<span class="in"><span class="f">${ionShow(I)}</span><span class="nm">${esc(I.myst?I.name+' ?':I.name)}</span></span>`;
- b.setAttribute('aria-label',I.atom?`${I.name} atom`:I.myst?`${I.name}, charge hidden: ${qsText(I)}`:S.show==='bare'?I.name:`${I.name}, ${chg(I.q).replace('−','minus').replace('+',' plus')}`);return b}
+ b.setAttribute('aria-label',I.water?'water, H 2 O':I.atom?`${I.name} atom`:I.myst?`${I.name}, charge hidden: ${qsText(I)}`:S.show==='bare'?I.name:`${I.name}, ${chg(I.q).replace('−','minus').replace('+',' plus')}`);return b}
 function sync(){const tl=$('tiles'),fresh=[];
  for(let r=0;r<H;r++)for(let c=0;c<W;c++){const t=S.grid[r][c];if(!t)continue;let el=EL.get(t.id);
   if(!el){el=tileEl(t);EL.set(t.id,el);el.style.left=pct(c);el.style.top=pct(t.spawn!=null?t.spawn:r);tl.appendChild(el);fresh.push([el,r]);delete t.spawn}
@@ -583,11 +619,12 @@ function findMove(pref){let pairs=shuf(S.pairs);if(pref)pairs=pairs.filter(p=>p.
  for(const cp of pairs){const m=findPath(cp);if(m)return m}return null}
 function findPath(cp){const cells=[];for(let r=0;r<H;r++)for(let c=0;c<W;c++)cells.push([r,c]);const order=shuf(cells);
  {const C=cp.tc||cp.C.id,A=cp.ta||cp.A.id;
-  const dfs=(path,a,b)=>{if(a===cp.m&&b===cp.n)return path.slice();const [r,c]=path[path.length-1];
+  const WN=cp.hyd||0;
+  const dfs=(path,a,b,w)=>{if(a===cp.m&&b===cp.n&&w===WN)return path.slice();const [r,c]=path[path.length-1];
    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr<0||cc<0||rr>=H||cc>=W||idxIn(path,[rr,cc])>=0)continue;
-    const id=S.grid[rr][cc]&&S.grid[rr][cc].ion;let x=a,y=b;if(id===C)x++;else if(id===A)y++;else continue;if(x>cp.m||y>cp.n)continue;
-    path.push([rr,cc]);const got=dfs(path,x,y);if(got)return got;path.pop()}return null};
-  for(const [r,c] of order){const id=S.grid[r][c]&&S.grid[r][c].ion;if(id!==C&&id!==A)continue;const got=dfs([[r,c]],id===C?1:0,id===A?1:0);if(got)return {path:got,cp}}}
+    const id=S.grid[rr][cc]&&S.grid[rr][cc].ion;let x=a,y=b,z=w;if(id===C)x++;else if(id===A)y++;else if(id==='H2O'&&WN)z++;else continue;if(x>cp.m||y>cp.n||z>WN)continue;
+    path.push([rr,cc]);const got=dfs(path,x,y,z);if(got)return got;path.pop()}return null};
+  for(const [r,c] of order){const id=S.grid[r][c]&&S.grid[r][c].ion;if(id!==C&&id!==A)continue;const got=dfs([[r,c]],id===C?1:0,id===A?1:0,0);if(got)return {path:got,cp}}}
  return null}
 function goalPair(){const g=S.def&&S.def.goal;return g&&g.k==='make'?g.c+'|'+g.a:null}
 const prefPair=()=>S.def&&S.def.goal.k==='order'&&S.ticket?S.ticket.key:goalPair();
@@ -603,7 +640,7 @@ function ensureMove(){if(!findMove()){shuffleBoard();sync();S.msg='🔀 No salt 
 
 /* ---------- selection ---------- */
 function evaluate(sel){const cnt=new Map();sel.forEach(([r,c])=>{const id=S.grid[r][c].ion;cnt.set(id,(cnt.get(id)||0)+1)});return judge(cnt)}
-const isOrder=()=>S.def&&S.def.goal.k==='order';
+const isOrder=()=>S.def&&S.def.goal.k==='order',tkShow=()=>S.def.tk==='formula'?S.ticket.html:S.ticket.name;
 /* green = this path will be accepted (never on bare levels: there you find out when you let go) */
 const willTake=v=>v.ok&&S.show!=='bare'&&(!isOrder()||v.cp.key===S.ticket.key);
 function meter(){const m=$('meter');
@@ -617,7 +654,7 @@ function meter(){const m=$('meter');
  else if(v.ok&&isOrder())tail=`<span class="nudge">Neutral, but ${v.cp.html} is not the order.</span>`;
  else if(S.sel.length>1&&coach&&v.nudge)tail=`<span class="nudge">${v.nudge}</span>`;
  m.className='meter'+(take?' ok':'');m.innerHTML=chips+`<span class="net">${net}</span>`+tail}
-function defaultTip(){if(!S.playing)return 'Press <b>Start ▶</b> to begin.';if(isOrder()&&S.ticket)return `🧾 Order: build <b>${S.ticket.name}</b>.`;
+function defaultTip(){if(!S.playing)return 'Press <b>Start ▶</b> to begin.';if(isOrder()&&S.ticket)return `🧾 Order: build <b>${tkShow()}</b>.`;
  if(S.def.mixed)return 'Metal + nonmetal → ionic (charges). Two nonmetals (hexagons) → covalent (prefixes).';if(S.def.mol)return 'Two nonmetals share electrons: link atoms into a real molecule.';
  return S.show==='bare'?'No charges on the tiles: recall them, then link a neutral salt.':'Drag across touching ions (diagonals count). The charges must add to <b>0</b>.'}
 function drawSel(){const ids=new Set(S.sel.map(([r,c])=>S.grid[r][c]&&S.grid[r][c].id)),ok=S.sel.length>1&&willTake(evaluate(S.sel));
@@ -663,14 +700,15 @@ function make(cp,path){S.lock=true;const clean=!S.slip&&!S.hinted;let pts=10*cp.
  if(clean){S.combo++;pts=Math.round(pts*(1+.25*Math.min(S.combo-1,4)))}else{S.combo=0;if(S.hinted)pts=Math.round(pts/2)}
  S.score+=pts;S.made++;S.prog+=goalHit(cp);if(Number.isFinite(S.moves))S.moves--;
  track({topic:(isOrder()?'Formula from name: ':'')+(cp.tc?'Type II (find the charge)':topicOf(cp)),correct:clean,slip:clean?'':(S.slip||'hint')});
- if(clean){xp(10+Math.min(S.combo,5)*2);J.correct++;J.best=Math.max(J.best,S.combo);if(cp.tiles>=5)J.big++;if(cp.C.type2)J.t2++;if(cp.tc)J.myst++;if(cp.cov)J.cov++;if(cp.acid)J.acid++;if(isOrder())J.orders++;if(/\(/.test(cp.text))J.paren++}else xp(2);badgeCheck();
+ if(clean){xp(10+Math.min(S.combo,5)*2);J.correct++;J.best=Math.max(J.best,S.combo);if(cp.tiles>=5)J.big++;if(cp.C.type2)J.t2++;if(cp.tc)J.myst++;if(cp.cov)J.cov++;if(cp.hyd)J.hyd++;if(cp.acid)J.acid++;if(isOrder())J.orders++;if(/\(/.test(cp.text))J.paren++}else xp(2);badgeCheck();
  S.log.unshift(cp);renderLog();
  const cx=path.reduce((s,p)=>s+p[1]+.5,0)/path.length,cy=path.reduce((s,p)=>s+p[0]+.5,0)/path.length,fl=document.createElement('div');
  fl.className='floater';fl.style.left=(cx*100/W)+'%';fl.style.top=(cy*100/H)+'%';fl.innerHTML=`${cp.html}<b>+${pts}${clean&&S.combo>1?' 🔥×'+S.combo:''}</b>`;$('boardwrap').appendChild(fl);setTimeout(()=>fl.remove(),1000);
  path.forEach(([r,c])=>{const t=S.grid[r][c],el=EL.get(t.id);if(el){el.classList.add('pop');setTimeout(()=>el.remove(),280)}EL.delete(t.id);S.grid[r][c]=null});
  S.sel=[];S.slip='';S.hinted=false;clearHint();drawSel();sfx('make',cp.tiles);hud();
  setTimeout(()=>{gravity();sync();setTimeout(()=>{ensureMove();
-  if(isOrder()){newTicket();S.msg=`✅ Order filled: ${cp.html} is <b>${cp.name}</b>.${goalDone()?'':` Next: 🧾 <b>${S.ticket.name}</b>.`}`;S.msgK='good';sr(`Order filled. ${cp.text}. Next order: ${S.ticket.name}`);finishTurn()}
+  if(isOrder()&&S.def.name&&!S.named.has(cp.key)){newTicket();askName(cp)}
+  else if(isOrder()){newTicket();S.msg=`✅ Order filled: ${cp.html} is <b>${cp.name}</b>.${goalDone()?'':` Next: 🧾 <b>${tkShow()}</b>.`}`;S.msgK='good';sr(`Order filled. ${cp.text}. Next order: ${S.def.tk==='formula'?S.ticket.text:S.ticket.name}`);finishTurn()}
   else if(S.def.name&&!S.named.has(cp.key))askName(cp);else{S.msg=`✅ ${cp.html} is <b>${cp.name}</b>.`;S.msgK='good';sr(`Made ${cp.text}, ${cp.name}`);finishTurn()}},RM?0:340)},RM?0:270)}
 function finishTurn(){S.lock=false;drawSel();hud();if(!S.playing)return;
  if(goalDone())return S.mode==='rush'?endRush():win();
@@ -682,7 +720,7 @@ function hint(){if(!S.playing||S.lock)return;const mv=findMove(goalDone()?null:p
 /* ---------- Name it ---------- */
 function ovShow(html){$('ovBox').innerHTML=html;$('ov').classList.remove('hidden');$('board').inert=true;$('actRow').inert=true}
 function ovHide(){$('ov').classList.add('hidden');$('board').inert=false;$('actRow').inert=false}
-function askName(cp){if(S.def.nm==='build'||cp.cov||cp.acid)return askBuild(cp);S.named.add(cp.key);const q=nameQ(cp);q.options=shuf(q.options);S.nq={cp,q,missed:false};
+function askName(cp){if(S.def.nm==='build'||cp.cov||cp.acid||cp.hyd)return askBuild(cp);S.named.add(cp.key);const q=nameQ(cp);q.options=shuf(q.options);S.nq={cp,q,missed:false};
  ovShow(`<p class="ovk">You made</p><div class="big">${cp.html}</div><p id="ovT" style="text-align:center;font-weight:900;margin:2px 0">Name it:</p><div class="nopts">${q.options.map(o=>`<button type="button" class="nopt" data-k="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="nfb" id="nfb" role="status" aria-live="polite"></div>`);
  $('ovBox').querySelectorAll('.nopt').forEach(b=>b.onclick=()=>pickName(b));setTimeout(()=>{const f=$('ovBox').querySelector('.nopt');if(f)f.focus({preventScroll:true})},60)}
 function pickName(b){const nq=S.nq;if(!nq||b.disabled)return;const {cp,q}=nq,k=b.dataset.k,topic='Naming: '+topicOf(cp);
@@ -719,13 +757,13 @@ function checkBuild(){const nq=S.nq;if(!nq||!nq.build)return;const {cp}=nq,g=gra
  const card=window.ddMethod&&ddMethod.has(mid)?ddMethod.html(mid):'';
  $('nfb').innerHTML=`<div class="bad">🔎 ${g.why} Fix it and check again.</div>${card}`;sr('Not quite. '+g.why);
  $('ovBox').scrollTop=Math.max(0,$('nfb').offsetTop-$('bslot').offsetHeight-60);hud()}
-function closeName(){const nq=S.nq;if(!nq)return;clearTimeout(nq.auto);S.nq=null;ovHide();S.msg=`✅ ${nq.cp.html} is <b>${nq.cp.name}</b>.`;S.msgK='good';finishTurn()}
+function closeName(){const nq=S.nq;if(!nq)return;clearTimeout(nq.auto);S.nq=null;ovHide();S.msg=`✅ ${nq.cp.html} is <b>${nq.cp.name}</b>.${isOrder()&&S.ticket&&!goalDone()?` Next: 🧾 <b>${tkShow()}</b>.`:''}`;S.msgK='good';finishTurn()}
 
 /* ---------- levels, start and end ---------- */
 const levelList=()=>S.mode==='learn'?LEARN:S.mode==='mine'?MINE:null;
 function goalText(live){const g=S.def.goal;switch(g.k){case 'count':return `Make ${g.n} ${S.def.noun||'salts'}`;case 'make':return `Make ${compound(ION[g.c],ION[g.a]).html} ×${g.n}`;
  case 'ion':return `Use ${ionShow(ION[g.ion])} in ${g.n} salts`;case 'type2':return `${g.n} salts with a Roman-numeral metal`;case 'score':return `Score ${g.n} points`;
- case 'myst':return `${g.n} salts with a ❓ metal`;case 'order':return live&&S.ticket&&!goalDone()?`Order: <b>${S.ticket.name}</b>`:`Fill ${g.n} orders`;
+ case 'myst':return `${g.n} salts with a ❓ metal`;case 'order':return live&&S.ticket&&!goalDone()?`Order: <b>${tkShow()}</b>`:`Fill ${g.n} orders`;
  case 'rush':return S.timerOn?'Make and name as many salts as you can':`Make ${g.n} salts`}}
 function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}};
  set('hScore',S.score);set('hCombo',S.combo);
@@ -744,6 +782,7 @@ function refPanel(){const ions=S.pool?[...S.pool.cat,...S.pool.an].map(id=>ION[i
  const M=id=>window.ddMethod&&ddMethod.has(id)?ddMethod.html(id):'';
  const list=`<div class="ionlist">${ions.map(I=>`<span>${ionH(I)} ${esc(I.name)}${I.myst?': '+qsText(I):''}</span>`).join('')}</div>`;
  $('refBody').innerHTML=`<div class="refcard"><b>Ions in this mine</b>${S.show==='bare'?`<details><summary>Peek at the charges</summary>${list}</details>`:list}</div>
+ ${S.def&&S.def.hyd?`<div class="refcard"><b>💧 Hydrates</b><div>Salt name + prefix + hydrate: 1 mono · 2 di · 3 tri · 4 tetra · 5 penta · 6 hexa · 7 hepta. CuSO<sub>4</sub>·5H<sub>2</sub>O is copper(II) sulfate pentahydrate. Hydrates in this mine: ${S.def.hyd.map(k=>HYD[k].html).join(', ')}.</div></div>`:''}
  ${S.def&&S.def.mol?`<div class="refcard"><b>⬡ Covalent prefixes</b><div>1 mono · 2 di · 3 tri · 4 tetra · 5 penta · 6 hexa · 7 hepta. No mono- on the first element. Second element ends in -ide.</div></div>`:''}
  ${S.pool&&S.pool.cat.includes('H^+')?`<div class="refcard"><b>🧪 Naming acids</b><div>-ide → hydro-…-ic acid (HCl, hydrochloric acid) · -ate → -ic acid (H<sub>2</sub>SO<sub>4</sub>, sulfuric acid) · -ite → -ous acid (H<sub>2</sub>SO<sub>3</sub>, sulfurous acid).</div></div>`:''}
  <div class="refcard"><b>❓ Mystery metals</b><div>Count the anions’ charge, then share it: Fe + 3 Cl<sup>−</sup> = 3− → Fe is 3+ → FeCl<sub>3</sub>, iron(III) chloride.</div></div>
@@ -758,9 +797,9 @@ $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('play
 function namesOn(){if(S.show!=='full')return false;const v=ui.names[S.mode];return v==null?S.mode!=='rush':v}
 function paintToggles(){const n=namesOn();$('namesBtn').setAttribute('aria-pressed',n);$('namesBtn').disabled=S.show!=='full';$('namesBtn').textContent=S.show!=='full'?'🏷️ Names off here':'🏷️ Names';$('board').classList.toggle('nonames',!n);$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound'}
 function setup(){stopTimer();ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:RUSH;
- S.show=S.def.show||'full';S.pool=S.def.random?randomPool(S.def.myst):{cat:S.def.cat||[],an:[...(S.def.an||[]),...levelAtoms(S.def)]};S.colors={};S.pool.cat.forEach((id,i)=>S.colors[id]=CAT_COL[i%4]);S.pool.an.forEach((id,i)=>S.colors[id]=AN_COL[i%4]);
+ S.show=S.def.show||'full';S.pool=S.def.random?randomPool(S.def.myst):S.def.hyd?hydIons(S.def):{cat:S.def.cat||[],an:[...(S.def.an||[]),...levelAtoms(S.def)]};S.colors={};S.pool.cat.forEach((id,i)=>S.colors[id]=CAT_COL[i%CAT_COL.length]);S.pool.an.forEach((id,i)=>S.colors[id]=AN_COL[i%AN_COL.length]);
  S.bias={};const g=S.def.goal;if(g.k==='make'){S.bias[g.c]=S.bias[g.a]=1.8}if(g.k==='ion')S.bias[g.ion]=1.6;S.noGoal=0;
- S.pairs=poolPairs(S.pool.cat,S.pool.an,S.def.mol);
+ S.pairs=S.def.hyd?hydPairs(S.def):poolPairs(S.pool.cat,S.pool.an,S.def.mol);if(S.def.hyd){S.bias['H2O']=5;S.colors['H2O']='#f2fbff'}
  if(S.def.mol){const need={};S.def.mol.forEach(f=>{const c=MOLS[f];need[c.C.id]=(need[c.C.id]||0)+c.m;need[c.A.id]=(need[c.A.id]||0)+c.n});Object.keys(need).forEach(id=>S.bias[id]=Math.max(.6,need[id]/S.def.mol.length))}
  Object.assign(S,{score:0,combo:0,made:0,prog:0,moves:S.def.moves||Infinity,time:S.def.time||0,named:new Set(),log:[],sel:[],slip:'',hinted:false,msg:'',msgK:'',playing:false,lock:false,nq:null,nameRight:0,ticket:null,miss:0,tkHist:[]});
  EL.forEach(el=>el.remove());EL.clear();S.grid=Array.from({length:H},()=>Array(W).fill(null));
@@ -773,12 +812,13 @@ function intro(){const d=S.def,mv=Number.isFinite(S.moves)?` in ${S.moves} moves
  let h=`<p class="ovk">${S.mode==='learn'?'Salt School · Lesson '+(S.lv+1):S.mode==='mine'?'Mine Levels · Level '+(S.lv+1):'Test yourself'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
  if(d.coach)h+=`<p>${d.coach}</p>`;
  if(S.mode==='mine'&&S.lv===0)h+='<p>Make each salt, then <b>build its name</b> for +50. Bigger salts score more, and salts in a row build a 🔥 combo.</p>';
- if(!d.coach){const notes=[];if(isOrder())notes.push(`🧾 Each <b>order</b> gives a name. Build that formula. Other ${d.noun||'salts'} don’t count.`);
+ if(!d.coach){const notes=[];if(isOrder())notes.push(d.tk==='formula'?`🧾 Each <b>order</b> shows a formula. Build it, then name it. Other ${d.noun||'salts'} don’t count.`:`🧾 Each <b>order</b> gives a name. Build that formula. Other ${d.noun||'salts'} don’t count.`);
   if(d.mixed)notes.push('⚖️ Metal or not? Metal + nonmetal → ionic (no prefixes). Two nonmetals → covalent (prefixes).');else if(d.mol)notes.push('⬡ Hexagons are atoms: two nonmetals make a covalent molecule. Name it with prefixes.');
+  if(d.hyd)notes.push(`💧 Hydrates: link the salt’s ions <b>plus</b> its H<sub>2</sub>O tiles. The prefix tells how many waters: penta<b>hydrate</b> = 5 H<sub>2</sub>O.`);
   if(S.pool.cat.includes('H^+'))notes.push('🧪 H<sup>+</sup> + anion → acid. -ide → hydro-…-ic · -ate → -ic · -ite → -ous.');
   if(S.pool.cat.some(c=>ION[c].myst))notes.push('❓ tiles hide a metal’s charge. Count the anions to find it, and put it in the name.');
   if(S.show==='bare'&&!d.mol)notes.push('🧠 <b>No charges</b> on the tiles: recall them from the periodic table and Green Sheet. The Reference panel has a peek.');
-  else if(S.show==='charge'&&S.mode==='mine'&&!d.mol&&!S.pool.cat.includes('H^+'))notes.push('🏷️ Names are off: read the formulas.');
+  else if(S.show==='charge'&&S.mode==='mine'&&!d.mol&&!d.hyd&&!S.pool.cat.includes('H^+'))notes.push('🏷️ Names are off: read the formulas.');
   if(notes.length)h+=notes.map(t=>`<p>${t}</p>`).join('')}
  if(S.mode==='rush')h+=`<p>A new mix of ions each round. Make salts fast; build each new name for +50.</p><div class="row2"><button type="button" class="sw" id="tmBtn" aria-pressed="${S.timerOn}">${S.timerOn?'⏱️ Timer on (90 s)':'⏱️ Timer off (20 salts)'}</button></div>`;
  h+=`<p class="ovgoal">🎯 ${goalText()}${mv}</p><button type="button" class="dd-btn dd-wide" id="goBtn">Start ▶</button>`;
@@ -823,7 +863,8 @@ $('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();paintToggles();if(SND)sfx(
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('videoPanel').open=true}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.dragging){S.dragging=false;drawSel()}});
 /* Self-audit: run audit() in the console. Every pair in every pool: neutral, lowest ratio, fits, and the Name-it choices are sound. */
-function audit(){const bad=[],note=m=>{if(bad.length<40)bad.push(m)};const pools=[...LEARN,...MINE.filter(l=>!l.random)].filter(l=>!l.mol&&!(l.cat||[]).includes('H^+')).map(l=>[l.t,l.cat,l.an]);
+function audit(){const bad=[],note=m=>{if(bad.length<40)bad.push(m)};const pools=[...LEARN,...MINE.filter(l=>!l.random)].filter(l=>!l.mol&&!l.hyd&&!(l.cat||[]).includes('H^+')).map(l=>[l.t,l.cat,l.an]);
+ [...LEARN,...MINE].filter(l=>l.hyd).forEach(l=>hydPairs(l).forEach(cp=>{if(!cp)return note(l.t+': unknown hydrate');if(cp.tiles>MAXH)note(l.t+': too big '+cp.text);if(!gradeBuild(cp,rightToks(cp,nameChips(cp))).ok)note(l.t+': build cannot make '+cp.name)}));
  [...LEARN,...MINE].filter(l=>l.mol||(l.cat||[]).includes('H^+')).forEach(l=>poolPairs(l.cat||[],[...(l.an||[]),...levelAtoms(l)],l.mol).forEach(cp=>{if(!gradeBuild(cp,rightToks(cp,nameChips(cp,l.mixed))).ok)note(l.t+': build cannot make '+cp.name);if(cp.tiles>(cp.cov?MAXC:MAXT))note(l.t+': too big '+cp.text)}));for(let i=0;i<200;i++){const p=randomPool(i%2);pools.push(['random',p.cat,p.an])}
  for(const [t,cs,as] of pools)for(const c of cs)for(const a of as){const I=ION[c],A=ION[a];if(!I||!A){note(t+': unknown ion '+c+'/'+a);continue}
   for(const C of I.myst?I.opts.map(o=>ION[o]):[I]){const cp=compound(C,A);
@@ -833,7 +874,7 @@ function audit(){const bad=[],note=m=>{if(bad.length<40)bad.push(m)};const pools
  for(const l of [...LEARN,...MINE])if(l.goal.k==='make'&&!(l.cat.includes(l.goal.c)&&l.an.includes(l.goal.a)))note(l.t+': goal not in pool');
  return bad.length?bad:'OK · all pools sound'}
 /* 📺 Present to class: naming questions for the Class Game (c[0] right, x[i] why c[i] is wrong) */
-function cgpMake(n){const out=[],seen=new Set(),cs=Object.values(ION).filter(i=>i.cat&&!i.myst&&!i.h&&!NOT_RANDOM.includes(i.id)),as=Object.values(ION).filter(i=>!i.cat&&!i.atom&&!NOT_RANDOM.includes(i.id));
+function cgpMake(n){const out=[],seen=new Set(),cs=Object.values(ION).filter(i=>i.cat&&!i.myst&&!i.h&&!NOT_RANDOM.includes(i.id)),as=Object.values(ION).filter(i=>!i.cat&&!i.atom&&!i.water&&!NOT_RANDOM.includes(i.id));
  for(let k=0;k<n*40&&out.length<n;k++){const C=pickR(cs),A=pickR(as);if(tilesFor(C,A)>MAXT)continue;const cp=compound(C,A);if(seen.has(cp.key))continue;seen.add(cp.key);
   const q=nameQ(cp),wrong=q.options.filter(o=>o!==cp.name);out.push({t:'Naming: '+topicOf(cp),q:`Name the compound ${cp.html}.`,c:[cp.name,...wrong],x:['',...wrong.map(o=>q.whyNot[o]||'')],h:'Name the cation first, then the anion. Does the metal need a Roman numeral?',w:nameWhy(cp)})}
  return out}
