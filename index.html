@@ -5,13 +5,18 @@
  Drag across touching ion tiles to build a neutral salt: one kind of cation + one kind
  of anion, charges add to zero, lowest ratio. Each new salt is then named (4 choices;
  the wrong ones are real naming mistakes, each with a reason).
- Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) → ⏱️ Salt Rush (90 s). Version 1.4.1 (2026-12-16).
+ Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) → ⏱️ Salt Rush (90 s). Version 1.5 (2026-12-16): painted art.
  Built from game-template.html (2026-12-16). Shared pieces: chemparse, tour.v2, track,
  present, icons, embed, party, methods.v1 (class method cards for naming).
  Ion list: copied from questionbank/data/ions.json (tools/check.js keeps it in step and
  checks every formula and name). Deep links: ?course=1A|3A&mode=learn|mine|rush&level=N
 ============================================================================ -->
 <title>Salt Mine! • ItsDrDan • CHEM 3A • 1A</title>
+<meta property="og:title" content="Salt Mine! Formulas &amp; Naming">
+<meta property="og:description" content="Link touching tiles into salts, molecules, acids and hydrates, then build their names. A CHEM 3A and 1A study game by Dr. Dan.">
+<meta property="og:image" content="https://itsdrdan.github.io/saltmine/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
@@ -107,6 +112,14 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .ov .ovk{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#a0785a;text-align:center}
 .ov .ovgoal{background:#f2f8ff;border:2px solid #cfe2f3;border-radius:12px;padding:8px 12px;font-weight:800;text-align:center}
 .ov .big{font-size:34px;font-weight:900;margin:2px 0}.ov .big sub,.ov .big sup{font-size:.6em}
+.logo img{display:block;width:100%;height:auto}.logo img+svg{display:none}
+.hero{background:linear-gradient(115deg,#fffffff2,#fff8eeeb 55%,#fff1eee6),url(assets/bg-mine.webp) center/cover}
+.mode .ic img{width:52px;height:52px;margin:-5px;display:block}.mode .ic.art{background:none}
+.bdg{display:grid;grid-template-columns:40px 1fr;column-gap:8px;align-items:center}.bdg img{width:40px;height:40px;grid-row:span 2;filter:grayscale(1);opacity:.7}.bdg.got img{filter:none;opacity:1}.bdg .bt{min-width:0}
+.ov .scene{display:block;width:calc(100% + 32px);margin:-14px -16px 8px;height:auto;max-height:170px;object-fit:cover;border-radius:18px 18px 0 0}
+.ov .por{display:block;width:96px;height:96px;margin:0 auto -4px}.ov .duo{display:flex;justify-content:center;gap:6px}.ov .duo img{width:78px;height:78px}
+.nfb .bad .think,.bad .think{float:left;width:44px;height:44px;margin:-2px 8px 0 -4px}
+.jpose{display:block;width:150px;height:auto;margin:4px auto 0}
 .ov .stars{font-size:34px;letter-spacing:4px;color:#f0b429;margin:2px 0}
 .ov .dd-btn{margin-top:8px}.ov .row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .nopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
@@ -177,7 +190,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
  <p class="subtitle">Link ions into neutral salts, then name what you made.</p>
  <div class="course" id="coursePick"></div>
 </div>
-<div class="logo" aria-hidden="true"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46" fill="#fff4e8" stroke="#f0cfa8" stroke-width="3"/>
+<div class="logo" aria-hidden="true"><img src="assets/logo.webp" alt="" width="96" height="96" onerror="this.remove()"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46" fill="#fff4e8" stroke="#f0cfa8" stroke-width="3"/>
  <rect x="14" y="34" width="50" height="50" rx="9" fill="#eaf5fd" stroke="#9cc6e6" stroke-width="2.5"/>
  <g stroke="#b9d3e8" stroke-width="2"><path d="M24 44h30M24 59h30M24 74h30M24 44v30M39 44v30M54 44v30"/></g>
  <g fill="#70b7e8"><circle cx="24" cy="44" r="6"/><circle cx="54" cy="44" r="6"/><circle cx="39" cy="59" r="6"/><circle cx="24" cy="74" r="6"/><circle cx="54" cy="74" r="6"/></g>
@@ -213,6 +226,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
 <details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
  <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
+ <img class="jpose" src="assets/pose-halie.webp" alt="Halie the salt miner with Cat and Annie" width="150" height="150" onerror="this.remove()">
  <div class="badges" id="badges"></div><button class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
 <details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
 </div></div>
@@ -541,6 +555,10 @@ function randomPool(myst){const cs=Object.values(ION).filter(i=>i.cat&&!i.myst&&
 const GAME_ID='saltmine',GAME_NAME='Salt Mine!',GAME_ICON='⛏️',GAME_KEY='itsdrdan-saltmine';
 const COURSES=['1A','3A'];
 const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
+/* painted art (ART-BRIEF.md): each picture falls back to the old look if it fails to load */
+const ART=(n,cls,alt)=>`<img src="assets/${n}.webp" class="${cls||''}" alt="${alt||''}" onerror="this.remove()">`;
+const SCENE={zero:'entrance',roman:'rust',poly:'poly',myst:'mystery',order:'orders',cov:'covalent',acid:'acid',hyd:'hydrate',mix:'fork',
+ salt:'tunnels',rust:'rust',order1:'orders',ammon:'poly',myst1:'mystery',cov1:'covalent',acid1:'acid',mix1:'fork',hyd1:'hydrate'};
 const MODES=[{id:'learn',title:'Salt School',short:'12 short lessons, no move limit',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
  {id:'mine',title:'Mine Levels',short:'25 levels: ionic, covalent, acids, hydrates',icon:'⛏️',mb:'#fff1d6',ma:'#d9a441',group:'Practice'},
  {id:'rush',title:'Salt Rush',short:'90 seconds, mixed ions, ❓ metals',icon:'⏱️',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'}];
@@ -596,7 +614,7 @@ const BADGES=[['first','🧂 First Salt','Make a salt',j=>j.correct>=1],['ten','
  ['rush','⏱️ Rush Hour','2000 in Salt Rush',j=>j.rush>=2000]];
 function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
- $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}"><b>${t}</b>${d}</div>`).join('')}
+ $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${ART('ach-'+id)}<div class="bt"><b>${t}</b>${d}</div></div>`).join('')}
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
 /* ---------- stats (track.js): one ddTrack per salt and one per name ---------- */
@@ -751,7 +769,7 @@ function pickName(b){const nq=S.nq;if(!nq||b.disabled)return;const {cp,q}=nq,k=b
   $('goOn').onclick=closeName;$('goOn').focus({preventScroll:true});$('ovBox').scrollTop=$('ovBox').scrollHeight;fbView();sr('Correct. '+cp.name);hud();return}
  b.classList.add('wrong');b.disabled=true;S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:q.slip[k]||'other'})}
  const card=window.ddMethod?ddMethod.html(cp.C.type2?'name.romanNumeral':'name.ionicName'):'';
- $('nfb').innerHTML=`<div class="bad">🔎 ${q.whyNot[k]||'Not quite.'} Try again.</div>${card}`;fbView($('ovBox').querySelector('.nopts'));sr('Not quite. '+(q.whyNot[k]||''));hud()}
+ $('nfb').innerHTML=`<div class="bad">${ART('por-halie-think','think')}🔎 ${q.whyNot[k]||'Not quite.'} Try again.</div>${card}`;fbView($('ovBox').querySelector('.nopts'));sr('Not quite. '+(q.whyNot[k]||''));hud()}
 /* Build the name: tap word tiles in order, then Check ✓ */
 function askBuild(cp){S.named.add(cp.key);S.nq={cp,build:true,chips:shuf(nameChips(cp,S.def.mixed)),toks:[],missed:false};
  ovShow(`<div class="big" style="margin-top:0">${cp.html}</div><p id="ovT" style="text-align:center;font-weight:900;margin:0 0 2px">Build its name:</p>
@@ -774,7 +792,7 @@ function checkBuild(){const nq=S.nq;if(!nq||!nq.build)return;const {cp}=nq,g=gra
  const sl=$('bslot');sl.classList.remove('shake');void sl.offsetWidth;sl.classList.add('bad','shake');
  const mid=cp.cov?(S.def.mixed?'name.ionicOrCovalent':'name.covalent'):cp.acid?(ACIDS[cp.A.id][2]==='ide'?'name.binaryAcid':'name.oxyacid'):S.def.mixed&&g.slip==='prefix'?'name.ionicOrCovalent':cp.C.type2?'name.romanNumeral':'name.ionicName';
  const card=window.ddMethod&&ddMethod.has(mid)?ddMethod.html(mid):'';
- $('nfb').innerHTML=`<div class="bad">🔎 ${g.why} Fix it and check again.</div>${card}`;sr('Not quite. '+g.why);
+ $('nfb').innerHTML=`<div class="bad">${ART('por-halie-think','think')}🔎 ${g.why} Fix it and check again.</div>${card}`;sr('Not quite. '+g.why);
  $('ovBox').scrollTop=Math.max(0,$('nfb').offsetTop-$('bslot').offsetHeight-60);fbView($('bslot'));hud()}
 function closeName(){const nq=S.nq;if(!nq)return;clearTimeout(nq.auto);S.nq=null;S.hideName=null;renderLog();ovHide();if(window.ddView&&phone())try{ddView.reveal($('meter'),{block:'nearest'})}catch(e){}S.msg=`${S.nqNote||''}✅ ${nq.cp.html} is <b>${nq.cp.name}</b>.${isOrder()&&S.ticket&&!goalDone()?` Next: 🧾 <b>${tkShow()}</b>.`:''}`;S.nqNote='';S.msgK='good';finishTurn()}
 
@@ -830,6 +848,8 @@ function setup(){stopTimer();ovHide();const L=levelList();if(L)S.lv=Math.max(0,M
  paintToggles();hud();renderLog();lvRow();refPanel();video();drawSel();intro()}
 function intro(){const d=S.def,mv=Number.isFinite(S.moves)?` in ${S.moves} moves`:'';
  let h=`<p class="ovk">${S.mode==='learn'?'Salt School · Lesson '+(S.lv+1):S.mode==='mine'?'Mine Levels · Level '+(S.lv+1):'Test yourself'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
+ const sc=SCENE[d.id];if(sc)h=ART('scene-'+sc,'scene')+h;else if(d.coach)h=ART('por-halie','por')+h;
+ if(d.id==='zero')h+=`<div class="duo">${ART('por-cat','','Cat, a positive ion')}${ART('por-annie','','Annie, a negative ion')}</div>`;
  if(d.coach)h+=`<p>${d.coach}</p>`;
  if(S.mode==='mine'&&S.lv===0)h+='<p>Make each salt, then <b>build its name</b> for +50. Bigger salts score more, and salts in a row build a 🔥 combo.</p>';
  if(!d.coach){const notes=[];if(isOrder())notes.push(d.tk==='formula'?`🧾 Each <b>order</b> shows a formula. Build it, then name it. Other ${d.noun||'salts'} don’t count.`:`🧾 Each <b>order</b> gives a name. Build that formula. Other ${d.noun||'salts'} don’t count.`);
@@ -852,27 +872,27 @@ function stopTimer(){clearInterval(TM);TM=0}
 function endOverlay(h){S.playing=false;S.dragging=false;stopTimer();S.sel=[];clearHint();drawSel();ovShow(h)}
 function win(){const L=levelList(),i=S.lv;sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti();
  if(S.mode==='learn'){J.learn[S.def.id]=1;badgeCheck();const last=i===L.length-1;
-  endOverlay(`<p class="ovk">Lesson ${i+1} done</p><h3 id="ovT">✅ ${esc(S.def.t)}</h3><p style="text-align:center">You made ${S.made} salt${S.made>1?'s':''}. Score: <b>${S.score}</b></p>
+  endOverlay(`${last?ART('scene-graduate','scene'):ART('por-halie-cheer','por')}<p class="ovk">Lesson ${i+1} done</p><h3 id="ovT">✅ ${esc(S.def.t)}</h3><p style="text-align:center">You made ${S.made} ${S.made===1?(S.def.noun||'salts').replace(/s$/,''):(S.def.noun||'salts')}. Score: <b>${S.score}</b></p>
   <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Go to Mine Levels ⛏️':'Next lesson →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
   $('nxBtn').onclick=()=>{if(last){pickMode('mine')}else{S.lv++;ui.lv.learn=S.lv;saveUI();setup()}}}
  else{const left=S.moves,od=isOrder(),stars=od?(S.miss<=1?3:S.miss<=3?2:1):left>=Math.ceil(S.def.moves/4)?3:left>0?2:1,id=S.def.id;J.mine[id]=Math.max(J.mine[id]||0,stars);badgeCheck();const last=i===L.length-1;
-  endOverlay(`<p class="ovk">Level ${i+1} cleared</p><h3 id="ovT">${esc(S.def.t)}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  endOverlay(`${id==='lode'?ART('scene-lode','scene'):ART('por-halie-cheer','por')}<p class="ovk">Level ${i+1} cleared</p><h3 id="ovT">${esc(S.def.t)}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
   <p style="text-align:center">Score <b>${S.score}</b> · ${od?`${S.prog} orders · ${S.miss} miss${S.miss===1?'':'es'}`:`${left} move${left===1?'':'s'} left · ${S.nameRight} name${S.nameRight===1?'':'s'} right`}</p>${stars<3?`<p style="text-align:center;font-size:13.5px;color:#5c6a75">${od?'One miss or fewer for 3 stars.':'Finish with more moves left for 3 stars.'}</p>`:''}
   <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Try Salt Rush ⏱️':'Next level →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
   $('nxBtn').onclick=()=>{if(last)pickMode('rush');else{S.lv++;ui.lv.mine=S.lv;saveUI();setup()}}}
  $('agBtn').onclick=setup;lvRow();setTimeout(()=>$('nxBtn')&&$('nxBtn').focus({preventScroll:true}),60)}
 function lose(){sfx('bad');const g=S.def.goal;
- endOverlay(`<p class="ovk">Out of moves</p><h3 id="ovT">So close!</h3><p style="text-align:center">🎯 ${goalText()}: <b>${g.k==='score'?S.score:S.prog} / ${g.n}</b></p>
- <p>Tip: ${g.k==='make'||g.k==='ion'?'Hunt for the goal ions first. 💡 Hint shows a goal salt when one is on the board.':'Bigger salts (more tiles) score more, and a 🔥 combo multiplies your points.'}</p>
+ endOverlay(`${ART('por-halie-oops','por')}<p class="ovk">Out of moves</p><h3 id="ovT">So close!</h3><p style="text-align:center">🎯 ${goalText()}: <b>${g.k==='score'?S.score:S.prog} / ${g.n}</b></p>
+ <p>Tip: ${g.k==='make'||g.k==='ion'?'Hunt for the goal ions first. 💡 Hint shows a goal salt when one is on the board.':`Bigger ${S.def.noun||'salts'} (more tiles) score more, and a 🔥 combo multiplies your points.`}</p>
  <button type="button" class="dd-btn dd-wide" id="agBtn">Try again ↻</button>`);$('agBtn').onclick=setup;setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
 function endRush(){if(!S.playing)return;sfx('win');const stars=S.score>=2500?3:S.score>=1500?2:S.made?1:0,best=S.score>J.rush;J.rush=Math.max(J.rush,S.score);badgeCheck();
  if(stars>=2&&window.ddParty&&!RM)try{ddParty.big()}catch(e){}if(stars)confetti();
- endOverlay(`<p class="ovk">Salt Rush</p><h3 id="ovT">${S.timerOn?'⏱️ Time!':'Round done'}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+ endOverlay(`${ART(stars>=2?'por-halie-cheer':'por-halie-oops','por')}<p class="ovk">Salt Rush</p><h3 id="ovT">${S.timerOn?'⏱️ Time!':'Round done'}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
  <p style="text-align:center">Score <b>${S.score}</b>${best?' · 🏆 new best!':' · best '+J.rush}<br>${S.made} salt${S.made===1?'':'s'} · ${S.nameRight} name${S.nameRight===1?'':'s'} right first try</p>
  <button type="button" class="dd-btn dd-wide" id="agBtn">New round ↻</button>`);$('agBtn').onclick=setup;setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
 
 /* ---------- modes, course, buttons ---------- */
-function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic">${m.icon}</span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
+function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art"><img src="assets/mode-${m.id==='learn'?'school':m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>pickMode(b.dataset.m))}
 function pickMode(m){S.mode=m;ui.mode=m;S.lv=ui.lv[m]||0;saveUI();buildModes();setup();goTop()}
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
