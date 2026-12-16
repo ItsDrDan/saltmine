@@ -119,7 +119,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .ov .scene{display:block;width:calc(100% + 32px);margin:-14px -16px 8px;height:auto;max-height:170px;object-fit:cover;border-radius:18px 18px 0 0}
 .ov .por{display:block;width:96px;height:96px;margin:0 auto -4px}.ov .duo{display:flex;justify-content:center;gap:6px}.ov .duo img{width:78px;height:78px}
 .nfb .bad .think,.bad .think{float:left;width:44px;height:44px;margin:-2px 8px 0 -4px}
-.jpose{display:block;width:150px;height:auto;margin:4px auto 0}
+.jpose{display:block;width:150px;height:104px;object-fit:cover;margin:4px auto 6px}
 .ov .stars{font-size:34px;letter-spacing:4px;color:#f0b429;margin:2px 0}
 .ov .dd-btn{margin-top:8px}.ov .row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .nopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
@@ -176,6 +176,17 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 @media(max-width:380px){.nopts{grid-template-columns:1fr}.nopt{min-height:46px}}
 /* phones: a panel taller than the board grows down over the buttons (no scroll box inside a small board) */
 @media(max-width:700px){.ov{bottom:auto;min-height:100%}.ov .box{max-height:none}}
+@media(max-width:700px){.ov .scene{max-height:96px}.ov .por{width:64px;height:64px}.ov .duo img{width:52px;height:52px}.ov .duo{margin:-4px 0}}
+/* v1.5: Skill Check runs in the panel over the board; puzzles swap Clear for Undo */
+#practice.quiz #tiles,#practice.quiz #links,#practice.quiz .actrow,#practice.quiz .lvrow{display:none}
+#practice.quiz .boardwrap{min-height:420px}#practice.quiz .ov{background:#26384012}
+.hidden{display:none!important}
+.qname{font-size:22px;font-weight:900;margin:4px 0 2px;line-height:1.2}
+.nopt sub,.nopt sup{font-size:.68em}
+.qkind{display:inline-block;background:#e8f7ec;border:2px solid #4fa36a;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px;margin:2px 0 4px}
+.qres{list-style:none;margin:8px 0;padding:0;display:grid;gap:5px;text-align:left}
+.qres li{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #4fa36a;border-radius:10px;padding:5px 9px;font-size:14px}
+.qres li.miss{border-left-color:#d9776f}.qres li small{display:block;color:#5c6a75;font-size:12.5px}
 /* the answer slot keeps room for two rows of words + the preview, so the word tiles and Check ✓ never jump while tapping */
 .bslot{min-height:96px;align-content:center}@media(max-width:480px){.bslot{min-height:144px}.bslot .tk{min-height:36px}.bslot .prev{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -205,6 +216,8 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
  <li><b>💡 Hint</b> makes a salt glow, but that salt scores half.</li>
  <li>Later levels take the training wheels off: no names, then no charges. A <b>❓</b> tile hides a metal’s charge: count the anions.</li>
  <li>🧾 <b>Orders</b> give you a name. Build that formula.</li>
+ <li>🧩 <b>Puzzle Vault</b>: no new tiles fall in. Clear every tile; the order matters. <b>↶ Undo</b> takes a salt back.</li>
+ <li>📝 <b>Skill Check</b>: 10 questions like the test. Names and formulas you miss anywhere in the game come back there to fix.</li>
  <li>⬡ Hexagon tiles are <b>atoms</b>: two nonmetals make a covalent molecule, named with prefixes. H<sup>+</sup> tiles make <b>acids</b>. Blue-ringed H<sub>2</sub>O tiles make <b>hydrates</b>.</li></ul></details></div>
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
@@ -217,7 +230,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
    <div class="meter" id="meter"></div>
    <div class="boardwrap" id="boardwrap"><div id="board" role="group" aria-label="Ion tiles. Pick touching tiles to make a salt."><div id="tiles"></div><svg id="links" viewBox="0 0 600 600" aria-hidden="true"><polyline id="linkLine" fill="none" stroke="#ffffffcc" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" points=""/></svg></div>
     <div class="ov hidden" id="ov" role="dialog" aria-modal="false" aria-labelledby="ovT"><div class="box" id="ovBox"></div></div></div>
-   <div class="actrow" id="actRow"><button type="button" class="dd-btn" id="makeBtn" disabled>Make it ✓</button><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button type="button" class="dd-btn-quiet" id="clearBtn">✕ Clear</button></div>
+   <div class="actrow" id="actRow"><button type="button" class="dd-btn" id="makeBtn" disabled>Make it ✓</button><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button type="button" class="dd-btn-quiet" id="clearBtn">✕ Clear</button><button type="button" class="dd-btn-quiet hidden" id="undoBtn" disabled>↶ Undo</button></div>
    <div class="sr" id="sr" role="status" aria-live="polite"></div>
   </div>
   <div class="sidecol"><div class="opts"><button type="button" class="dd-btn-quiet" id="namesBtn" aria-pressed="true">🏷️ Names</button><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button></div><h3>🧂 Your salts</h3><ol class="log" id="log"></ol><p class="tip">Every salt you make goes here with its name.</p></div>
@@ -549,6 +562,86 @@ function randomPool(myst){const cs=Object.values(ION).filter(i=>i.cat&&!i.myst&&
  for(let t=0;t<500;t++){const cat=[...new Set([pickR(cs.filter(i=>!i.type2)),pickR(cs.filter(i=>i.type2&&(!myst||ION[i.sym+'?']))),pickR(cs)].map(tid))],an=[...new Set([pickR(as.filter(i=>!i.poly)).id,pickR(as.filter(i=>i.poly)).id,pickR(as).id])];
   if(cat.length<3||an.length<3)continue;if(cat.every(c=>an.every(a=>fits(c,a))))return {cat,an}}
  return {cat:['Na^+','Ca^2+','Fe^3+'],an:['Cl^-','O^2-','SO4^2-']}}
+/* ---------- v1.5: name → formula choices, compounds by key, Skill Check questions, puzzles ---------- */
+/* a formula from any counts (noPar: brackets left off, a real slip) */
+const fmlH=(C,m,A,n,noPar)=>{const p=(I,k)=>k>1?(I.poly&&!noPar?'('+bodyH(I.body)+')':bodyH(I.body))+'<sub>'+k+'</sub>':bodyH(I.body);return p(C,m)+p(A,n)};
+const fmlT=(C,m,A,n,noPar)=>{const p=(I,k)=>k>1?(I.poly&&!noPar?'('+I.body+')':I.body)+k:I.body;return p(C,m)+p(A,n)};
+/* Formula from a name: the right formula + 3 wrong ones, each a real slip with its reason */
+function formulaQ(cp){const ds=[],ans=cp.text,add=(h,t,why,slip)=>{if(ds.length<3&&t!==ans&&!ds.some(d=>d.t===t))ds.push({h,t,why,slip})};
+ if(cp.hyd){const b=cp.base,w=cp.hyd,wH=k=>'·'+(k>1?k:'')+bodyH('H2O'),wT=k=>'·'+watT(k),pre=PRE[w]+'-';
+  const fq=formulaQ(b).options.find(o=>o.t!==b.text);if(fq)add(fq.h+wH(w),fq.t+wT(w),`The salt part is wrong. ${fq.why}`,fq.slip);
+  [w+1,w-1,w+2].filter(k=>k>=1&&k<=10).forEach(k=>add(b.html+wH(k),b.text+wT(k),`${cap(pre)} means ${w}, so ${hydName(w)} is ${w} H<sub>2</sub>O: ${cp.html}.`,'hyd-count'));
+  return {answer:cp.html,options:[{h:cp.html,t:ans},...ds]}}
+ const {C,A,m,n}=cp;
+ if(cp.cov){const why=`Prefixes are counts: ${m>1?`${PRE[m]}- = ${m} ${C.sym}`:`no prefix = 1 ${C.sym}`}, ${PRE[n]}- = ${n} ${A.sym} → ${cp.html}.`;
+  [[n,m,'prefix-swap'],[1,n,'prefix-first'],[m,1,'prefix-count'],[m,n+1,'prefix-count'],[m+1,n,'prefix-count'],[m,n-1,'prefix-count'],[m,n+2,'prefix-count'],[m+2,n,'prefix-count']].forEach(([a,b,s])=>{if(a>=1&&b>=1)add(fmlH(C,a,A,b),fmlT(C,a,A,b),why,s)});
+  return {answer:cp.html,options:[{h:cp.html,t:ans},...ds]}}
+ if(cp.acid){const f=ACIDS[A.id][2],aq='<small>(aq)</small>';
+  Object.keys(ACIDS).filter(x=>x!==A.id&&ION[x]&&ACIDS[x][0]===ACIDS[A.id][0]).forEach(x=>{const o=compound(C,ION[x]);add(o.html,o.text,`${o.html.replace(aq,'')} is ${o.name}: ${acidRule(ACIDS[x][2])}. ${cap(cp.name)} needs ${A.name}, ${ionH(A)} (${acidRule(f)}).`,'acid-ending')});
+  (SWAP[A.name]||[]).forEach(([w,x])=>{const X=ION[x]||mkIon(x,w);if(X.q===A.q)add(fmlH(C,m,X,1)+aq,fmlT(C,m,X,1),`${fmlH(C,m,X,1)} has ${fH(x)}, ${w}. ${cap(cp.name)} needs ${A.name}, ${ionH(A)} (${acidRule(f)}).`,'acid-ending')});
+  [[m===1?2:1,1],[m+1,1],[m+2,1],[m+3,1]].forEach(([a,b])=>add(fmlH(C,a,A,b)+aq,fmlT(C,a,A,b),`Charges must add to zero: ${checkLine(C,a,A,b)}. ${ionH(A)} takes ${m} H<sup>+</sup> → ${cp.html}.`,'charge'));
+  return {answer:cp.html,options:[{h:cp.html,t:ans},...ds]}}
+ const ck=(a,b)=>`Charges: ${checkLine(C,a,A,b)}, not 0. Swap-drop: ${cp.m} ${ionH(C)} and ${cp.n} ${ionH(A)} → ${cp.html}.`;
+ if(C.type2){const q=C.q;if(!(q===m&&n===1))add(fmlH(C,q,A,1),fmlT(C,q,A,1),`The Roman numeral is the metal's charge (${ionH(C)}), not a subscript. ${checkLine(C,m,A,n)} → ${cp.html}.`,'numeral-sub');
+  const o=(OTHERQ[C.sym]||[]).find(x=>x!==q),O=o&&Object.values(ION).find(I=>I.cat&&I.sym===C.sym&&I.q===o&&!I.myst);
+  if(O){const oc=compound(O,A);add(oc.html,oc.text,`${oc.html} is ${oc.name}: there ${C.sym} is ${o}+. (${R[q]}) means ${ionH(C)} → ${cp.html}.`,'numeral-wrong')}}
+ if((A.poly&&n>1)||(C.poly&&m>1))add(fmlH(C,m,A,n,true),fmlT(C,m,A,n,true),`Two or more of a polyatomic ion need brackets: ${cp.html}. Without them the subscript changes the ion itself.`,'brackets');
+ if(m!==1||n!==1)add(fmlH(C,1,A,1),fmlT(C,1,A,1),ck(1,1),'charge');
+ if(m!==n)add(fmlH(C,n,A,m),fmlT(C,n,A,m),ck(n,m),'charge');
+ const a0=Math.abs(A.q),c0=C.q;if(a0!==m||c0!==n)add(fmlH(C,a0,A,c0),fmlT(C,a0,A,c0),`Neutral, but not the lowest ratio. Reduce ${fmlH(C,a0,A,c0)} → ${cp.html}.`,'ratio');
+ if(m===1&&n===1&&c0>1)add(fmlH(C,c0,A,c0),fmlT(C,c0,A,c0),`Neutral, but not the lowest ratio: ${cp.html}.`,'ratio');
+ [[m+1,n],[m,n+1],[m+2,n],[m,n+2]].forEach(([a,b])=>add(fmlH(C,a,A,b),fmlT(C,a,A,b),ck(a,b),'charge'));
+ return {answer:cp.html,options:[{h:cp.html,t:ans},...ds]}}
+/* a compound back from its key (saved mistakes): 'Fe^3+|Cl^-', 'mol:CO2', 'Cu^2+|SO4^2-·5' */
+function cpFromKey(k){if(!k)return null;if(k.slice(0,4)==='mol:')return MOLS[k.slice(4)]||null;const [b,w]=k.split('·');if(w)return HYD[b]&&HYD[b].hyd===+w?HYD[b]:null;
+ const [c,a]=b.split('|');return ION[c]&&ION[a]&&!ION[c].myst&&!ION[c].atom&&!ION[a].atom?compound(ION[c],ION[a]):null}
+/* Ionic, covalent or acid? (the first question on a skill check) */
+const kindOf=cp=>cp.cov?'Covalent':cp.acid?'Acid':'Ionic';
+function kindWhy(cp,pick){const k=kindOf(cp);if(pick===k)return '';
+ if(k==='Covalent')return `${cap(cp.C.name)} and ${cp.A.name} are both nonmetals. They share electrons: <b>covalent</b>, named with prefixes.`;
+ if(k==='Acid')return `H first, in water (aq): an <b>acid</b>. Name it with the acid rules, not as hydrogen ${cp.A.name}.`;
+ return pick==='Acid'?`An acid starts with H and is in water (aq). ${cp.html} starts with ${cp.C.name}: <b>ionic</b>.`
+  :`${cp.C.poly?`${ionH(cp.C)} (${cp.C.name}) is a cation`:`${cap(baseName(cp.C))} is a metal`}, so this is <b>ionic</b>: charges set the ratio, and the name has no prefixes${cp.hyd?' (only hydrate gets one)':''}.`}
+/* Skill Check: question makers by topic (the same topics the tracker uses) */
+const SKC=Object.values(ION).filter(i=>i.cat&&!i.myst&&!i.h&&!i.atom&&!NOT_RANDOM.includes(i.id)),SKA=Object.values(ION).filter(i=>!i.cat&&!i.atom&&!i.water&&!NOT_RANDOM.includes(i.id));
+function genIonic(okC,okA){for(let t=0;t<400;t++){const C=pickR(SKC.filter(okC)),A=pickR(SKA.filter(okA));if(tilesFor(C,A)<=MAXT)return compound(C,A)}return compound(ION['Na^+'],ION['Cl^-'])}
+const GEN={'Type I (fixed charge)':()=>genIonic(C=>!C.type2&&!C.poly,A=>!A.poly),'Type II (Roman numeral)':()=>genIonic(C=>C.type2&&C.id!=='Hg2^2+',A=>true),
+ 'Polyatomic ions':()=>Math.random()<.25?genIonic(C=>C.poly,A=>true):genIonic(C=>!C.poly,A=>A.poly),'Covalent (prefixes)':()=>pickR(Object.values(MOLS)),
+ 'Acids':()=>compound(ION['H^+'],ION[pickR(Object.keys(ACIDS).filter(x=>ION[x]&&!NOT_RANDOM.includes(x)))]),'Hydrates':()=>pickR(Object.values(HYD))};
+/* 10 questions: [topic, direction (name: formula → name · formula: name → formula), ask ionic/covalent/acid first] */
+const SKILL={'3A':[['Type I (fixed charge)','name',1],['Type II (Roman numeral)','name'],['Polyatomic ions','name'],['Type I (fixed charge)','formula'],['Type II (Roman numeral)','formula'],
+  ['Polyatomic ions','formula'],['Covalent (prefixes)','name',1],['Covalent (prefixes)','formula'],['Acids','name',1],['Acids','formula']],
+ '1A':[['Type I (fixed charge)','name',1],['Type II (Roman numeral)','name'],['Polyatomic ions','name'],['Type II (Roman numeral)','formula'],['Polyatomic ions','formula'],
+  ['Covalent (prefixes)','name',1],['Covalent (prefixes)','formula'],['Acids','name',1],['Hydrates','name'],['Hydrates','formula']]};
+function skillQs(course){const seen=new Set();return (SKILL[course]||SKILL['3A']).map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]).map(([topic,dir,cls])=>{let cp;for(let t=0;t<30;t++){cp=GEN[topic]();if(!seen.has(cp.key))break}seen.add(cp.key);return {cp,dir,cls:!!cls,topic}})}
+/* Puzzle Vault: hand-built boards, no new tiles fall in. Clear every tile. */
+const PUZZLES=[
+ {id:'pz1',t:'First Dig',key:{N:'Na^+',K:'K^+',c:'Cl^-',b:'Br^-'},rows:['......','......','......','......','bcN...','NcKbK.'],show:'full',
+  coach:'No new tiles fall here. Clear <b>every</b> tile. When a salt goes, the tiles above it drop, so the order you mine in matters. Stuck? <b>↶ Undo</b>.'},
+ {id:'pz2',t:'Two for One',key:{C:'Ca^2+',N:'Na^+',c:'Cl^-',o:'O^2-'},rows:['......','......','......','...c..','..No.o','CccCNN'],show:'full',coach:'Some salts take 2 of one ion: CaCl<sub>2</sub>, Na<sub>2</sub>O. Leave the tiles each of them needs.'},
+ {id:'pz3',t:'Rock Slide',key:{M:'Mg^2+',A:'Al^3+',c:'Cl^-',o:'O^2-'},rows:['......','......','...c..','..co.o','.cMc.A','McAoAo'],show:'charge'},
+ {id:'pz4',t:'Iron Choice',key:{F:'Fe^2+',E:'Fe^3+',c:'Cl^-',o:'O^2-'},rows:['......','......','...o..','...c.c','.EcFcE','FoocEo'],show:'charge'},
+ {id:'pz5',t:'Bracket Mine',key:{C:'Ca^2+',N:'NH4^+',h:'OH^-',s:'SO4^2-'},rows:['......','......','......','.....s','..NsCN','.ChhNh'],show:'charge'},
+ {id:'pz6',t:'Mystery Vein',key:{F:'Fe?',U:'Cu?',c:'Cl^-',o:'O^2-'},rows:['......','......','..c...','..F...','..cFc.','UcooU.'],show:'charge',coach:'❓ tiles hide the metal’s charge. The anions you link decide it: Fe + 2 Cl<sup>−</sup> is iron(II).'},
+ {id:'pz7',t:'Phosphate Pit',key:{C:'Ca^2+',N:'Na^+',p:'PO4^3-',h:'OH^-'},rows:['......','......','......','ChN.N.','NCp.C.','pNCphh'],show:'charge'},
+ {id:'pz8',t:'No Charges',key:{A:'Al^3+',K:'K^+',s:'S^2-',n:'N^3-'},rows:['......','......','n.sK..','s.KK..','sKnA..','KAAs..'],show:'bare'},
+ {id:'pz9',t:'Tin Twins',key:{S:'Sn?',P:'Pb?',o:'O^2-',c:'Cl^-'},rows:['......','......','......','P..S.c','o..coc','oPccSc'],show:'bare'},
+ {id:'pz10',t:'Deep Vault',key:{F:'Fe?',C:'Ca^2+',A:'Al^3+',o:'O^2-',c:'Cl^-',s:'SO4^2-'},rows:['F.....','A.....','co..c.','cs.osA','cCFsAs','oFccCc'],show:'bare'}];
+const pzGrid=p=>p.rows.map(r=>[...r].map(ch=>ch==='.'?null:p.key[ch]));
+/* every salt one path can make on a grid: [{cells, cp}] (a set of cells once) */
+function pzMoves(g){const Hh=g.length,Ww=g[0].length,out=[],seen=new Set();
+ const dfs=(path,cnt)=>{if(path.length>=2){const k=path.map(([r,c])=>r*Ww+c).sort((x,y)=>x-y).join(',');if(!seen.has(k)){seen.add(k);const v=judge(cnt);if(v.ok)out.push({cells:path.slice(),cp:v.cp})}}
+  if(path.length>=MAXT)return;const [r,c]=path[path.length-1];
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=r+dr,cc=c+dc;if((!dr&&!dc)||rr<0||cc<0||rr>=Hh||cc>=Ww||!g[rr][cc]||path.some(p=>p[0]===rr&&p[1]===cc))continue;
+   const id=g[rr][cc],I=ION[id];if(!cnt.has(id)&&[...cnt.keys()].some(x=>!!ION[x].cat===!!I.cat&&x!=='H2O'&&id!=='H2O'))continue;cnt.set(id,(cnt.get(id)||0)+1);path.push([rr,cc]);dfs(path,cnt);path.pop();cnt.set(id,cnt.get(id)-1);if(!cnt.get(id))cnt.delete(id)}};
+ for(let r=0;r<Hh;r++)for(let c=0;c<Ww;c++)if(g[r][c])dfs([[r,c]],new Map([[g[r][c],1]]));return out}
+function pzApply(g,cells){const n=g.map(r=>r.slice());cells.forEach(([r,c])=>n[r][c]=null);
+ for(let c=0;c<n[0].length;c++){const col=[];for(let r=n.length-1;r>=0;r--)if(n[r][c])col.push(n[r][c]);for(let r=n.length-1,i=0;r>=0;r--,i++)n[r][c]=col[i]||null}return n}
+/* a way to clear the whole grid (list of moves), or null. memo: grids already known to be dead ends */
+/* budget: most grids to look at; budget.n < 0 afterwards means "not sure" (ran out), not "no way" */
+function pzSolve(g,memo,budget){memo=memo||new Set();budget=budget||{n:20000};const key=g.map(r=>r.map(x=>x||'.').join(',')).join('/');
+ if(g.every(r=>r.every(x=>!x)))return [];if(memo.has(key)||--budget.n<0)return null;
+ for(const mv of pzMoves(g)){const rest=pzSolve(pzApply(g,mv.cells),memo,budget);if(rest)return [mv,...rest]}if(budget.n>=0)memo.add(key);return null}
 /*CORE-END*/
 
 /* ============================== GAME SETTINGS ============================== */
@@ -561,16 +654,21 @@ const SCENE={zero:'entrance',roman:'rust',poly:'poly',myst:'mystery',order:'orde
  salt:'tunnels',rust:'rust',order1:'orders',ammon:'poly',myst1:'mystery',cov1:'covalent',acid1:'acid',mix1:'fork',hyd1:'hydrate'};
 const MODES=[{id:'learn',title:'Salt School',short:'12 short lessons, no move limit',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
  {id:'mine',title:'Mine Levels',short:'25 levels: ionic, covalent, acids, hydrates',icon:'⛏️',mb:'#fff1d6',ma:'#d9a441',group:'Practice'},
- {id:'rush',title:'Salt Rush',short:'90 seconds, mixed ions, ❓ metals',icon:'⏱️',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'}];
+ {id:'puzzle',title:'Puzzle Vault',short:'10 hand-built boards: clear every tile',icon:'🧩',mb:'#eef0fb',ma:'#8a93c9',group:'Practice'},
+ {id:'rush',title:'Salt Rush',short:'90 seconds, mixed ions, ❓ metals',icon:'⏱️',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'},
+ {id:'check',title:'Skill Check',short:'10 questions like the test',icon:'📝',mb:'#e9f4fb',ma:'#5f9bc4',group:'Test yourself'}];
+/* Puzzle Vault levels and the Skill Check (no board) */
+const PZL=PUZZLES.map(p=>Object.assign({puzzle:true,name:false,goal:{k:'clear'},video:'swap'},p));
+const CHECK={t:'Skill Check',quiz:true,name:false,show:'full',video:'name',goal:{k:'quiz',n:10}};
 const GROUPS=['Learn','Practice','Test yourself'];
 const VIDEO_FOR={swap:['2ZT9T8M2CWM',0,'Writing Ionic Formulas with the Swap-Drop Method'],name:['CTvvJRGMdxY',0,'How to Name Ionic Compounds! Binary Compounds Explained!'],
  poly:['A1-PS3fGOw8',0,'Writing Ionic Formulas with Polyatomic Ions (Part II)'],green:['wCVdwxuh__U',0,'How to Use the Polyatomic Naming Green Sheet'],
  cov:['VjF8XYfvkLI',0,'Naming Covalent Molecules'],hyd:['W_AHDPMBqrA',0,'How to Name Hydrates: Exam and HW Examples of Nomenclature of Hydrated Salts!'],acid:['hLxGdWoM7Fk',0,'Naming Acids and Bases'],bond:['u_Y1sC58C7M',0,'Chemical Bonding: Introduction to Covalent, Ionic, and Metallic Bonds!']};
-const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Salt School, then Mine Levels, then Salt Rush.'],
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Salt School, then Mine Levels or Puzzle Vault, then Salt Rush and Skill Check. Names and formulas you miss come back in Skill Check to fix.'],
  ['#lvRow','Levels. Later ones take the training wheels off: first the names go, then the charges, and ❓ tiles hide a metal’s charge. Then come covalent molecules (hexagon atom tiles, prefixes), acids and hydrates (blue-ringed water tiles).'],
  ['#boardwrap','Drag across touching ions to make a salt. Diagonals count. You can also tap tiles one at a time. Then build its name from word tiles.'],
  ['#meter','This adds up the charges. A salt is neutral, so the total must be 0.'],
- ['#actRow','Make it ✓ makes your salt. 💡 Hint makes a salt glow (half points).'],['#hud','Your score, combo, moves left and goal. On 🧾 order levels the goal shows a name: build that formula.'],
+ ['#actRow','Make it ✓ makes your salt. 💡 Hint makes a salt glow (half points). In Puzzle Vault, ↶ Undo takes your last salt back.'],['#hud','Your score, combo, moves left and goal. On 🧾 order levels the goal shows a name: build that formula.'],
  ['#refPanel','Reference: the ions in this mine, the naming rules and Dr. Dan’s method cards. On no-charge levels you can peek at the charges here.'],['#journey','Your XP, level and badges.']];
 const W=6,H=6;
 const CAT_COL=['#ffb3a7','#ffd38f','#f7b0d2','#ffc8a2','#f4c27a','#e9b3f0'],AN_COL=['#9fd3f5','#a8e6cf','#c9b8f5','#b8e3ea','#d6e98f','#f3d0a6','#c4d0dc'];
@@ -582,6 +680,10 @@ const params=new URLSearchParams(location.search);
 let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
 const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
 ui.lv=ui.lv||{};ui.names=ui.names||{};
+/* the level you were on, saved by its id (older saves kept a number) */
+const lvListOf=m=>m==='learn'?LEARN:m==='mine'?MINE:m==='puzzle'?PZL:null;
+function lvGet(m){const v=ui.lv[m],L=lvListOf(m);if(!L)return 0;if(typeof v==='string'){const i=L.findIndex(l=>l.id===v);return i<0?0:i}return Number.isFinite(v)?v:0}
+function lvSet(m,i){const L=lvListOf(m);if(L&&L[i]){ui.lv[m]=L[i].id;saveUI()}}
 const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,def:null,pool:null,grid:[],sel:[],
  score:0,combo:0,moves:Infinity,made:0,prog:0,time:0,playing:false,lock:false,named:new Set(),log:[],slip:'',hinted:false,msg:'',msgK:'',idc:0,t0:Date.now(),
  timerOn:ui.timer!==false,colors:{},bias:{},pairs:[],nq:null,kf:[0,0],noGoal:0,nameRight:0,show:'full',ticket:null,miss:0,tkHist:[]};
@@ -598,7 +700,7 @@ function sfx(k,n){if(!SND)return;try{if(k==='tick')tone(392*Math.pow(2,Math.min(
  else if(k==='bad')tone(150,.2,'sawtooth',.025);else if(k==='ding'){tone(880,.15,'sine',.06);tone(1320,.22,'sine',.05,.08)}
  else if(k==='win')[0,4,7,12,16,19].forEach((s,i)=>tone(523*Math.pow(2,s/12),.25,'triangle',.06,i*.09))}catch(e){}}
 /* ---------- journey (XP, badges) ---------- */
-const JK=GAME_KEY+'-journey',jBlank=()=>({v:3,xp:0,correct:0,best:0,names:0,big:0,t2:0,paren:0,orders:0,myst:0,cov:0,acid:0,hyd:0,learn:{},mine:{},rush:0,badges:{}});
+const JK=GAME_KEY+'-journey',jBlank=()=>({v:3,xp:0,correct:0,best:0,names:0,big:0,t2:0,paren:0,orders:0,myst:0,cov:0,acid:0,hyd:0,learn:{},mine:{},rush:0,badges:{},puz:{},mist:[],fixed:0,check:0});
 let J=jBlank();try{const o=JSON.parse(localStorage.getItem(JK)||'{}');J=Object.assign(jBlank(),o);
  /* v1.0 kept stars by level number: move them to level ids */
  if(!o.v&&o.xp!=null){const m={};Object.keys(J.mine).forEach(k=>{m[OLD_MINE[k]||k]=J.mine[k]});J.mine=m;J.v=2;if(ui.lv&&ui.lv.mine!=null){ui.lv.mine=Math.max(0,MINE.findIndex(l=>l.id===OLD_MINE[ui.lv.mine]));saveUI()}}
@@ -611,7 +713,9 @@ const BADGES=[['first','🧂 First Salt','Make a salt',j=>j.correct>=1],['ten','
  ['orders','🧾 Order Up!','10 orders right first try',j=>j.orders>=10],['myst','🕵️ Charge Detective','10 salts with a ❓ metal',j=>j.myst>=10],
  ['bare','🧠 No Training Wheels','3 stars on a no-charge level',j=>MINE.some(l=>l.show==='bare'&&j.mine[l.id]>=3)],
  ['cov','⬡ Prefix Pro','10 covalent molecules',j=>j.cov>=10],['hyd','💧 Crystal Clear','5 hydrates',j=>j.hyd>=5],['acid','🧪 Acid Ace','10 acids',j=>j.acid>=10],
- ['rush','⏱️ Rush Hour','2000 in Salt Rush',j=>j.rush>=2000]];
+ ['rush','⏱️ Rush Hour','2000 in Salt Rush',j=>j.rush>=2000],
+ ['puz','🧩 Vault Cracker','Clear all '+PUZZLES.length+' puzzles',j=>PUZZLES.every(l=>j.puz[l.id])],['check','📝 Test Ready','9 or 10 on a Skill Check',j=>j.check>=9],
+ ['fix','🔁 Comeback','Fix 10 old mistakes',j=>j.fixed>=10]];
 function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
  $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${ART('ach-'+id)}<div class="bt"><b>${t}</b>${d}</div></div>`).join('')}
@@ -641,7 +745,7 @@ function sync(){const tl=$('tiles'),fresh=[];
   else{el.style.left=pct(c);el.style.top=pct(r)}el.dataset.r=r;el.dataset.c=c;el.tabIndex=(r===S.kf[0]&&c===S.kf[1])?0:-1}
  if(fresh.length){void tl.offsetWidth;fresh.forEach(([el,r])=>el.style.top=pct(r))}}
 function gravity(){for(let c=0;c<W;c++){const col=[];for(let r=H-1;r>=0;r--){const t=S.grid[r][c];if(t)col.push(t)}
- let r=H-1;col.forEach(t=>{S.grid[r][c]=t;r--});const k=r+1;for(let rr=r;rr>=0;rr--){S.grid[rr][c]=null}for(let rr=r;rr>=0;rr--){const t=newTile();t.spawn=rr-k;S.grid[rr][c]=t}}}
+ let r=H-1;col.forEach(t=>{S.grid[r][c]=t;r--});const k=r+1;for(let rr=r;rr>=0;rr--){S.grid[rr][c]=null}if(S.def.puzzle)continue;for(let rr=r;rr>=0;rr--){const t=newTile();t.spawn=rr-k;S.grid[rr][c]=t}}}
 /* solver: a path of touching tiles that makes a neutral, lowest-ratio salt (goal pair first when given) */
 function findMove(pref){let pairs=shuf(S.pairs);if(pref)pairs=pairs.filter(p=>p.key===pref).concat(pairs.filter(p=>p.key!==pref));
  for(const cp of pairs){const m=findPath(cp);if(m)return m}return null}
@@ -682,7 +786,7 @@ function meter(){const m=$('meter');
  else if(v.ok&&isOrder())tail=`<span class="nudge">${v.cov?'Real molecule':'Neutral'}, but ${v.cp.html} is not the order.</span>`;
  else if(S.sel.length>1&&coach&&v.nudge)tail=`<span class="nudge">${v.nudge}</span>`;
  m.className='meter'+(take?' ok':'');m.innerHTML=chips+`<span class="net">${net}</span>`+tail}
-function defaultTip(){if(!S.playing)return 'Press <b>Start ▶</b> to begin.';if(S.nq)return `✍️ Name <b>${S.nq.cp.html}</b>, then keep mining.`;if(isOrder()&&S.ticket)return `🧾 Order: build <b>${tkShow()}</b>.`;
+function defaultTip(){if(S.def&&S.def.quiz)return S.quiz&&S.playing?`📝 ${S.quiz.fix?'Fix-it':'Skill Check'}: only your first try counts. Every slip shows its reason.`:'📝 Press <b>Start</b> in the panel.';if(!S.playing)return 'Press <b>Start ▶</b> to begin.';if(S.nq)return `✍️ Name <b>${S.nq.cp.html}</b>, then keep mining.`;if(isOrder()&&S.ticket)return `🧾 Order: build <b>${tkShow()}</b>.`;
  if(S.def.mixed)return 'Metal + nonmetal → ionic (charges). Two nonmetals (hexagons) → covalent (prefixes).';if(S.def.mol)return 'Two nonmetals share electrons: link atoms into a real molecule.';
  return S.show==='bare'?'No charges on the tiles: recall them, then link a neutral salt.':'Drag across touching ions (diagonals count). The charges must add to <b>0</b>.'}
 function drawSel(){const ids=new Set(S.sel.map(([r,c])=>S.grid[r][c]&&S.grid[r][c].id)),ok=S.sel.length>1&&willTake(evaluate(S.sel));
@@ -700,9 +804,9 @@ function tapCell(p){if(!S.playing||S.lock)return;const f=selectStep(p);if(f.onLa
 function cellAt(e,strict){const rc=$('board').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*W,y=(e.clientY-rc.top)/rc.height*H,c=Math.floor(x),r=Math.floor(y);
  if(r<0||c<0||r>=H||c>=W)return null;if(strict&&(Math.abs(x-c-.5)>.4||Math.abs(y-r-.5)>.4))return null;return [r,c]}
 {const bd=$('board');let flags=null;
- bd.addEventListener('pointerdown',e=>{if(!S.playing||S.lock||e.button>0)return;const p=cellAt(e,false);if(!p)return;e.preventDefault();ac();
+ bd.addEventListener('pointerdown',e=>{if(!S.playing||S.lock||e.button>0)return;const p=cellAt(e,false);if(!p||!S.grid[p[0]][p[1]])return;e.preventDefault();ac();
   try{bd.setPointerCapture(e.pointerId)}catch(x){}S.dragging=true;S.moved=false;S.kf=p;flags=selectStep(p)});
- bd.addEventListener('pointermove',e=>{if(!S.dragging)return;if(!S.playing||S.lock){S.dragging=false;return}e.preventDefault();const p=cellAt(e,true);if(!p)return;let sel=S.sel,last=sel[sel.length-1];if(!last||same(p,last))return;
+ bd.addEventListener('pointermove',e=>{if(!S.dragging)return;if(!S.playing||S.lock){S.dragging=false;return}e.preventDefault();const p=cellAt(e,true);if(!p||!S.grid[p[0]][p[1]])return;let sel=S.sel,last=sel[sel.length-1];if(!last||same(p,last))return;
   /* a tap next to the path adds on to it, but a drag starts fresh where the finger went down */
   if(flags&&flags.ext){flags.ext=false;S.sel=sel=[last]}
   if(sel.length>=2&&same(p,sel[sel.length-2])){sel.pop();S.moved=true;drawSel();return}
@@ -722,11 +826,13 @@ if(window.ResizeObserver)new ResizeObserver(es=>{for(const e of es)$('board').st
 function submit(){if(S.lock||!S.playing)return;const v=evaluate(S.sel);if(!v.ok)return bad(v);
  if(isOrder()&&v.cp.key!==S.ticket.key)return bad({slip:'order-miss',why:orderMiss(v.cp,S.ticket)});make(v.cp,S.sel.slice())}
 function bad(v){S.combo=0;if(!S.slip)S.slip=v.slip;if(isOrder())S.miss++;sfx('bad');
+ if(v.slip==='order-miss')saveMistake(S.ticket,'formula',v.slip);else if(v.slip==='ratio'&&v.cp)saveMistake(v.cp,'formula','ratio');
  const els=S.sel.map(([r,c])=>EL.get(S.grid[r][c].id)).filter(Boolean);els.forEach(el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')});setTimeout(()=>els.forEach(el=>el.classList.remove('shake')),400);
  S.sel=[];S.msg='🔎 '+v.why;S.msgK='bad';drawSel();sr(v.why);hud()}
 function goalHit(cp){const g=S.def.goal;switch(g.k){case 'count':case 'rush':case 'order':return 1;case 'make':return cp.C.id===g.c&&cp.A.id===g.a?1:0;case 'ion':return(cp.C.id===g.ion||cp.tc===g.ion||cp.A.id===g.ion)?1:0;case 'type2':return cp.C.type2?1:0;case 'myst':return cp.tc?1:0}return 0}
-function goalDone(){const g=S.def.goal;if(g.k==='score')return S.score>=g.n;if(g.k==='rush')return !S.timerOn&&S.prog>=g.n;return S.prog>=g.n}
-function make(cp,path){S.lock=true;const gen=S.gen;const clean=!S.slip&&!S.hinted;let pts=10*cp.tiles*cp.tiles;
+const tilesLeft=()=>S.grid.reduce((n,r)=>n+r.filter(Boolean).length,0);
+function goalDone(){const g=S.def.goal;if(g.k==='clear')return !tilesLeft();if(g.k==='quiz')return false;if(g.k==='score')return S.score>=g.n;if(g.k==='rush')return !S.timerOn&&S.prog>=g.n;return S.prog>=g.n}
+function make(cp,path){S.lock=true;const gen=S.gen;if(S.def.puzzle){S.hist.push({grid:S.grid.map(r=>r.slice()),score:S.score,made:S.made,combo:S.combo,log:S.log.slice()});paintUndo()}const clean=!S.slip&&!S.hinted;let pts=10*cp.tiles*cp.tiles;
  if(clean){S.combo++;pts=Math.round(pts*(1+.25*Math.min(S.combo-1,4)))}else{S.combo=0;if(S.hinted)pts=Math.round(pts/2)}
  S.score+=pts;S.made++;S.prog+=goalHit(cp);if(Number.isFinite(S.moves))S.moves--;
  track({topic:(isOrder()?'Formula from name: ':'')+(cp.tc?'Type II (find the charge)':topicOf(cp)),correct:clean,slip:clean?'':(S.slip||'hint')});
@@ -736,14 +842,29 @@ function make(cp,path){S.lock=true;const gen=S.gen;const clean=!S.slip&&!S.hinte
  fl.className='floater';fl.style.left=(cx*100/W)+'%';fl.style.top=(cy*100/H)+'%';fl.innerHTML=`${cp.html}<b>+${pts}${clean&&S.combo>1?' 🔥×'+S.combo:''}</b>`;$('boardwrap').appendChild(fl);setTimeout(()=>fl.remove(),1000);
  path.forEach(([r,c])=>{const t=S.grid[r][c],el=EL.get(t.id);if(el){el.classList.add('pop');setTimeout(()=>el.remove(),280)}EL.delete(t.id);S.grid[r][c]=null});
  S.sel=[];S.slip='';S.hinted=false;clearHint();drawSel();sfx('make',cp.tiles);hud();
- setTimeout(()=>{if(gen!==S.gen)return;gravity();sync();setTimeout(()=>{if(gen!==S.gen)return;const sh=ensureMove()?'🔀 Reshuffled: no salt could form. ':'';
+ setTimeout(()=>{if(gen!==S.gen)return;gravity();sync();setTimeout(()=>{if(gen!==S.gen)return;if(S.def.puzzle)return pzAfter(cp);const sh=ensureMove()?'🔀 Reshuffled: no salt could form. ':'';
   if(isOrder()&&S.def.name&&!S.named.has(cp.key)){newTicket();S.nqNote=sh;askName(cp)}
   else if(isOrder()){newTicket();S.msg=`${sh}✅ Order filled: ${cp.html} is <b>${cp.name}</b>.${goalDone()?'':` Next: 🧾 <b>${tkShow()}</b>.`}`;S.msgK='good';sr(`Order filled. ${cp.text}. Next order: ${S.def.tk==='formula'?S.ticket.text:S.ticket.name}`);finishTurn()}
   else if(S.def.name&&!S.named.has(cp.key)){S.nqNote=sh;askName(cp)}else{S.msg=`${sh}✅ ${cp.html} is <b>${cp.name}</b>.`;S.msgK='good';sr(`Made ${cp.text}, ${cp.name}`);finishTurn()}},RM?0:340)},RM?0:270)}
-function finishTurn(){S.lock=false;drawSel();hud();if(!S.playing)return;
+function pzHintGo(){const b={n:20000},sol=pzSolve(pzGridIds(),null,b);clearHint();S.sel=[];
+ if(!sol||!sol.length){S.msg=b.n<0?'💡 Try the biggest salt first.':'💡 No way to clear every tile from here. Tap <b>↶ Undo</b>.';S.msgK='';drawSel();sr(S.msg);return}
+ S.pzHint=true;sol[0].cells.forEach(([r,c])=>{const el=EL.get(S.grid[r][c].id);if(el)el.classList.add('hintg')});
+ S.msg=`💡 Mine these glowing tiles next: ${sol[0].cp.html} keeps the board clearable.`;S.msgK='';drawSel();sr('Hint: make '+sol[0].cp.text)}
+/* Puzzle Vault: after a salt, is the board clear, stuck, or no longer clearable? */
+function pzGridIds(){return S.grid.map(r=>r.map(t=>t?t.ion:null))}
+function pzAfter(cp){const left=tilesLeft();S.msgK='good';S.msg=`✅ ${cp.html} is <b>${cp.name}</b>.`;
+ if(left){const b={n:6000},sol=pzSolve(pzGridIds(),null,b);
+  if(!findMove()){S.msgK='bad';S.msg=`🧱 Stuck: no salt can form from the ${left} tiles left. Tap <b>↶ Undo</b> and try another order.`}
+  else if(!sol&&b.n>=0){S.msgK='bad';S.msg=`✅ ${cp.html} is <b>${cp.name}</b>. ⚠️ But now every tile can’t be cleared. <b>↶ Undo</b> and try another order.`}}
+ sr(S.msg);finishTurn()}
+function paintUndo(){$('undoBtn').disabled=!S.hist||!S.hist.length||!S.playing}
+function undo(){if(!S.def.puzzle||S.lock||!S.hist.length||!S.playing)return;const h=S.hist.pop();S.undos++;
+ const keep=new Set(h.grid.flat().filter(Boolean).map(t=>t.id));EL.forEach((el,id)=>{if(!keep.has(id)){el.remove();EL.delete(id)}});
+ S.grid=h.grid;S.score=h.score;S.made=h.made;S.combo=h.combo;S.log=h.log;S.sel=[];clearHint();sync();renderLog();S.msg='↶ Took that salt back.';S.msgK='';drawSel();hud();paintUndo();sr(S.msg)}
+function finishTurn(){S.lock=false;drawSel();hud();if(S.def.puzzle)paintUndo();if(!S.playing)return;
  if(goalDone())return S.mode==='rush'?endRush():win();
  if(Number.isFinite(S.moves)&&S.moves<=0)return lose()}
-function hint(){if(!S.playing||S.lock)return;const mv=findMove(goalDone()?null:prefPair());if(!mv){ensureMove();S.msg='🔀 No salt could form, so the mine was reshuffled.';S.msgK='';drawSel();return}if(isOrder()&&!S.hinted)S.miss++;S.hinted=true;clearHint();
+function hint(){if(!S.playing||S.lock)return;if(S.def.puzzle)return pzHintGo();const mv=findMove(goalDone()?null:prefPair());if(!mv){ensureMove();S.msg='🔀 No salt could form, so the mine was reshuffled.';S.msgK='';drawSel();return}if(isOrder()&&!S.hinted)S.miss++;S.hinted=true;clearHint();
  mv.path.forEach(([r,c])=>{const el=EL.get(S.grid[r][c].id);if(el)el.classList.add('hintg')});S.sel=[];const tC=ION[mv.cp.tc||mv.cp.C.id];
  S.msg=mv.cp.hyd?`💡 Look at the glowing tiles: ${ionShow(tC)}, ${ionShow(mv.cp.A)} and ${mv.cp.hyd} H<sub>2</sub>O. How many of each ion make the charge 0?`:mv.cp.cov?`💡 Look at the glowing atoms: ${mv.cp.C.sym} and ${mv.cp.A.sym}. Which real molecule can they make?`:`💡 Look at the glowing tiles: ${ionShow(tC)} and ${mv.cp.ta?mv.cp.A.sym:ionShow(mv.cp.A)}. How many of each make the charge 0?`;S.msgK='';drawSel();sr(S.msg)}
 
@@ -767,7 +888,7 @@ function pickName(b){const nq=S.nq;if(!nq||b.disabled)return;const {cp,q}=nq,k=b
   else $('nfb').innerHTML=`<div class="good">✅ ${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;
   $('ovBox').querySelectorAll('.nopt').forEach(x=>{if(x!==b)x.classList.add('hidden')});$('ovBox').querySelector('.nopts').style.gridTemplateColumns='1fr';
   $('goOn').onclick=closeName;$('goOn').focus({preventScroll:true});$('ovBox').scrollTop=$('ovBox').scrollHeight;fbView();sr('Correct. '+cp.name);hud();return}
- b.classList.add('wrong');b.disabled=true;S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:q.slip[k]||'other'})}
+ b.classList.add('wrong');b.disabled=true;S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:q.slip[k]||'other'});saveMistake(cp,'name',q.slip[k]||'other')}
  const card=window.ddMethod?ddMethod.html(cp.C.type2?'name.romanNumeral':'name.ionicName'):'';
  $('nfb').innerHTML=`<div class="bad">${ART('por-halie-think','think')}🔎 ${q.whyNot[k]||'Not quite.'} Try again.</div>${card}`;fbView($('ovBox').querySelector('.nopts'));sr('Not quite. '+(q.whyNot[k]||''));hud()}
 /* Build the name: tap word tiles in order, then Check ✓ */
@@ -783,12 +904,12 @@ function paintBuild(){const nq=S.nq;if(!nq||!nq.build)return;
  $('bslot').querySelectorAll('.tk').forEach(b=>b.onclick=()=>{nq.toks.splice(+b.dataset.i,1);paintBuild()});
  $('bchips').querySelectorAll('.bchip').forEach(b=>b.onclick=()=>{if(nq.toks.length>=5)return;nq.toks.push(nq.chips[+b.dataset.i]);sfx('tick');paintBuild()});
  $('bCheck').disabled=nq.toks.length<2;$('bUndo').disabled=!nq.toks.length}
-function checkBuild(){const nq=S.nq;if(!nq||!nq.build)return;const {cp}=nq,g=gradeBuild(cp,nq.toks),topic='Naming: '+(cp.tc?'Type II (find the charge)':topicOf(cp));
+function checkBuild(){const nq=S.nq;if(!nq||!nq.build)return;if(nq.quiz)return quizCheckBuild();const {cp}=nq,g=gradeBuild(cp,nq.toks),topic='Naming: '+(cp.tc?'Type II (find the charge)':topicOf(cp));
  if(g.ok){$('bslot').classList.add('right');$('bslot').querySelectorAll('.tk').forEach(b=>b.disabled=true);$('bchips').classList.add('hidden');$('brow').classList.add('hidden');
   if(!nq.missed){S.score+=50;S.nameRight++;J.names++;xp(5);badgeCheck();sfx('ding');track({topic,correct:true,slip:''})}
   $('nfb').innerHTML=`<div class="good">✅ ${nq.missed?'':'<b>+50</b> '}${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;
   if(!nq.missed)nq.auto=setTimeout(closeName,RM?4500:3200);$('goOn').onclick=closeName;$('goOn').focus({preventScroll:true});$('ovBox').scrollTop=$('ovBox').scrollHeight;fbView($('bslot'));sr('Correct. '+cp.name);hud();return}
- S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:g.slip})}
+ S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:g.slip});saveMistake(cp,'name',g.slip)}
  const sl=$('bslot');sl.classList.remove('shake');void sl.offsetWidth;sl.classList.add('bad','shake');
  const mid=cp.cov?(S.def.mixed?'name.ionicOrCovalent':'name.covalent'):cp.acid?(ACIDS[cp.A.id][2]==='ide'?'name.binaryAcid':'name.oxyacid'):S.def.mixed&&g.slip==='prefix'?'name.ionicOrCovalent':cp.C.type2?'name.romanNumeral':'name.ionicName';
  const card=window.ddMethod&&ddMethod.has(mid)?ddMethod.html(mid):'';
@@ -796,25 +917,98 @@ function checkBuild(){const nq=S.nq;if(!nq||!nq.build)return;const {cp}=nq,g=gra
  $('ovBox').scrollTop=Math.max(0,$('nfb').offsetTop-$('bslot').offsetHeight-60);fbView($('bslot'));hud()}
 function closeName(){const nq=S.nq;if(!nq)return;clearTimeout(nq.auto);S.nq=null;S.hideName=null;renderLog();ovHide();if(window.ddView&&phone())try{ddView.reveal($('meter'),{block:'nearest'})}catch(e){}S.msg=`${S.nqNote||''}✅ ${nq.cp.html} is <b>${nq.cp.name}</b>.${isOrder()&&S.ticket&&!goalDone()?` Next: 🧾 <b>${tkShow()}</b>.`:''}`;S.nqNote='';S.msgK='good';finishTurn()}
 
+/* ---------- 🔁 Mistakes come back: every naming slip, order miss and unreduced formula is saved.
+   It comes back right away in the next Skill Check or Fix-it round, then (right first try) a day later and 3 days later, each time as a new compound of the same kind. 3 right in a row and it is fixed. ---------- */
+const DAY=864e5,BOX_WAIT=[0,.75*DAY,3*DAY];
+const dueMist=()=>(J.mist||[]).filter(m=>m.due<=Date.now()&&cpFromKey(m.key));
+function saveMistake(cp,dir,slip){if(!cp||!cpFromKey(cp.key))return;const k=dir+':'+cp.key,now=Date.now(),m=J.mist.find(x=>x.k===k);
+ if(m)Object.assign(m,{box:0,due:now,slip});else{J.mist.push({k,dir,key:cp.key,topic:topicOf(cp),slip,box:0,due:now});if(J.mist.length>40)J.mist.shift()}saveJ();buildModes()}
+function mistResult(k,ok){const m=J.mist.find(x=>x.k===k);if(!m)return;if(ok){m.box++;if(m.box>=3){J.mist=J.mist.filter(x=>x!==m);J.fixed++}else m.due=Date.now()+BOX_WAIT[m.box]}else{m.box=0;m.due=Date.now()+10*60e3}saveJ()}
+/* the first time it comes back it is the same compound; after that, a new one of the same kind */
+function another(topic,not){for(let t=0;t<40;t++){const c=GEN[topic]();if(c.key!==not)return c}return cpFromKey(not)}
+const backQ=m=>({cp:m.box&&GEN[m.topic]?another(m.topic,m.key):cpFromKey(m.key),dir:m.dir,cls:m.slip==='kind',topic:m.topic,mk:m.k});
+
+/* ---------- 📝 Skill Check: 10 questions, no board. First try counts. ---------- */
+function quizIntro(){const due=dueMist().length;
+ ovShow(`${ART('por-halie','por')}<p class="ovk">Test yourself</p><h3 id="ovT">📝 Skill Check</h3>
+ <p>10 questions like Dr. Dan’s skill checks: <b>name it</b>, <b>write the formula</b>, and say <b>ionic, covalent or acid</b> first. ${S.course==='1A'?'The CHEM 1A set has hydrates too.':'Pick CHEM 1A above for hydrates.'}</p>
+ <p>Only your <b>first try</b> counts. Every slip shows its reason. Missed ones come back: one more like it at the end, then in 🔁 Fix-it rounds.</p>
+ <button type="button" class="dd-btn dd-wide" id="goBtn">Start skill check ▶</button>${due?`<div class="row2"><button type="button" class="dd-btn-quiet" id="fixBtn">🔁 Fix my mistakes (${due})</button></div>`:''}`);
+ $('goBtn').onclick=()=>quizStart(false);if($('fixBtn'))$('fixBtn').onclick=()=>quizStart(true)}
+function quizStart(fix){ac();let qs;const due=dueMist().sort((a,b)=>a.due-b.due);
+ if(fix)qs=due.slice(0,8).map(backQ);
+ else{qs=skillQs(S.course);due.slice(0,3).forEach(m=>{let j=qs.findIndex(q=>!q.mk&&q.topic===m.topic&&q.dir===m.dir);if(j<0)j=qs.findIndex(q=>!q.mk&&q.dir===m.dir);if(j<0)j=qs.findIndex(q=>!q.mk);const b=backQ(m);if(qs.some(q=>q.cp.key===b.cp.key))return;b.cls=b.cls||qs[j].cls&&b.dir==='name';qs[j]=b})}
+ if(!qs.length)return quizIntro();
+ S.quiz={qs,n:qs.length,i:0,right:0,fix,againDone:false};S.playing=true;S.t0=Date.now();S.log=[];renderLog();quizAsk()}
+const quizHead=q=>{const Q=S.quiz;return `<p class="ovk">${Q.fix?'🔁 Fix-it':'📝 Skill Check'} · ${q.again?'🔁 One more like it':`${Q.i+1} of ${Q.n}`}${q.mk&&!Q.fix?' · 🔁 back again':''}</p>`};
+function quizAsk(){const Q=S.quiz,q=Q.qs[Q.i];q.miss=false;q.done=false;S.nq=null;S.msg='';S.msgK='';hud();drawSel();
+ if(q.dir==='formula'){q.fq=formulaQ(q.cp);const opts=shuf(q.fq.options);
+  ovShow(`${quizHead(q)}<p id="ovT" style="text-align:center;font-weight:900;margin:2px 0">Write the formula for</p><div class="qname">${esc(q.cp.name)}</div><div class="nopts">${opts.map(o=>`<button type="button" class="nopt" data-t="${esc(o.t)}">${o.h}</button>`).join('')}</div><div class="nfb" id="nfb" role="status" aria-live="polite"></div>`,true);
+  $('ovBox').querySelectorAll('.nopt').forEach(b=>b.onclick=()=>quizPickFormula(b))}
+ else if(q.cls){ovShow(`${quizHead(q)}<div class="big" style="margin-top:0">${q.cp.html}</div><p id="ovT" style="text-align:center;font-weight:900;margin:2px 0">First: ionic, covalent or acid?</p><div class="nopts" style="grid-template-columns:repeat(3,1fr)">${['Ionic','Covalent','Acid'].map(k=>`<button type="button" class="nopt" data-k="${k}">${k}</button>`).join('')}</div><div class="nfb" id="nfb" role="status" aria-live="polite"></div>`,true);
+  $('ovBox').querySelectorAll('.nopt').forEach(b=>b.onclick=()=>quizPickKind(b))}
+ else quizBuild();
+ setTimeout(()=>{const f=$('ovBox').querySelector('.nopt,.bchip');if(f)f.focus({preventScroll:true})},60)}
+const quizTopic=(q,kind)=>kind?'Ionic or covalent?':(q.dir==='name'?'Naming: ':'Formula from name: ')+q.topic;
+function quizMiss(q,slip,kind){S.combo=0;sfx('bad');if(q.miss)return;q.miss=true;q.slip=slip;track({topic:quizTopic(q,kind),correct:false,slip});
+ if(q.mk)mistResult(q.mk,false);else if(!q.again)saveMistake(q.cp,q.dir,kind?'kind':slip);hud()}
+function quizRight(q,why){const Q=S.quiz,last=Q.i>=Q.qs.length-1&&(Q.againDone||!Q.qs.some(x=>x.miss&&!x.again));q.done=true;S.nq=null;
+ if(!q.miss){if(!q.again){Q.right++;S.score++}S.combo++;xp(5);sfx('ding');track({topic:quizTopic(q),correct:true,slip:''});if(q.mk)mistResult(q.mk,true);badgeCheck()}
+ S.log.unshift(q.cp);renderLog();hud();
+ $('nfb').innerHTML=`<div class="good">✅ ${q.miss||q.again?'':'<b>+1</b> '}${why}</div><button type="button" class="dd-btn dd-wide" id="goOn">${last?'See your score →':'Next question →'}</button>`;
+ $('goOn').onclick=quizNext;$('goOn').focus({preventScroll:true});fbView();sr('Correct. '+(q.dir==='name'?q.cp.name:q.cp.text))}
+function quizPickFormula(b){const q=S.quiz.qs[S.quiz.i];if(b.disabled||q.done)return;const t=b.dataset.t;
+ if(t===q.cp.text){b.classList.add('right');$('ovBox').querySelectorAll('.nopt').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('hidden')});$('ovBox').querySelector('.nopts').style.gridTemplateColumns='1fr';return quizRight(q,orderWhy(q.cp))}
+ b.classList.add('wrong');b.disabled=true;const o=q.fq.options.find(x=>x.t===t)||{};quizMiss(q,o.slip||'other');
+ const mid=q.cp.cov?'name.covalent':q.cp.acid?(ACIDS[q.cp.A.id][2]==='ide'?'name.binaryAcid':'name.oxyacid'):q.cp.A.poly||q.cp.C.poly?'name.swapDropPoly':'name.swapDrop',card=window.ddMethod&&ddMethod.has(mid)?ddMethod.html(mid):'';
+ $('nfb').innerHTML=`<div class="bad">${ART('por-halie-think','think')}🔎 ${o.why||'Not quite.'} Try again.</div>${card}`;fbView($('ovBox').querySelector('.nopts'));sr('Not quite. '+(o.why||''))}
+function quizPickKind(b){const q=S.quiz.qs[S.quiz.i];if(b.disabled)return;const k=b.dataset.k;
+ if(k===kindOf(q.cp)){sfx('tick');return quizBuild(k)}
+ b.classList.add('wrong');b.disabled=true;quizMiss(q,'kind',true);const w=kindWhy(q.cp,k);
+ $('nfb').innerHTML=`<div class="bad">${ART('por-halie-think','think')}🔎 ${w} Try again.</div>${window.ddMethod&&ddMethod.has('name.ionicOrCovalent')?ddMethod.html('name.ionicOrCovalent'):''}`;fbView($('ovBox').querySelector('.nopts'));sr('Not quite. '+w)}
+function quizBuild(kind){const q=S.quiz.qs[S.quiz.i],cp=q.cp;S.nq={cp,build:true,chips:shuf(nameChips(cp,q.cls)),toks:[],missed:false,quiz:true};
+ ovShow(`${quizHead(q)}<div class="big" style="margin-top:0">${cp.html}</div>${kind?`<div class="qkind">✓ ${kind}</div>`:''}<p id="ovT" style="text-align:center;font-weight:900;margin:0 0 2px">Build its name:</p>
+ <div class="bslot" id="bslot" aria-live="polite"></div><div class="bchips" id="bchips"></div>
+ <div class="brow" id="brow"><button type="button" class="dd-btn-quiet" id="bUndo">⌫ Undo</button><button type="button" class="dd-btn" id="bCheck" disabled>Check ✓</button></div><div class="nfb" id="nfb" role="status" aria-live="polite"></div>`,true);
+ $('bUndo').onclick=()=>{S.nq.toks.pop();paintBuild()};$('bCheck').onclick=checkBuild;paintBuild();if(kind)setTimeout(()=>{const f=$('bchips').querySelector('.bchip');if(f)f.focus({preventScroll:true})},60)}
+function quizCheckBuild(){const nq=S.nq,q=S.quiz.qs[S.quiz.i],cp=q.cp,g=gradeBuild(cp,nq.toks);
+ if(g.ok){$('bslot').classList.add('right');$('bslot').querySelectorAll('.tk').forEach(b=>b.disabled=true);$('bchips').classList.add('hidden');$('brow').classList.add('hidden');return quizRight(q,nameWhy(cp))}
+ quizMiss(q,g.slip);const sl=$('bslot');sl.classList.remove('shake');void sl.offsetWidth;sl.classList.add('bad','shake');
+ const mid=cp.cov?(q.cls?'name.ionicOrCovalent':'name.covalent'):cp.acid?(ACIDS[cp.A.id][2]==='ide'?'name.binaryAcid':'name.oxyacid'):q.cls&&g.slip==='prefix'?'name.ionicOrCovalent':cp.C.type2?'name.romanNumeral':'name.ionicName';
+ $('nfb').innerHTML=`<div class="bad">${ART('por-halie-think','think')}🔎 ${g.why} Fix it and check again.</div>${window.ddMethod&&ddMethod.has(mid)?ddMethod.html(mid):''}`;sr('Not quite. '+g.why);fbView($('bslot'))}
+function quizNext(){const Q=S.quiz;Q.i++;
+ if(Q.i>=Q.qs.length&&!Q.againDone){Q.againDone=true;Q.qs.filter(x=>x.miss&&!x.again).slice(0,3).forEach(x=>Q.qs.push({cp:another(x.topic,x.cp.key),dir:x.dir,cls:x.cls,topic:x.topic,again:true}))}
+ if(Q.i>=Q.qs.length)return quizEnd();quizAsk()}
+function quizEnd(){const Q=S.quiz,N=Q.n,sc=Q.right,stars=Q.fix?0:sc>=9?3:sc>=7?2:sc>=5?1:0;if(!Q.fix)J.check=Math.max(J.check,sc);badgeCheck();buildModes();
+ if(stars>=2){sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti()}
+ const due=dueMist().length,rows=Q.qs.filter(q=>!q.again).map(q=>`<li class="${q.miss?'miss':''}">${q.miss?'❌':'✅'} ${q.dir==='name'?`${q.cp.html} → <b>${esc(q.cp.name)}</b>`:`${esc(q.cp.name)} → <b>${q.cp.html}</b>`}<small>${q.dir==='name'?'Name it':'Formula'} · ${esc(q.topic)}</small></li>`).join('');
+ endOverlay(`${ART(stars>=2||Q.fix&&sc===N?'por-halie-cheer':'por-halie','por')}<p class="ovk">${Q.fix?'🔁 Fix-it round':'📝 Skill Check'}</p><h3 id="ovT">${sc} of ${N} right first try</h3>${Q.fix?'':`<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`}
+ ${Q.fix?'<p>Each one you got right comes back once more in a day, then in 3 days, as a new compound of the same kind. Right all 3 times and it is fixed.</p>':''}<ul class="qres">${rows}</ul>
+ <button type="button" class="dd-btn dd-wide" id="agBtn">${Q.fix?'Take a skill check 📝':'New skill check ↻'}</button>${due?`<div class="row2"><button type="button" class="dd-btn-quiet" id="fixBtn">🔁 Fix my mistakes (${due})</button></div>`:''}`);
+ $('agBtn').onclick=()=>{setup();quizStart(false)};if($('fixBtn'))$('fixBtn').onclick=()=>{setup();quizStart(true)};setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
+
 /* ---------- levels, start and end ---------- */
-const levelList=()=>S.mode==='learn'?LEARN:S.mode==='mine'?MINE:null;
+const levelList=()=>lvListOf(S.mode);
 function goalText(live){const g=S.def.goal;switch(g.k){case 'count':return `Make ${g.n} ${S.def.noun||'salts'}`;case 'make':return `Make ${compound(ION[g.c],ION[g.a]).html} ×${g.n}`;
  case 'ion':return `Use ${ionShow(ION[g.ion])} in ${g.n} salts`;case 'type2':return `${g.n} salts with a Roman-numeral metal`;case 'score':return `Score ${g.n} points`;
  case 'myst':return `${g.n} salts with a ❓ metal`;case 'order':return live&&S.ticket&&!goalDone()?`Order: <b>${tkShow()}</b>`:`Fill ${g.n} orders`;
- case 'rush':return S.timerOn?'Make and name as many salts as you can':`Make ${g.n} salts`}}
+ case 'rush':return S.timerOn?'Make and name as many salts as you can':`Make ${g.n} salts`;
+ case 'clear':return `Clear all ${S.pzTotal} tiles`;case 'quiz':return S.quiz&&S.quiz.fix?'Fix-it: names and formulas you missed':'Skill Check: first try counts'}}
 function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}};
  set('hScore',S.score);set('hCombo',S.combo);
  if(S.mode==='rush'&&S.timerOn){const t=Math.max(0,Math.ceil(S.time));set('hMoves',Math.floor(t/60)+':'+String(t%60).padStart(2,'0'));$('hMovesL').textContent='⏱️ Time'}
  else if(isOrder()){set('hMoves',S.miss);$('hMovesL').textContent='🔎 Misses'}
+ else if(S.def&&S.def.puzzle){set('hMoves',S.undos);$('hMovesL').textContent='↶ Undos'}
+ else if(S.def&&S.def.quiz){const q=S.quiz;set('hMoves',q?Math.min(q.i+1,q.qs.length)+'/'+q.qs.length:'–');$('hMovesL').textContent='❓ Question'}
  else{set('hMoves',Number.isFinite(S.moves)?S.moves:'∞');$('hMovesL').textContent='⛏️ Moves'}
- if(!S.def)return;const g=S.def.goal,done=S.def&&goalDone(),pr=g.k==='score'?`${Math.min(S.score,g.n)}/${g.n}`:g.k==='rush'&&S.timerOn?`${S.made} made`:`${Math.min(S.prog,g.n)}/${g.n}`;
+ if(!S.def)return;const g=S.def.goal,done=S.def&&goalDone(),pr=g.k==='score'?`${Math.min(S.score,g.n)}/${g.n}`:g.k==='rush'&&S.timerOn?`${S.made} made`:g.k==='clear'?`${S.pzTotal-tilesLeft()}/${S.pzTotal}`:g.k==='quiz'?(S.quiz?`${S.quiz.right} right`:''):`${Math.min(S.prog,g.n)}/${g.n}`;
  $('goal').className='goal'+(done?' done':'')+(isOrder()&&!done?' order':'');$('goal').innerHTML=`<span>${isOrder()?'🧾':'🎯'} ${goalText(true)}</span><span class="gp">${pr}</span>`}
 /* a salt waiting to be named shows no name yet (the list sits right under the board on phones) */
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,8).map((cp,i)=>`<li><b>${cp.html}</b><span>${i===0&&S.hideName===cp?'✍️ name it…':esc(cp.name)}</span></li>`).join(''):'<li class="empty">No salts yet. Make one!</li>'}
 function lvRow(){const L=levelList();if(!L){$('lvRow').innerHTML='';$('lvRow').classList.add('hidden');return}$('lvRow').classList.remove('hidden');
- $('lvRow').innerHTML=L.map((l,i)=>{const sm=S.mode==='mine'?J.mine[l.id]:0,st=S.mode==='mine'?(sm?'★'.repeat(sm)+'☆'.repeat(3-sm):'☆☆☆'):(J.learn[l.id]?'✓':'');
+ $('lvRow').innerHTML=L.map((l,i)=>{const sm=S.mode==='mine'?J.mine[l.id]:S.mode==='puzzle'?J.puz[l.id]:0,st=S.mode!=='learn'?(sm?'★'.repeat(sm)+'☆'.repeat(3-sm):'☆☆☆'):(J.learn[l.id]?'✓':'');
   return `<button type="button" class="lv ${i===S.lv?'on':''}" aria-pressed="${i===S.lv}" aria-label="Level ${i+1}: ${esc(l.t)}${st?', '+st.replace(/★/g,'star ').replace(/☆/g,''):''}" data-i="${i}">${i+1}<small>${st||'&nbsp;'}</small></button>`}).join('');
- $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.i;ui.lv[S.mode]=S.lv;saveUI();setup()});
+ $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.i;lvSet(S.mode,S.lv);setup()});
  const on=$('lvRow').querySelector('.lv.on');if(on)$('lvRow').scrollLeft=Math.max(0,on.offsetLeft-$('lvRow').clientWidth/2)}
 function refPanel(){const ions=S.pool?[...S.pool.cat,...S.pool.an].map(id=>ION[id]):[];
  const M=id=>window.ddMethod&&ddMethod.has(id)?ddMethod.html(id):'';
@@ -834,23 +1028,26 @@ function video(){const v=VIDEO_FOR[S.def&&S.def.video];const src=v?`https://www.
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
 function namesOn(){if(S.show!=='full')return false;const v=ui.names[S.mode];return v==null?S.mode!=='rush':v}
 function paintToggles(){const n=namesOn();$('namesBtn').setAttribute('aria-pressed',n);$('namesBtn').disabled=S.show!=='full';$('namesBtn').textContent=S.show!=='full'?'🏷️ Names off here':'🏷️ Names';$('board').classList.toggle('nonames',!n);$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound'}
-function setup(){stopTimer();ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:RUSH;
- S.show=S.def.show||'full';S.pool=S.def.random?randomPool(S.def.myst):S.def.hyd?hydIons(S.def):{cat:S.def.cat||[],an:[...(S.def.an||[]),...levelAtoms(S.def)]};S.colors={};S.pool.cat.forEach((id,i)=>S.colors[id]=CAT_COL[i%CAT_COL.length]);S.pool.an.forEach((id,i)=>S.colors[id]=AN_COL[i%AN_COL.length]);
+function setup(){stopTimer();ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:S.mode==='check'?CHECK:RUSH;
+ $('practice').classList.toggle('quiz',!!S.def.quiz);$('undoBtn').classList.toggle('hidden',!S.def.puzzle);$('clearBtn').classList.toggle('hidden',!!S.def.puzzle);
+ const pg=S.def.puzzle?pzGrid(S.def):null,pzIds=pg?[...new Set(pg.flat().filter(Boolean))]:[];
+ S.show=S.def.show||'full';S.pool=pg?{cat:pzIds.filter(id=>ION[id].cat),an:pzIds.filter(id=>!ION[id].cat)}:S.def.quiz?{cat:[],an:[]}:S.def.random?randomPool(S.def.myst):S.def.hyd?hydIons(S.def):{cat:S.def.cat||[],an:[...(S.def.an||[]),...levelAtoms(S.def)]};S.colors={};S.pool.cat.forEach((id,i)=>S.colors[id]=CAT_COL[i%CAT_COL.length]);S.pool.an.forEach((id,i)=>S.colors[id]=AN_COL[i%AN_COL.length]);
  S.bias={};const g=S.def.goal;if(g.k==='make'){S.bias[g.c]=S.bias[g.a]=1.8}if(g.k==='ion')S.bias[g.ion]=1.6;S.noGoal=0;
  S.pairs=S.def.hyd?hydPairs(S.def):poolPairs(S.pool.cat,S.pool.an,S.def.mol);if(S.def.hyd){S.colors['H2O']='#f2fbff';const need={};S.pairs.forEach(cp=>{need[cp.C.id]=(need[cp.C.id]||0)+cp.m;need[cp.A.id]=(need[cp.A.id]||0)+cp.n});Object.keys(need).forEach(id=>S.bias[id]=need[id]/S.pairs.length)}
  if(S.def.mol){const need={};S.def.mol.forEach(f=>{const c=MOLS[f];need[c.C.id]=(need[c.C.id]||0)+c.m;need[c.A.id]=(need[c.A.id]||0)+c.n});Object.keys(need).forEach(id=>S.bias[id]=Math.max(.6,need[id]/S.def.mol.length))}
- S.gen=(S.gen||0)+1;S.dragging=false;S.nqNote='';S.hideName=null;Object.assign(S,{score:0,combo:0,made:0,prog:0,moves:S.def.moves||Infinity,time:S.def.time||0,named:new Set(),log:[],sel:[],slip:'',hinted:false,msg:'',msgK:'',playing:false,lock:false,nq:null,nameRight:0,ticket:null,miss:0,tkHist:[]});
+ S.gen=(S.gen||0)+1;S.dragging=false;S.nqNote='';S.hideName=null;Object.assign(S,{score:0,combo:0,made:0,prog:0,moves:S.def.moves||Infinity,time:S.def.time||0,named:new Set(),log:[],sel:[],slip:'',hinted:false,msg:'',msgK:'',playing:false,lock:false,nq:null,nameRight:0,ticket:null,miss:0,tkHist:[],hist:[],undos:0,pzHint:false,quiz:null});
  EL.forEach(el=>el.remove());EL.clear();S.grid=Array.from({length:H},()=>Array(W).fill(null));
- for(let r=H-1;r>=0;r--)for(let c=0;c<W;c++){const t=newTile();t.spawn=r-H;S.grid[r][c]=t}
- if(!findMove())shuffleBoard();if(isOrder())newTicket();sync();
- $('modeTitle').innerHTML=S.mode==='rush'?'Salt Rush<small>Mixed ions • name each new salt</small>':`${S.mode==='learn'?'Lesson':'Level'} ${S.lv+1}: ${esc(S.def.t)}<small>${MODES.find(m=>m.id===S.mode).title}</small>`;
+ if(pg){for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(pg[r][c]){S.grid[r][c]={id:++S.idc,ion:pg[r][c],spawn:r-H}}S.pzTotal=tilesLeft()}
+ else if(!S.def.quiz){for(let r=H-1;r>=0;r--)for(let c=0;c<W;c++){const t=newTile();t.spawn=r-H;S.grid[r][c]=t}
+  if(!findMove())shuffleBoard();if(isOrder())newTicket()}sync();paintUndo();
+ $('modeTitle').innerHTML=S.mode==='rush'?'Salt Rush<small>Mixed ions • name each new salt</small>':S.def.quiz?'Skill Check<small>Name it · write the formula · ionic, covalent or acid?</small>':`${S.mode==='learn'?'Lesson':S.mode==='puzzle'?'Puzzle':'Level'} ${S.lv+1}: ${esc(S.def.t)}<small>${MODES.find(m=>m.id===S.mode).title}</small>`;
  $('board').setAttribute('aria-label',S.def.mol?'Atom and ion tiles. Pick touching tiles to make a compound.':'Ion tiles. Pick touching tiles to make a salt.');
  paintToggles();hud();renderLog();lvRow();refPanel();video();drawSel();intro()}
-function intro(){const d=S.def,mv=Number.isFinite(S.moves)?` in ${S.moves} moves`:'';
- let h=`<p class="ovk">${S.mode==='learn'?'Salt School · Lesson '+(S.lv+1):S.mode==='mine'?'Mine Levels · Level '+(S.lv+1):'Test yourself'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
+function intro(){if(S.def.quiz)return quizIntro();const d=S.def,mv=Number.isFinite(S.moves)?` in ${S.moves} moves`:'';
+ let h=`<p class="ovk">${S.mode==='learn'?'Salt School · Lesson '+(S.lv+1):S.mode==='mine'?'Mine Levels · Level '+(S.lv+1):S.mode==='puzzle'?'Puzzle Vault · Puzzle '+(S.lv+1):'Test yourself'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
  const sc=SCENE[d.id];if(sc)h=ART('scene-'+sc,'scene')+h;else if(d.coach)h=ART('por-halie','por')+h;
  if(d.id==='zero')h+=`<div class="duo">${ART('por-cat','','Cat, a positive ion')}${ART('por-annie','','Annie, a negative ion')}</div>`;
- if(d.coach)h+=`<p>${d.coach}</p>`;
+ if(d.coach)h+=`<p>${d.coach}</p>`;if(d.puzzle&&d.id!=='pz1')h+='<p>🧩 No new tiles fall in. Clear <b>every</b> tile: tiles above a salt drop when it goes, so plan the order. <b>↶ Undo</b> takes a salt back.</p>';
  if(S.mode==='mine'&&S.lv===0)h+='<p>Make each salt, then <b>build its name</b> for +50. Bigger salts score more, and salts in a row build a 🔥 combo.</p>';
  if(!d.coach){const notes=[];if(isOrder())notes.push(d.tk==='formula'?`🧾 Each <b>order</b> shows a formula. Build it, then name it. Other ${d.noun||'salts'} don’t count.`:`🧾 Each <b>order</b> gives a name. Build that formula. Other ${d.noun||'salts'} don’t count.`);
   if(d.mixed)notes.push('⚖️ Metal or not? Metal + nonmetal → ionic (no prefixes). Two nonmetals → covalent (prefixes).');else if(d.mol)notes.push('⬡ Hexagons are atoms: two nonmetals make a covalent molecule. Name it with prefixes.');
@@ -863,23 +1060,28 @@ function intro(){const d=S.def,mv=Number.isFinite(S.moves)?` in ${S.moves} moves
  if(S.mode==='rush')h+=`<p>A new mix of ions each round. Make salts fast; build each new name for +50.</p><div class="row2"><button type="button" class="sw" id="tmBtn" aria-pressed="${S.timerOn}">${S.timerOn?'⏱️ Timer on (90 s)':'⏱️ Timer off (20 salts)'}</button></div>`;
  h+=`<p class="ovgoal">🎯 ${goalText()}${mv}</p><button type="button" class="dd-btn dd-wide" id="goBtn">Start ▶</button>`;
  ovShow(h);$('goBtn').onclick=start;const tb=$('tmBtn');if(tb)tb.onclick=()=>{S.timerOn=!S.timerOn;ui.timer=S.timerOn;saveUI();S.time=S.timerOn?RUSH.time:0;intro();hud()}}
-function start(){ac();ovHide();S.playing=true;S.t0=Date.now();S.msg='';drawSel();
+function start(){ac();ovHide();S.playing=true;S.t0=Date.now();S.msg='';drawSel();paintUndo();
  /* phones: meter, board and Make it / Hint / Clear all on screen, clear of Safari's bottom toolbar */
  if(window.ddView&&phone())try{ddView.reveal($('actRow'),{block:'nearest',keep:$('meter'),margin:84})}catch(e){}if(S.mode==='rush'&&S.timerOn)startTimer();
  const t=S.grid[S.kf[0]]&&S.grid[S.kf[0]][S.kf[1]];if(t&&EL.get(t.id)&&matchMedia('(hover:hover)').matches)EL.get(t.id).focus({preventScroll:true})}
 let TM=0;function startTimer(){stopTimer();let last=Date.now();TM=setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(!S.playing||S.nq||document.hidden)return;S.time-=dt;hud();if(S.time<=0&&!S.lock)endRush()},250)}
 function stopTimer(){clearInterval(TM);TM=0}
-function endOverlay(h){S.playing=false;S.dragging=false;stopTimer();S.sel=[];clearHint();drawSel();ovShow(h)}
+function endOverlay(h){S.playing=false;S.dragging=false;if($('undoBtn'))$('undoBtn').disabled=true;stopTimer();S.sel=[];clearHint();drawSel();ovShow(h)}
 function win(){const L=levelList(),i=S.lv;sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti();
  if(S.mode==='learn'){J.learn[S.def.id]=1;badgeCheck();const last=i===L.length-1;
   endOverlay(`${last?ART('scene-graduate','scene'):ART('por-halie-cheer','por')}<p class="ovk">Lesson ${i+1} done</p><h3 id="ovT">✅ ${esc(S.def.t)}</h3><p style="text-align:center">You made ${S.made} ${S.made===1?(S.def.noun||'salts').replace(/s$/,''):(S.def.noun||'salts')}. Score: <b>${S.score}</b></p>
   <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Go to Mine Levels ⛏️':'Next lesson →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
-  $('nxBtn').onclick=()=>{if(last){pickMode('mine')}else{S.lv++;ui.lv.learn=S.lv;saveUI();setup()}}}
+  $('nxBtn').onclick=()=>{if(last){pickMode('mine')}else{S.lv++;lvSet('learn',S.lv);setup()}}}
+ else if(S.def.puzzle){const stars=S.undos===0&&!S.pzHint?3:S.undos<=2?2:1,id=S.def.id;J.puz[id]=Math.max(J.puz[id]||0,stars);badgeCheck();const last=i===L.length-1;
+  endOverlay(`${ART('por-halie-cheer','por')}<p class="ovk">Puzzle ${i+1} cracked</p><h3 id="ovT">${esc(S.def.t)}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <p style="text-align:center">All ${S.pzTotal} tiles cleared in ${S.made} salts · ${S.undos} undo${S.undos===1?'':'s'}</p>${stars<3?`<p style="text-align:center;font-size:13.5px;color:#5c6a75">No undos and no hint for 3 stars.</p>`:''}
+  <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Try a Skill Check 📝':'Next puzzle →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
+  $('nxBtn').onclick=()=>{if(last)pickMode('check');else{S.lv++;lvSet('puzzle',S.lv);setup()}}}
  else{const left=S.moves,od=isOrder(),stars=od?(S.miss<=1?3:S.miss<=3?2:1):left>=Math.ceil(S.def.moves/4)?3:left>0?2:1,id=S.def.id;J.mine[id]=Math.max(J.mine[id]||0,stars);badgeCheck();const last=i===L.length-1;
   endOverlay(`${id==='lode'?ART('scene-lode','scene'):ART('por-halie-cheer','por')}<p class="ovk">Level ${i+1} cleared</p><h3 id="ovT">${esc(S.def.t)}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
   <p style="text-align:center">Score <b>${S.score}</b> · ${od?`${S.prog} orders · ${S.miss} miss${S.miss===1?'':'es'}`:`${left} move${left===1?'':'s'} left · ${S.nameRight} name${S.nameRight===1?'':'s'} right`}</p>${stars<3?`<p style="text-align:center;font-size:13.5px;color:#5c6a75">${od?'One miss or fewer for 3 stars.':'Finish with more moves left for 3 stars.'}</p>`:''}
   <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Try Salt Rush ⏱️':'Next level →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
-  $('nxBtn').onclick=()=>{if(last)pickMode('rush');else{S.lv++;ui.lv.mine=S.lv;saveUI();setup()}}}
+  $('nxBtn').onclick=()=>{if(last)pickMode('rush');else{S.lv++;lvSet(S.mode,S.lv);setup()}}}
  $('agBtn').onclick=setup;lvRow();setTimeout(()=>$('nxBtn')&&$('nxBtn').focus({preventScroll:true}),60)}
 function lose(){sfx('bad');const g=S.def.goal;
  endOverlay(`${ART('por-halie-oops','por')}<p class="ovk">Out of moves</p><h3 id="ovT">So close!</h3><p style="text-align:center">🎯 ${goalText()}: <b>${g.k==='score'?S.score:S.prog} / ${g.n}</b></p>
@@ -892,13 +1094,13 @@ function endRush(){if(!S.playing)return;sfx('win');const stars=S.score>=2500?3:S
  <button type="button" class="dd-btn dd-wide" id="agBtn">New round ↻</button>`);$('agBtn').onclick=setup;setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
 
 /* ---------- modes, course, buttons ---------- */
-function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art"><img src="assets/mode-${m.id==='learn'?'school':m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
+function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art"><img src="assets/mode-${m.id==='learn'?'school':m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.id==='check'&&dueMist().length?`🔁 ${dueMist().length} to fix · 10 questions`:m.short}</small></button>`).join('')+'</div>').join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>pickMode(b.dataset.m))}
-function pickMode(m){S.mode=m;ui.mode=m;S.lv=ui.lv[m]||0;saveUI();buildModes();setup();goTop()}
+function pickMode(m){S.mode=m;ui.mode=m;S.lv=lvGet(m);saveUI();buildModes();setup();goTop()}
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
 function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
  $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses()})}
-$('makeBtn').onclick=()=>{if(S.sel.length>=2)submit()};$('hintBtn').onclick=hint;$('clearBtn').onclick=()=>{S.sel=[];clearHint();drawSel()};
+$('makeBtn').onclick=()=>{if(S.sel.length>=2)submit()};$('undoBtn').onclick=undo;$('hintBtn').onclick=hint;$('clearBtn').onclick=()=>{S.sel=[];clearHint();drawSel()};
 $('namesBtn').onclick=()=>{ui.names[S.mode]=!namesOn();saveUI();paintToggles()};
 $('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();paintToggles();if(SND)sfx('ding')};
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();lvRow();buildModes()}}
@@ -921,7 +1123,7 @@ function cgpMake(n){const out=[],seen=new Set(),cs=Object.values(ION).filter(i=>
   const q=nameQ(cp),wrong=q.options.filter(o=>o!==cp.name);out.push({t:'Naming: '+topicOf(cp),q:`Name the compound ${cp.html}.`,c:[cp.name,...wrong],x:['',...wrong.map(o=>q.whyNot[o]||'')],h:'Name the cation first, then the anion. Does the metal need a Roman numeral?',w:nameWhy(cp)})}
  return out}
 /* ---------- boot ---------- */
-{const pc=(params.get('course')||'').toUpperCase();if(COURSES.includes(pc))S.course=pc;const pm=params.get('mode');if(MODES.some(m=>m.id===pm)){S.mode=pm;const lv=parseInt(params.get('level'),10);S.lv=Number.isFinite(lv)?lv-1:(ui.lv[pm]||0)}else S.lv=ui.lv[S.mode]||0}
+{const pc=(params.get('course')||'').toUpperCase();if(COURSES.includes(pc))S.course=pc;const pm=params.get('mode');if(MODES.some(m=>m.id===pm)){S.mode=pm;const lv=parseInt(params.get('level'),10);S.lv=Number.isFinite(lv)?lv-1:lvGet(pm)}else S.lv=lvGet(S.mode)}
 buildModes();buildCourses();renderJ();setup();
 if(params.get('mode'))addEventListener('load',()=>setTimeout(goTop,150));   /* deep link: open on the board */
 if(window.ddTour)ddTour.init({id:'saltmine',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')});
