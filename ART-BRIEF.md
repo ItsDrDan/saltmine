@@ -114,6 +114,16 @@ Each one is a round badge, 512 × 512, transparent outside the circle. Use bronz
 
 - `bg-mine.png`: 1536 × 1024, no transparency, no characters. A soft, out-of-focus tunnel wall with wooden beams and faint glowing crystals, mostly cream and warm brown, low contrast. It sits behind the top of the page, so keep it calm and plain.
 
+## G. v1.6 additions (5 pictures, optional)
+
+The game shows an emoji until these exist.
+
+- `mode-puzzle.png`, **Puzzle Vault**: a small vault door in the rock, half open, with salt cubes stacked inside like a puzzle.
+- `mode-check.png`, **Skill Check**: Halie at a desk with a pencil and a short paper quiz (no writing on it), a lantern on the desk.
+- `ach-puz.png`, Vault Cracker: a round vault door swung open, glowing crystals inside.
+- `ach-check.png`, Test Ready: a quiz paper with a big gold check mark and a pencil.
+- `ach-fix.png`, Comeback: a curved arrow looping back around a glowing salt cube.
+
 ## After the art arrives (for Claude)
 
 - Convert everything to WebP in `assets/`: portraits, badges and mode tiles at 256 px, cutscenes and the backdrop 1280 px wide, `share.jpg` at 1200 × 630.

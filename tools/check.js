@@ -10,13 +10,14 @@
    8. Level ids, v1.0 star ids, order and mystery levels
    9. Covalent molecules: hand-checked names, every molecule's word tiles and traps, judge() on atom paths
    10. Acids: hand-checked names, word tiles and traps; covalent/acid/mixed level pools
-   11. Hydrates: hand-checked names, word tiles and traps, judge() with water tiles, hydrate levels */
+   11. Hydrates: hand-checked names, word tiles and traps, judge() with water tiles, hydrate levels
+   12. v1.5: formula choices (name → formula), compounds by key (saved mistakes), Skill Check sets, same-slip siblings, Puzzle Vault boards */
 const fs = require('fs'), path = require('path');
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const ionsFile = process.argv[3] || path.join(__dirname, '..', '..', 'questionbank', 'data', 'ions.json');
 const src = fs.readFileSync(file, 'utf8');
 const core = src.split('/*CORE-START*/')[1].split('/*CORE-END*/')[0];
-const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM,MYST,nameChips,joinName,gradeBuild,judge,poolPairs,rightToks,R,PRE,numeralOf,OLD_MINE,orderWhy,MOLS,MAXC,ACIDS,levelAtoms,HYD,HYDRATES,MAXH,hydPairs};')();
+const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM,MYST,nameChips,joinName,gradeBuild,judge,poolPairs,rightToks,R,PRE,numeralOf,OLD_MINE,orderWhy,MOLS,MAXC,ACIDS,levelAtoms,HYD,HYDRATES,MAXH,hydPairs,formulaQ,cpFromKey,kindOf,kindWhy,GEN,SKILL,skillQs,SLIPFIT,PUZZLES,pzGrid,pzMoves,pzApply,pzSolve};')();
 let fails = 0; const bad = m => { fails++; console.log('  ✗ ' + m); };
 
 console.log('1. Ions vs ions.json');
@@ -268,5 +269,44 @@ if (K.judge(new Map([['Na^+', 1], ['Cl^-', 1], ['H2O', 2]])).slip !== 'hyd-none'
 if (K.judge(new Map([['Ca^2+', 1], ['Cl^-', 1], ['H2O', 2]])).slip !== 'charge') bad('CaCl·2H2O should be a charge slip');
 for (const l of [...K.LEARN, ...K.MINE].filter(l => l.hyd)) { const ps = K.hydPairs(l); if (ps.some(x => !x)) bad(l.t + ': unknown hydrate'); if (l.goal.k !== 'order') bad(l.t + ': hydrate levels must be order levels'); if (ps.length < 4) bad(l.t + ': only ' + ps.length); }
 console.log(`  ${Object.keys(K.HYD).length} hydrates (≤${K.MAXH} tiles), ${KH.length} hand-checked names, ${htraps} trap names; ${[...K.LEARN, ...K.MINE].filter(l => l.hyd).length} hydrate levels`);
+console.log('12. Formula choices, saved mistakes, Skill Check, puzzles');
+{const all = [];
+ Object.values(K.ION).filter(i => i.cat && !i.myst && !i.atom).forEach(C => Object.values(K.ION).filter(i => !i.cat && !i.atom && !i.water).forEach(A => { if (C.h && !K.ACIDS[A.id]) return; if (K.tilesFor(C, A) <= K.MAXT) all.push(K.compound(C, A)); }));
+ all.push(...Object.values(K.MOLS), ...Object.values(K.HYD));
+ for (const cp of all) {
+  const q = K.formulaQ(cp), ts = q.options.map(o => o.t);
+  if (q.options.length !== 4 || new Set(ts).size !== 4) bad(`formula choices for ${cp.text}: ${ts.join(' | ')}`);
+  if (q.options[0].t !== cp.text || q.options[0].h !== cp.html) bad(`formula choices for ${cp.text}: right answer missing`);
+  q.options.slice(1).forEach(o => { if (!o.why || !o.slip) bad(`formula choice ${o.t} for ${cp.text} has no reason or slip`); if (!o.h || /undefined/.test(o.h + o.why)) bad(`formula choice ${o.t} for ${cp.text} is broken`); });
+  const back = K.cpFromKey(cp.key); if (!back || back.text !== cp.text || back.name !== cp.name) bad(`key ${cp.key} does not come back as ${cp.text}`);
+  const k = K.kindOf(cp); ['Ionic', 'Covalent', 'Acid'].forEach(p => { const w = K.kindWhy(cp, p); if ((p === k) !== !w) bad(`kindWhy ${cp.text} ${p}`); });
+ }
+ /* hand-checked wrong formulas: each is a real slip */
+ const FQ = [['Fe^3+', 'O^2-', 'Fe3O', 'numeral-sub'], ['Ca^2+', 'OH^-', 'CaOH2', 'brackets'], ['Mg^2+', 'O^2-', 'Mg2O2', 'ratio'], ['Cu^+', 'Cl^-', 'CuCl2', 'numeral-wrong'], ['H^+', 'SO4^2-', 'H2SO3', 'acid-ending'], ['H^+', 'NO3^-', 'HNO2', 'acid-ending']];
+ for (const [c, a, t, sl] of FQ) { const o = K.formulaQ(K.compound(K.ION[c], K.ION[a])).options.find(x => x.t === t); if (!o || o.slip !== sl) bad(`expected wrong choice ${t} (${sl}) for ${c} + ${a}`); }
+ for (const k of ['mol:N2O5', 'mol:CO']) { const o = K.formulaQ(K.MOLS[k.slice(4)]).options; if (o.length !== 4) bad('covalent formula choices ' + k); }
+ for (const course of Object.keys(K.SKILL)) for (let i = 0; i < 300; i++) {
+  const qs = K.skillQs(course); if (qs.length !== 10 || new Set(qs.map(q => q.cp.key)).size !== 10) bad(`skill check ${course}: not 10 different questions`);
+  qs.forEach(q => { if (q.topic !== (q.cp.hyd ? 'Hydrates' : q.cp.cov ? 'Covalent (prefixes)' : q.cp.acid ? 'Acids' : (q.cp.C.poly || q.cp.A.poly) ? 'Polyatomic ions' : q.cp.C.type2 ? 'Type II (Roman numeral)' : 'Type I (fixed charge)')) bad(`skill check topic ${q.topic} for ${q.cp.text}`);
+   if (!K.gradeBuild(q.cp, K.rightToks(q.cp, K.nameChips(q.cp, q.cls))).ok) bad(`skill check: cannot build ${q.cp.name}`); });
+ }
+ if (Object.values(K.SKILL).some(set => set.some(([t]) => !K.GEN[t]))) bad('skill check topic without a maker');
+ /* every slip that comes back can find a new compound of the same kind */
+ const homes = { 'numeral-missing': 'Type II (Roman numeral)', 'numeral-sub': 'Type II (Roman numeral)', 'numeral-extra': 'Type I (fixed charge)', prefix: 'Type I (fixed charge)', ide: 'Type I (fixed charge)', anion: 'Polyatomic ions', brackets: 'Polyatomic ions', ratio: 'Type II (Roman numeral)', 'acid-ending': 'Acids', 'ic-ous': 'Acids', 'hydro-missing': 'Acids', 'mono-first': 'Covalent (prefixes)', 'prefix-first': 'Covalent (prefixes)', 'prefix-swap': 'Covalent (prefixes)' };
+ for (const [sl, t] of Object.entries(homes)) { let n = 0; for (let i = 0; i < 300; i++) if (K.SLIPFIT[sl](K.GEN[t]())) n++; if (n < 15) bad(`slip ${sl}: only ${n}/300 ${t} compounds fit`); }
+ /* Puzzle Vault: known ions, can be cleared, has at least one dead end, ids unique */
+ const pids = new Set();
+ for (const p of K.PUZZLES) {
+  if (pids.has(p.id)) bad('puzzle id twice: ' + p.id); pids.add(p.id);
+  if (p.rows.length !== 6 || p.rows.some(r => r.length !== 6)) bad(p.t + ': board is not 6×6');
+  const g = K.pzGrid(p); if (g.flat().some(x => x === undefined || (x && !K.ION[x]))) bad(p.t + ': unknown tile');
+  for (let c = 0; c < 6; c++) { for (let r = 5, hole = false; r >= 0; r--) { if (!g[r][c]) hole = true; else if (hole) bad(`${p.t}: tile floating in column ${c + 1}`); } }
+  const b = { n: 200000 }, sol = K.pzSolve(g, null, b); if (!sol) bad(p.t + ': cannot be cleared');
+  const firsts = K.pzMoves(g), dead = firsts.filter(m => !K.pzSolve(K.pzApply(g, m.cells))).length; if (!dead) bad(p.t + ': no wrong first move (too easy)');
+  p.sol = sol ? sol.map(m => m.cp.text).join(' → ') : '—'; p.dead = `${dead}/${firsts.length}`;
+ }
+ console.log(`  ${all.length} formulas with 4 choices; ${FQ.length} hand-checked wrong formulas; 600 skill checks; ${K.PUZZLES.length} puzzles`);
+ K.PUZZLES.forEach(p => console.log(`  ${p.id} ${p.t}: ${p.sol}  (dead first moves ${p.dead})`));
+}
 console.log(fails ? `\n${fails} problem(s)` : '\nAll checks passed');
 process.exit(fails ? 1 : 0);
