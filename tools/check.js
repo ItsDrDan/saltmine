@@ -7,13 +7,15 @@
    5. 2,000 random pools all fit (and 2,000 with ❓ mystery metals)
    6. Build the name: for every pair the right words are there and check out; every single trap is caught with the right slip
    7. Mystery metals and paths: judge() on hand-made paths
-   8. Level ids, v1.0 star ids, order and mystery levels */
+   8. Level ids, v1.0 star ids, order and mystery levels
+   9. Covalent molecules: hand-checked names, every molecule's word tiles and traps, judge() on atom paths
+   10. Acids: hand-checked names, word tiles and traps; covalent/acid/mixed level pools */
 const fs = require('fs'), path = require('path');
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const ionsFile = process.argv[3] || path.join(__dirname, '..', '..', 'questionbank', 'data', 'ions.json');
 const src = fs.readFileSync(file, 'utf8');
 const core = src.split('/*CORE-START*/')[1].split('/*CORE-END*/')[0];
-const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM,MYST,nameChips,joinName,gradeBuild,judge,poolPairs,rightToks,R,PRE,numeralOf,OLD_MINE,orderWhy};')();
+const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM,MYST,nameChips,joinName,gradeBuild,judge,poolPairs,rightToks,R,PRE,numeralOf,OLD_MINE,orderWhy,MOLS,MAXC,ACIDS,levelAtoms};')();
 let fails = 0; const bad = m => { fails++; console.log('  ✗ ' + m); };
 
 console.log('1. Ions vs ions.json');
@@ -22,7 +24,7 @@ const norm = s => s.toLowerCase().replace(/\s+/g, '');
 const jAll = [...J.cations, ...J.anions, ...J.polyatomic];
 const jBy = {}; jAll.forEach(x => { jBy[x.formula] = x; });
 for (const I of Object.values(K.ION)) {
-  if (I.myst) continue;
+  if (I.myst || I.atom || I.h) continue;
   const j = jBy[I.id];
   if (!j) { bad(`${I.id} (${I.name}) is not in ions.json`); continue; }
   if (j.charge !== undefined && j.charge !== I.q && j.charge !== Math.abs(I.q)) bad(`${I.id} charge ${I.q} vs ${j.charge}`);
@@ -34,7 +36,7 @@ console.log('  left out on purpose: ' + (left.join(', ') || 'none'));
 if (left.some(f => f !== 'H3O^+')) bad('unexpected ions left out: ' + left.join(', '));
 
 console.log('2. Level pools');
-const pools = [...K.LEARN.map(l => ['Learn: ' + l.t, l]), ...K.MINE.filter(l => !l.random).map(l => ['Mine: ' + l.t, l])];
+const pools = [...K.LEARN.map(l => ['Learn: ' + l.t, l]), ...K.MINE.filter(l => !l.random).map(l => ['Mine: ' + l.t, l])].filter(([, l]) => !l.mol && !l.cat.includes('H^+'));
 for (const [t, l] of pools) {
   for (const c of l.cat) for (const a of l.an) for (const C of (K.ION[c] && K.ION[c].myst ? K.ION[c].opts.map(o => K.ION[o]) : [K.ION[c]])) {
     const A = K.ION[a]; if (!C || !A) { bad(`${t}: unknown ${c}/${a}`); continue; }
@@ -78,7 +80,7 @@ console.log('4. Name it choices (every playable pair)');
 /* names that would also be right: old -ous/-ic names (accepted in Naming & Formulas) */
 const OLD = { 'iron(II)': 'ferrous', 'iron(III)': 'ferric', 'copper(I)': 'cuprous', 'copper(II)': 'cupric', 'tin(II)': 'stannous', 'tin(IV)': 'stannic', 'lead(II)': 'plumbous', 'lead(IV)': 'plumbic', 'mercury(I)': 'mercurous', 'mercury(II)': 'mercuric', 'chromium(II)': 'chromous', 'chromium(III)': 'chromic', 'cobalt(II)': 'cobaltous' };
 let pairs = 0;
-const cats = Object.values(K.ION).filter(i => i.cat && !i.myst), ans = Object.values(K.ION).filter(i => !i.cat);
+const cats = Object.values(K.ION).filter(i => i.cat && !i.myst && !i.h), ans = Object.values(K.ION).filter(i => !i.cat && !i.atom);
 for (const C of cats) for (const A of ans) {
   if (K.tilesFor(C, A) > K.MAXT) continue; pairs++;
   const cp = K.compound(C, A), q = K.nameQ(cp);
@@ -161,5 +163,61 @@ const fc = K.compound(K.ION['Fe^3+'], K.ION['SO4^2-']);
 console.log('  sample chips for Fe2(SO4)3: ' + K.nameChips(fc).map(k => k.k === 'num' ? '(' + k.t + ')' : k.t).join(' | '));
 const sample = K.nameQ(K.compound(K.ION['Pb^4+'], K.ION['O^2-']));
 console.log('  sample Name it for PbO2: ' + sample.options.join(' | '));
+console.log('9. Covalent molecules');
+const KM = [['CO', 'carbon monoxide'], ['CO2', 'carbon dioxide'], ['CS2', 'carbon disulfide'], ['CCl4', 'carbon tetrachloride'], ['NO', 'nitrogen monoxide'],
+  ['NO2', 'nitrogen dioxide'], ['N2O', 'dinitrogen monoxide'], ['N2O3', 'dinitrogen trioxide'], ['N2O4', 'dinitrogen tetroxide'], ['N2O5', 'dinitrogen pentoxide'],
+  ['SO3', 'sulfur trioxide'], ['SF6', 'sulfur hexafluoride'], ['PCl5', 'phosphorus pentachloride'], ['S2Cl2', 'disulfur dichloride'], ['ICl', 'iodine monochloride'],
+  ['Cl2O', 'dichlorine monoxide'], ['OF2', 'oxygen difluoride'], ['SiO2', 'silicon dioxide'], ['B2O3', 'diboron trioxide'], ['IF5', 'iodine pentafluoride']];
+for (const [f, n] of KM) { const c = K.MOLS[f]; if (!c) bad('molecule missing ' + f); else if (c.name !== n) bad(`${f}: "${c.name}", expected "${n}"`); }
+let mtraps = 0;
+const trapCheck = (cp, toks, label) => { mtraps++; const g = K.gradeBuild(cp, toks), s2 = K.joinName(toks);
+  if (g.ok && s2 !== cp.name) bad(`${cp.text}: "${s2}" graded right (${label})`);
+  if (!g.ok && s2 === cp.name) bad(`${cp.text}: right name "${s2}" graded wrong`);
+  if (!g.ok && !g.why) bad(`${cp.text}: no reason for "${s2}"`); return g; };
+for (const cp of Object.values(K.MOLS)) {
+  if (cp.tiles > K.MAXC) bad(cp.text + ' too many atoms');
+  const ch = K.nameChips(cp), right = K.rightToks(cp, ch);
+  if (K.joinName(right) !== cp.name || !K.gradeBuild(cp, right).ok) { bad(`${cp.text}: right words give "${K.joinName(right)}"`); continue; }
+  const v = K.judge(new Map([[cp.C.id, cp.m], [cp.A.id, cp.n]])); if (!v.ok || v.cp.text !== cp.text) bad(`judge ${cp.text}: ${v.slip}`);
+  for (const k of ch) if (!right.includes(k)) {
+    if (k.k === 'pre') { for (let i = 0; i <= right.length; i++) { const t = right.slice(); t.splice(i, 0, k); trapCheck(cp, t, 'extra ' + k.t); }
+      right.forEach((r, i) => { if (r.k === 'pre') { const t = right.slice(); t[i] = k; const g = trapCheck(cp, t, 'swap ' + k.t); if (!g.ok) {} } }); }
+    if (k.k === 'an') { const t = right.slice(); t[t.length - 1] = k; const g = trapCheck(cp, t, 'element name'); if (g.slip !== 'ide') bad(`${cp.text}: element-name slip ${g.slip}`); }
+  }
+  const noPre = right.filter(k => k.k !== 'pre'), g = trapCheck(cp, noPre, 'no prefixes'); if (g.slip !== 'prefix-missing') bad(`${cp.text}: no-prefix slip ${g.slip}`);
+  trapCheck(cp, [...right].reverse(), 'reversed');
+}
+const bad2 = K.judge(new Map([['at:C', 2], ['at:O', 4]])); if (bad2.ok || bad2.slip !== 'cov-unknown') bad('C2O4 should be unknown');
+if (K.judge(new Map([['at:N', 1], ['at:O', 1], ['at:S', 1]])).slip !== 'mixed') bad('3 elements should be mixed');
+const mix = K.judge(new Map([['Al^3+', 2], ['at:O', 3]])); if (!mix.ok || mix.cp.text !== 'Al2O3' || mix.cp.ta !== 'at:O') bad('Al + 3 O atoms should be Al2O3');
+if (K.judge(new Map([['Na^+', 1], ['at:C', 1]])).slip !== 'no-ion') bad('Na + C should be no-ion');
+console.log(`  ${Object.keys(K.MOLS).length} molecules (≤${K.MAXC} atoms), ${KM.length} hand-checked names, ${mtraps} trap names`);
+
+console.log('10. Acids and zone pools');
+const KA = [['Cl^-', 'HCl', 'hydrochloric acid'], ['S^2-', 'H2S', 'hydrosulfuric acid'], ['SO4^2-', 'H2SO4', 'sulfuric acid'], ['SO3^2-', 'H2SO3', 'sulfurous acid'],
+  ['NO3^-', 'HNO3', 'nitric acid'], ['PO4^3-', 'H3PO4', 'phosphoric acid'], ['ClO4^-', 'HClO4', 'perchloric acid'], ['ClO3^-', 'HClO3', 'chloric acid'], ['ClO2^-', 'HClO2', 'chlorous acid'],
+  ['ClO^-', 'HClO', 'hypochlorous acid'], ['C2H3O2^-', 'HC2H3O2', 'acetic acid'], ['CO3^2-', 'H2CO3', 'carbonic acid'], ['CN^-', 'HCN', 'hydrocyanic acid'], ['I^-', 'HI', 'hydroiodic acid']];
+for (const [a, f, n] of KA) { const cp = K.compound(K.ION['H^+'], K.ION[a]); if (cp.text !== f || cp.name !== n || !cp.acid) bad(`acid ${a}: ${cp.text} "${cp.name}", expected ${f} "${n}"`); }
+let atraps = 0;
+for (const a of Object.keys(K.ACIDS)) {
+  const cp = K.compound(K.ION['H^+'], K.ION[a]), ch = K.nameChips(cp), right = K.rightToks(cp, ch), f = K.ACIDS[a][2];
+  if (K.joinName(right) !== cp.name || !K.gradeBuild(cp, right).ok) { bad(`${cp.text}: right words give "${K.joinName(right)}"`); continue; }
+  const want = (toks, slip, label) => { atraps++; const g = K.gradeBuild(cp, toks); if (g.ok || g.slip !== slip) bad(`${cp.text}: "${K.joinName(toks)}" gave ${g.ok ? 'ok' : g.slip}, expected ${slip} (${label})`); };
+  const hyd = ch.find(k => k.k === 'hyd'), other = ch.find(k => k.k === 'stem' && !right.includes(k)), acid = ch.find(k => k.k === 'acid');
+  if (f === 'ide') want(right.filter(k => k !== hyd), 'hydro-missing', 'no hydro'); else want([hyd, ...right], 'hydro-extra', 'extra hydro');
+  want(right.map(k => k.k === 'stem' ? other : k), f === 'ide' ? 'ic-ous' : 'ic-ous', 'other stem');
+  want([ch.find(k => k.k === 'cat'), ch.find(k => k.k === 'an')], 'acid-ionic', 'hydrogen + anion');
+  want(right.filter(k => k !== acid), 'incomplete', 'no acid');
+  const v = K.judge(new Map([['H^+', cp.m], [a, 1]])); if (!v.ok || v.cp.name !== cp.name) bad('judge acid ' + cp.text);
+  if (cp.m > 1 && K.judge(new Map([['H^+', 1], [a, 1]])).slip !== 'charge') bad('judge acid charge ' + cp.text);
+}
+for (const l of [...K.LEARN, ...K.MINE].filter(l => l.mol || (l.cat || []).includes('H^+'))) {
+  const ps = K.poolPairs(l.cat || [], [...(l.an || []), ...K.levelAtoms(l)], l.mol);
+  if (ps.length < 4) bad(l.t + ': only ' + ps.length + ' compounds');
+  (l.mol || []).forEach(f => { if (!K.MOLS[f]) bad(l.t + ': unknown molecule ' + f); });
+  for (const cp of ps) { if (cp.tiles > (cp.cov ? K.MAXC : K.MAXT)) bad(l.t + ': too big ' + cp.text); if ((l.cat || []).includes('H^+') && !cp.acid) bad(l.t + ': not an acid ' + cp.text);
+    const r = K.rightToks(cp, K.nameChips(cp, l.mixed)); if (!K.gradeBuild(cp, r).ok) bad(l.t + ': cannot build ' + cp.name); }
+}
+console.log(`  ${KA.length} hand-checked acids, ${Object.keys(K.ACIDS).length} acids with tiles, ${atraps} trap names; ${[...K.LEARN, ...K.MINE].filter(l => l.mol || (l.cat || []).includes('H^+')).length} covalent/acid/mixed levels`);
 console.log(fails ? `\n${fails} problem(s)` : '\nAll checks passed');
 process.exit(fails ? 1 : 0);
