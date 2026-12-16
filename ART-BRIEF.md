@@ -114,9 +114,9 @@ Each one is a round badge, 512 × 512, transparent outside the circle. Use bronz
 
 - `bg-mine.png`: 1536 × 1024, no transparency, no characters. A soft, out-of-focus tunnel wall with wooden beams and faint glowing crystals, mostly cream and warm brown, low contrast. It sits behind the top of the page, so keep it calm and plain.
 
-## G. v1.6 additions (5 pictures, optional)
+## G. v1.6 additions (5 pictures, DONE 2026-12-16 via ChatGPT)
 
-The game shows an emoji until these exist.
+Done: made in ChatGPT on 2026-12-16 from these lines. Full-size PNGs are in Study Games/Salt Mine/v1.6 art source/.
 
 - `mode-puzzle.png`, **Puzzle Vault**: a small vault door in the rock, half open, with salt cubes stacked inside like a puzzle.
 - `mode-check.png`, **Skill Check**: Halie at a desk with a pencil and a short paper quiz (no writing on it), a lantern on the desk.
