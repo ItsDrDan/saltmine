@@ -17,7 +17,7 @@ const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const ionsFile = process.argv[3] || path.join(__dirname, '..', '..', 'questionbank', 'data', 'ions.json');
 const src = fs.readFileSync(file, 'utf8');
 const core = src.split('/*CORE-START*/')[1].split('/*CORE-END*/')[0];
-const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM,MYST,nameChips,joinName,gradeBuild,judge,poolPairs,rightToks,R,PRE,numeralOf,OLD_MINE,orderWhy,MOLS,MAXC,ACIDS,levelAtoms,HYD,HYDRATES,MAXH,hydPairs,pzDaily,DAILY_TIER,formulaQ,cpFromKey,kindOf,kindWhy,GEN,SKILL,skillQs,SLIPFIT,PUZZLES,pzGrid,pzMoves,pzApply,pzSolve};')();
+const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM,MYST,nameChips,joinName,gradeBuild,judge,poolPairs,rightToks,R,PRE,numeralOf,OLD_MINE,orderWhy,MOLS,MAXC,ACIDS,levelAtoms,HYD,HYDRATES,MAXH,hydPairs,pzDaily,dailyTier,DAILY_SETS,formulaQ,cpFromKey,kindOf,kindWhy,GEN,SKILL,skillQs,SLIPFIT,PUZZLES,pzGrid,pzMoves,pzApply,pzSolve};')();
 let fails = 0; const bad = m => { fails++; console.log('  ✗ ' + m); };
 
 console.log('1. Ions vs ions.json');
@@ -306,15 +306,17 @@ console.log('12. Formula choices, saved mistakes, Skill Check, puzzles');
   p.sol = sol ? sol.map(m => m.cp.text).join(' → ') : '—'; p.dead = `${dead}/${firsts.length}`;
  }
  /* 📅 Today's Vault: 120 days from 2027-01-04: same board every time, can be cleared, no floating tiles, known ions, right weekday tier */
- let dFall = 0, dSlow = 0; const d0 = new Date(2027, 0, 4);
+ let dFall = 0, dSlow = 0; const dKinds = {}; const d0 = new Date(2027, 0, 4);
  for (let i = 0; i < 120; i++) { const d = new Date(d0); d.setDate(d.getDate() + i); const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const t0 = Date.now(), p = K.pzDaily(ds); if (Date.now() - t0 > 2500) dSlow++; if (JSON.stringify(p) !== JSON.stringify(K.pzDaily(ds))) bad('daily vault not the same twice: ' + ds);
-  if (p.tier !== K.DAILY_TIER[d.getDay()]) bad('daily vault wrong tier: ' + ds); if (p.dead === undefined) dFall++;
+  for (const course of d.getDay() === 0 ? ['3A', '1A'] : ['3A']) {
+  const t0 = Date.now(), p = K.pzDaily(ds, course); if (Date.now() - t0 > 2500) dSlow++; if (JSON.stringify(p) !== JSON.stringify(K.pzDaily(ds, course))) bad('daily vault not the same twice: ' + ds);
+  const want = d.getDay() === 0 && course === '1A' ? 5 : [1, 0, 1, 3, 2, 2, 4][d.getDay()]; if (p.tier !== want || K.dailyTier(ds, course) !== want) bad(`daily vault wrong tier: ${ds} ${course}`); if (p.dead === undefined) dFall++; dKinds[p.tier] = (dKinds[p.tier] || 0) + 1;
   const g = K.pzGrid(p); if (g.flat().some(x => x === undefined || (x && !K.ION[x]))) bad('daily vault unknown tile: ' + ds);
   for (let c = 0; c < 6; c++) for (let r = 5, hole = false; r >= 0; r--) { if (!g[r][c]) hole = true; else if (hole) bad('daily vault floating tile: ' + ds); }
-  if (!K.pzSolve(g, null, { n: 200000 })) bad('daily vault cannot be cleared: ' + ds); }
+  if (!K.pzSolve(g, null, { n: 200000 })) bad('daily vault cannot be cleared: ' + ds); } }
  if (dFall > 4) bad(`daily vault fell back to a hand-built board on ${dFall}/120 days`); if (dSlow) bad(`daily vault slow on ${dSlow} days`);
- console.log(`  📅 daily vault: 120 days, ${dFall} used a hand-built board`);
+ if (Object.keys(dKinds).length !== K.DAILY_SETS.length) bad('daily vault: not every kind of board came up');
+ console.log(`  📅 daily vault: 120 days (+ CHEM 1A Sundays), ${dFall} used a hand-built board; kinds ${K.DAILY_SETS.map((s, i) => s.t + ' ' + (dKinds[i] || 0)).join(', ')}`);
  console.log(`  ${all.length} formulas with 4 choices; ${FQ.length} hand-checked wrong formulas; 600 skill checks; ${K.PUZZLES.length} puzzles`);
  K.PUZZLES.forEach(p => console.log(`  ${p.id} ${p.t}: ${p.sol}  (dead first moves ${p.dead})`));
 }

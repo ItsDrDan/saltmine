@@ -137,3 +137,12 @@ Done: made in ChatGPT on 2026-12-16 from these lines. Full-size PNGs are in Stud
   - share.jpg goes in og:image
 - Copy the logo to `games/assets/games/saltmine.webp`, add `"logo"` to the saltmine entry in `games/data/hub.js`, and rebuild `games/data/offline.json`.
 - Test in the browser at desktop and 375 px, and with real taps in the iPhone simulator. Leave `loading="lazy"` off images in lists that are built on tap.
+
+## H. v1.8 additions (4 pictures)
+
+- [x] `scene-daily.png` (wide scene, Today's Vault intro): Halie beside a round vault door in the crystal cave, a blank tear-off wall calendar. DONE 2026-12-16 via ChatGPT (source in `Study Games/Salt Mine/v1.8 art source/`).
+- [ ] `ach-streak3.png` (badge, 🔥 On a Roll): plain round bronze disc, ONE object: a small pink salt cube with a cheerful orange candle flame on top.
+- [ ] `ach-streak7.png` (badge, 📅 Vault Week): plain round bronze disc, ONE object: a blank tear-off calendar page with a gold star on it (no numbers).
+- [ ] `ach-streak30.png` (badge, 🏆 Vault Keeper): plain round bronze disc, ONE object: a small gold trophy cup holding a glowing pink salt crystal.
+
+For each badge say: "a badge in exactly the same style as the badges on the sheet: a plain round bronze disc with a thick rim, ONE object in the middle, a few small sparkles, transparent background outside the disc. NO scene, NO cave, NO beams, NO characters." Until they exist, the badge shows its emoji. Crop to the disc and save 256 px WebP like the others.

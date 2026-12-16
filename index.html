@@ -5,7 +5,7 @@
  Drag across touching ion tiles to build a neutral salt: one kind of cation + one kind
  of anion, charges add to zero, lowest ratio. Each new salt is then named (4 choices;
  the wrong ones are real naming mistakes, each with a reason).
- Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) and 🧩 Puzzle Vault (10 hand-built boards) → ⏱️ Salt Rush (90 s) and 📝 Skill Check (10 questions; 🔁 missed names and formulas come back). Version 1.7 (2026-12-16).
+ Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) and 🧩 Puzzle Vault (10 hand-built boards) → ⏱️ Salt Rush (90 s) and 📝 Skill Check (10 questions; 🔁 missed names and formulas come back). Version 1.8 (2026-12-16).
  Built from game-template.html (2026-12-16). Shared pieces: chemparse, tour.v2, track,
  present, icons, embed, party, methods.v1 (class method cards for naming).
  Ion list: copied from questionbank/data/ions.json (tools/check.js keeps it in step and
@@ -71,6 +71,13 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .lv small{font-size:10.5px;color:#c9962b;letter-spacing:-.5px}
 .lv.on{background:#263840;color:#fff;border-color:#263840}.lv.on small{color:#f7c968}
 /* play area */
+.projbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#2d3341;color:#fff;border-radius:14px;padding:10px 16px;margin-bottom:10px;font-size:1.15rem}
+.projbar[hidden]{display:none}.projbar span{flex:1;min-width:200px}.projbar a{color:#ffd76a;font-weight:800}
+body.proj .hero,body.proj .dd-steps,body.proj .dd-help,body.proj .modes,body.proj .sidecol,body.proj .card.side,body.proj .dd-tips,body.proj .hud .s1,body.proj .hud .s2,body.proj #namesBtn,body.proj footer{display:none!important}
+body.proj .app{max-width:none;padding-left:2vw;padding-right:2vw}body.proj .play,body.proj .main{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"card"!important}
+body.proj .boardcol{width:100%;max-width:min(96vw,calc(100vh - 320px));margin:0 auto}body.proj #meter{font-size:1.3rem}
+@media(min-width:900px){body.proj .boardcol{max-width:none;display:grid;grid-template-columns:minmax(0,calc(100vh - 300px)) minmax(260px,420px);grid-template-areas:"board meter" "board act";grid-template-rows:auto 1fr;gap:16px;justify-content:center;align-items:start}
+ body.proj #meter{grid-area:meter;margin:0}body.proj .boardwrap{grid-area:board}body.proj #actRow{grid-area:act;flex-direction:column;align-items:stretch;margin:0}body.proj #actRow>*{width:100%}}body.proj .goal{font-size:1.2rem}
 .play{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media(min-width:1100px){.play{grid-template-columns:minmax(0,500px) minmax(0,1fr);align-items:start}}
 .boardcol{min-width:0;max-width:520px;width:100%;margin:0 auto}
@@ -219,12 +226,13 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
  <li><b>💡 Hint</b> makes a salt glow, but that salt scores half.</li>
  <li>Later levels take the training wheels off: no names, then no charges. A <b>❓</b> tile hides a metal’s charge: count the anions.</li>
  <li>🧾 <b>Orders</b> give you a name. Build that formula.</li>
- <li>🧩 <b>Puzzle Vault</b>: no new tiles fall in. Clear every tile; the order matters. <b>↶ Undo</b> takes a salt back. 📅 A new vault every day, the same for the whole class.</li>
+ <li>🧩 <b>Puzzle Vault</b>: no new tiles fall in. Clear every tile; the order matters. <b>↶ Undo</b> takes a salt back. 📅 A new vault every day, the same for the whole class: Mon easy, Tue polyatomic, Wed acids, Thu–Fri no charges, Sat molecules, Sun polyatomic (CHEM 1A: hydrates).</li>
  <li>📝 <b>Skill Check</b>: 10 questions like the test. Names and formulas you miss anywhere in the game come back there to fix.</li>
  <li>⬡ Hexagon tiles are <b>atoms</b>: two nonmetals make a covalent molecule, named with prefixes. H<sup>+</sup> tiles make <b>acids</b>. Blue-ringed H<sub>2</sub>O tiles make <b>hydrates</b>.</li></ul></details></div>
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
+  <div class="projbar" id="projBar" hidden><b>📽️ Class vault</b><span>Talk it over: which salt comes next? Every tile has to go.</span><a href="#" id="projExit">Exit</a></div>
  <div class="toprow"><h2 id="modeTitle">Salt School</h2></div>
  <div class="lvrow" id="lvRow" role="group" aria-label="Levels"></div>
  <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hCombo">0</b><small>🔥 Combo</small></span><span class="stat s3"><b id="hMoves">∞</b><small id="hMovesL">⛏️ Moves</small></span><div class="goal" id="goal"></div></div>
@@ -642,7 +650,7 @@ function pzMoves(g){const Hh=g.length,Ww=g[0].length,out=[],seen=new Set();
  const dfs=(path,cnt)=>{if(path.length>=2){const k=path.map(([r,c])=>r*Ww+c).sort((x,y)=>x-y).join(',');if(!seen.has(k)){seen.add(k);const v=judge(cnt);if(v.ok)out.push({cells:path.slice(),cp:v.cp})}}
   if(path.length>=MAXT)return;const [r,c]=path[path.length-1];
   for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=r+dr,cc=c+dc;if((!dr&&!dc)||rr<0||cc<0||rr>=Hh||cc>=Ww||!g[rr][cc]||path.some(p=>p[0]===rr&&p[1]===cc))continue;
-   const id=g[rr][cc],I=ION[id];if(!cnt.has(id)&&[...cnt.keys()].some(x=>!!ION[x].cat===!!I.cat&&x!=='H2O'&&id!=='H2O'))continue;cnt.set(id,(cnt.get(id)||0)+1);path.push([rr,cc]);dfs(path,cnt);path.pop();cnt.set(id,cnt.get(id)-1);if(!cnt.get(id))cnt.delete(id)}};
+   const id=g[rr][cc],I=ION[id];if(!cnt.has(id)&&!(I.atom&&[...cnt.keys()].every(x=>ION[x].atom))&&[...cnt.keys()].some(x=>!!ION[x].cat===!!I.cat&&x!=='H2O'&&id!=='H2O'))continue;cnt.set(id,(cnt.get(id)||0)+1);path.push([rr,cc]);dfs(path,cnt);path.pop();cnt.set(id,cnt.get(id)-1);if(!cnt.get(id))cnt.delete(id)}};
  for(let r=0;r<Hh;r++)for(let c=0;c<Ww;c++)if(g[r][c])dfs([[r,c]],new Map([[g[r][c],1]]));return out}
 function pzApply(g,cells){const n=g.map(r=>r.slice());cells.forEach(([r,c])=>n[r][c]=null);
  for(let c=0;c<n[0].length;c++){const col=[];for(let r=n.length-1;r>=0;r--)if(n[r][c])col.push(n[r][c]);for(let r=n.length-1,i=0;r>=0;r--,i++)n[r][c]=col[i]||null}return n}
@@ -652,24 +660,36 @@ function pzSolve(g,memo,budget){memo=memo||new Set();budget=budget||{n:20000};co
  if(g.every(r=>r.every(x=>!x)))return [];if(memo.has(key)||--budget.n<0)return null;
  for(const mv of pzMoves(g)){const rest=pzSolve(pzApply(g,mv.cells),memo,budget);if(rest)return [mv,...rest]}if(budget.n>=0)memo.add(key);return null}
 /* Daily Vault: one board per date, the same for everyone (seeded by the date, never by time or device).
-   Mon easy (charges shown) · Tue/Wed polyatomic ions · Thu/Fri ❓ metals, no charges · weekend medium.
+   Mon easy (charges shown) · Tue polyatomic ions · Wed acids + salts · Thu/Fri ❓ metals, no charges · Sat molecules (prefixes) ·
+   Sun polyatomic ions (CHEM 1A: hydrates).
    Every board is checked by the solver: it can be cleared, and some first moves lead to a dead end. */
-const DAILY_TIER=[1,0,1,1,2,2,1];   /* by getDay(): Sun..Sat */
+const DAILY_TIER=[1,0,1,3,2,2,4];   /* by getDay(): Sun..Sat */
+function dailyTier(date,course){const [y,mo,d]=date.split('-').map(Number),w=new Date(y,mo-1,d).getDay();return w===0&&course==='1A'?5:DAILY_TIER[w]}
 const DAILY_SETS=[
  {cat:['Na^+','K^+','Li^+','Ca^2+','Mg^2+','Ba^2+'],an:['Cl^-','Br^-','I^-','F^-','O^2-','S^2-'],show:'full',fit:[.25,.75],t:'Easy dig'},
  {cat:['Na^+','K^+','Ca^2+','Mg^2+','Al^3+','Zn^2+','NH4^+'],an:['OH^-','NO3^-','SO4^2-','CO3^2-','Cl^-','O^2-'],poly:true,show:'charge',fit:[.12,.6],t:'Polyatomic vein'},
- {myst:['Fe?','Cu?','Sn?','Pb?'],cat:['Na^+','Ca^2+','Al^3+','Mg^2+'],an:['Cl^-','O^2-','S^2-','SO4^2-','Br^-'],show:'bare',fit:[.05,.5],t:'Mystery vault'}];
+ {myst:['Fe?','Cu?','Sn?','Pb?'],cat:['Na^+','Ca^2+','Al^3+','Mg^2+'],an:['Cl^-','O^2-','S^2-','SO4^2-','Br^-'],show:'bare',fit:[.05,.5],t:'Mystery vault'},
+ {kind:'acid',cat:['Na^+','K^+','Li^+','Ca^2+','Mg^2+','Ba^2+'],an:['Cl^-','Br^-','I^-','S^2-','NO3^-','SO4^2-','SO3^2-','CO3^2-','ClO3^-','ClO4^-','C2H3O2^-'],show:'charge',fit:[.08,.65],t:'Acid & salt day'},
+ {kind:'cov',show:'full',fit:[.05,.7],t:'Molecule day'},
+ {kind:'hyd',show:'charge',fit:[.05,.7],t:'Hydrate day'}];
 function dayRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}
  return ()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
-function pzDaily(date){const [y,mo,d]=date.split('-').map(Number),tier=DAILY_TIER[new Date(y,mo-1,d).getDay()],T=DAILY_SETS[tier],R=dayRng('saltmine-'+date);
+function pzDaily(date,course){const tier=dailyTier(date,course),T=DAILY_SETS[tier],R=dayRng('saltmine-'+date+(tier===5?'-1A':''));
  const pick=(a,n)=>{const b=a.slice(),o=[];while(o.length<n&&b.length)o.push(b.splice(Math.floor(R()*b.length),1)[0]);return o};
  const okPair=(c,a)=>!(c==='NH4^+'&&['O^2-','S^2-','N^3-'].includes(a));
  for(let tries=0;tries<60;tries++){
-  let cats,ans,salts=[];
-  if(T.myst){const mm=pick(T.myst,1)[0],fixed=pick(T.cat,1)[0];ans=pick(T.an,2);const opts=ION[mm].opts;cats=[mm,fixed];
+  let cats,ans,salts=[];const tiles=[],put=(id,n)=>{for(let i=0;i<n;i++)tiles.push(id)};
+  if(T.kind==='cov'){const pool=Object.values(MOLS).filter(m=>m.m+m.n<=MAXT),ms=[pick(pool,1)[0]],els=new Set([ms[0].C.id,ms[0].A.id]);
+   while(ms.length<4&&ms.reduce((s,x)=>s+x.m+x.n,0)<12){const c=pool.filter(m=>!ms.includes(m)&&(els.has(m.C.id)||els.has(m.A.id))&&new Set([...els,m.C.id,m.A.id]).size<=3);if(!c.length)break;
+    const m=c[Math.floor(R()*c.length)];ms.push(m);els.add(m.C.id);els.add(m.A.id)}
+   if(ms.length<3)continue;ms.forEach(m=>{put(m.C.id,m.m);put(m.A.id,m.n)})}
+  else if(T.kind==='hyd'){const pool=Object.keys(HYD).filter(k=>{const h=HYD[k];return h.base.m+h.base.n+h.hyd<=MAXT});
+   pick(pool,2).forEach(k=>{const h=HYD[k],[c,a]=k.split('|');put(c,h.base.m);put(a,h.base.n);put('H2O',h.hyd);put(c,h.base.m);put(a,h.base.n)})}
+  else if(T.kind==='acid'){cats=['H^+',pick(T.cat,1)[0]];ans=pick(T.an,2);cats.forEach(c=>ans.forEach(a=>salts.push([c,a])))}
+  else if(T.myst){const mm=pick(T.myst,1)[0],fixed=pick(T.cat,1)[0];ans=pick(T.an,2);const opts=ION[mm].opts;cats=[mm,fixed];
    ans.forEach(a=>{salts.push([opts[Math.floor(R()*opts.length)],a]);salts.push([fixed,a])})}
   else{cats=pick(T.cat,2);ans=pick(T.an,2);if(T.poly&&!ans.some(a=>ION[a].poly))continue;if(cats.some(c=>ans.some(a=>!okPair(c,a))))continue;cats.forEach(c=>ans.forEach(a=>salts.push([c,a])))}
-  const tiles=[];let bad=false;salts.forEach(([c,a])=>{const cp=compound(ION[c],ION[a]);if(cp.m+cp.n>MAXT)bad=true;const ct=T.myst&&ION[c].type2?c.replace(/\^.*$/,'?'):c;for(let i=0;i<cp.m;i++)tiles.push(ct);for(let i=0;i<cp.n;i++)tiles.push(a)});
+  let bad=false;salts.forEach(([c,a])=>{const cp=compound(ION[c],ION[a]);if(cp.m+cp.n>MAXT)bad=true;const ct=T.myst&&ION[c].type2?c.replace(/\^.*$/,'?'):c;for(let i=0;i<cp.m;i++)tiles.push(ct);for(let i=0;i<cp.n;i++)tiles.push(a)});
   if(bad||tiles.length<10||tiles.length>20)continue;
   /* random column heights, then fill bottom-up */
   const t=tiles.map(x=>[R(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),h=Array(6).fill(0),maxH=Math.min(6,Math.ceil(t.length/6)+2);
@@ -680,8 +700,8 @@ function pzDaily(date){const [y,mo,d]=date.split('-').map(Number),tier=DAILY_TIE
   for(const m of mv){const bb={n:3000};if(pzSolve(pzApply(g,m.cells),null,bb))good++;else if(bb.n<0)unsure=true}
   const r=good/mv.length;if(unsure||r<T.fit[0]||r>T.fit[1])continue;
   const key={},rev={};let ch=0;const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';g.forEach(row=>row.forEach(x=>{if(x&&!rev[x]){rev[x]=L[ch++];key[rev[x]]=x}}));
-  return {id:'daily',daily:date,tier,t:'Today’s Vault: '+T.t,key,rows:g.map(row=>row.map(x=>x?rev[x]:'.').join('')),show:T.show,dead:mv.length-good,firsts:mv.length}}
- const p=PUZZLES[Math.floor(R()*PUZZLES.length)];return Object.assign({},p,{id:'daily',daily:date,tier,t:'Today’s Vault: '+p.t})}
+  return {id:'daily',daily:date,tier,course:tier===5?'1A':'',t:'Today’s Vault: '+T.t,key,rows:g.map(row=>row.map(x=>x?rev[x]:'.').join('')),show:T.show,dead:mv.length-good,firsts:mv.length}}
+ const p=PUZZLES[Math.floor(R()*PUZZLES.length)];return Object.assign({},p,{id:'daily',daily:date,tier,course:tier===5?'1A':'',t:'Today’s Vault: '+p.t})}
 /*CORE-END*/
 
 /* ============================== GAME SETTINGS ============================== */
@@ -702,10 +722,12 @@ const PZL=PUZZLES.map(p=>Object.assign({puzzle:true,name:false,goal:{k:'clear'},
 /* 📅 Today's Vault: built once per day from the date, saved on the device (a slow phone builds it once) */
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let DAILY=null;
-function dailyDef(){const ds=today();if(DAILY&&DAILY.daily===ds)return DAILY;let p=null;
- try{const c=JSON.parse(localStorage.getItem(GAME_KEY+'-daily')||'null');if(c&&c.daily===ds&&c.rows&&!('moves' in c))p=c}catch(e){}
- if(!p){p=pzDaily(ds);try{localStorage.setItem(GAME_KEY+'-daily',JSON.stringify(p))}catch(e){}}
- DAILY=Object.assign({puzzle:true,name:false,goal:{k:'clear'},video:'swap',coach:'📅 A new vault every day, the same one for everyone in class. Mondays are gentle; Thursdays and Fridays hide the charges.'},p);return DAILY}
+const DAILY_COACH=['Charges are shown today: a gentle dig.','Polyatomic ions today: keep each one a unit, with brackets when it needs a subscript.','❓ metals and no charges today: work out each metal’s charge from its anion.',
+ 'Acids and salts today: H⁺ with an anion makes an acid; a metal with the same anion makes a salt.','Molecules today: two nonmetals, named with prefixes. Only real molecules count.','Hydrates today: a salt plus its waters. The same salt without water is on the board too, so watch where the H₂O goes.'];
+function dailyDef(){const ds=today(),cr=dailyTier(ds,S.course)===5?'1A':'';if(DAILY&&DAILY.daily===ds&&DAILY.course===cr)return DAILY;let p=null;
+ try{const c=JSON.parse(localStorage.getItem(GAME_KEY+'-daily')||'null');if(c&&c.v===2&&c.daily===ds&&c.rows&&(c.course||'')===cr)p=c}catch(e){}
+ if(!p){p=Object.assign(pzDaily(ds,S.course),{v:2});try{localStorage.setItem(GAME_KEY+'-daily',JSON.stringify(p))}catch(e){}}
+ DAILY=Object.assign({puzzle:true,name:false,goal:{k:'clear'},video:['swap','poly','name','acid','cov','hyd'][p.tier]||'swap',coach:'📅 A new vault every day, the same one for everyone in class. '+DAILY_COACH[p.tier]},p);return DAILY}
 const pzList=()=>[dailyDef(),...PZL];
 const CHECK={t:'Skill Check',quiz:true,name:false,show:'full',video:'name',goal:{k:'quiz',n:10}};
 const GROUPS=['Learn','Practice','Test yourself'];
@@ -725,6 +747,9 @@ const CAT_COL=['#ffb3a7','#ffd38f','#f7b0d2','#ffc8a2','#f4c27a','#e9b3f0'],AN_C
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const params=new URLSearchParams(location.search);
+/* 📽️ Class vault on the projector: ?project (or Shift+V on a laptop). Big board, no side panels; the class calls the next salt and the teacher drags it.
+   Nothing is saved or sent from the teacher's device (no streak, stars or stats). */
+const PROJ=params.has('project');
 let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
 const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
 ui.lv=ui.lv||{};ui.names=ui.names||{};
@@ -769,14 +794,16 @@ const BADGES=[['first','🧂 First Salt','Make a salt',j=>j.correct>=1],['ten','
  ['cov','⬡ Prefix Pro','10 covalent molecules',j=>j.cov>=10],['hyd','💧 Crystal Clear','5 hydrates',j=>j.hyd>=5],['acid','🧪 Acid Ace','10 acids',j=>j.acid>=10],
  ['rush','⏱️ Rush Hour','2000 in Salt Rush',j=>j.rush>=2000],
  ['puz','🧩 Vault Cracker','Clear all '+PUZZLES.length+' puzzles',j=>PUZZLES.every(l=>j.puz[l.id])],['check','📝 Test Ready','9 or 10 on a Skill Check',j=>j.check>=9],
- ['fix','🔁 Comeback','Fix 10 old mistakes',j=>j.fixed>=10]];
-function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
+ ['fix','🔁 Comeback','Fix 10 old mistakes',j=>j.fixed>=10],
+ ['streak3','🔥 On a Roll','Crack Today’s Vault 3 days in a row',j=>!!j.day&&j.day.best>=3],['streak7','📅 Vault Week','A 7-day vault streak',j=>!!j.day&&j.day.best>=7],
+ ['streak30','🏆 Vault Keeper','A 30-day vault streak',j=>!!j.day&&j.day.best>=30]];
+function saveJ(){if(PROJ)return;try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
  $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${ART('ach-'+id)}<div class="bt"><b>${t}</b>${d}</div></div>`).join('')}
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
 /* ---------- stats (track.js): one ddTrack per salt and one per name ---------- */
-function track(o){try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,sec:Math.round((Date.now()-S.t0)/1000)},o))}catch(e){}S.t0=Date.now()}
+function track(o){if(PROJ)return;try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,sec:Math.round((Date.now()-S.t0)/1000)},o))}catch(e){}S.t0=Date.now()}
 
 /* ---------- board ---------- */
 const pct=x=>(x*100/6)+'%',same=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1],adj=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))===1,idxIn=(s,p)=>s.findIndex(q=>same(q,p));
@@ -907,8 +934,9 @@ function pzHintGo(){const b={n:20000},sol=pzSolve(pzGridIds(),null,b);clearHint(
 /* Puzzle Vault: after a salt, is the board clear, stuck, or no longer clearable? */
 function pzGridIds(){return S.grid.map(r=>r.map(t=>t?t.ion:null))}
 function pzAfter(cp){const left=tilesLeft();S.msgK='good';S.msg=`✅ ${cp.html} is <b>${cp.name}</b>.`;
- if(left){const b={n:6000},sol=pzSolve(pzGridIds(),null,b);
-  if(!findMove()){S.msgK='bad';S.msg=`🧱 Stuck: no salt can form from the ${left} tiles left. Tap <b>↶ Undo</b> and try another order.`}
+ if(left){const g=pzGridIds(),b={n:6000},sol=pzSolve(g,null,b),any=pzMoves(g).length>0;
+  if(!any||!sol&&b.n>=0)S.pzDead=true;
+  if(!any){S.msgK='bad';S.msg=`🧱 Stuck: no salt can form from the ${left} tiles left. Tap <b>↶ Undo</b> and try another order.`}
   else if(!sol&&b.n>=0){S.msgK='bad';S.msg=`✅ ${cp.html} is <b>${cp.name}</b>. ⚠️ But now not every tile can be cleared. <b>↶ Undo</b> and try another order.`}}
  sr(S.msg);finishTurn()}
 function paintUndo(){$('undoBtn').disabled=!S.hist||!S.hist.length||!S.playing}
@@ -1104,7 +1132,7 @@ function setup(){stopTimer();ovHide();const L=levelList();if(L)S.lv=Math.max(0,M
  S.bias={};const g=S.def.goal;if(g.k==='make'){S.bias[g.c]=S.bias[g.a]=1.8}if(g.k==='ion')S.bias[g.ion]=1.6;S.noGoal=0;
  S.pairs=S.def.hyd?hydPairs(S.def):poolPairs(S.pool.cat,S.pool.an,S.def.mol);if(S.def.hyd){S.colors['H2O']='#f2fbff';const need={};S.pairs.forEach(cp=>{need[cp.C.id]=(need[cp.C.id]||0)+cp.m;need[cp.A.id]=(need[cp.A.id]||0)+cp.n});Object.keys(need).forEach(id=>S.bias[id]=need[id]/S.pairs.length)}
  if(S.def.mol){const need={};S.def.mol.forEach(f=>{const c=MOLS[f];need[c.C.id]=(need[c.C.id]||0)+c.m;need[c.A.id]=(need[c.A.id]||0)+c.n});Object.keys(need).forEach(id=>S.bias[id]=need[id]/S.def.mol.length)}
- S.gen=(S.gen||0)+1;S.dragging=false;S.nqNote='';S.hideName=null;Object.assign(S,{score:0,combo:0,made:0,prog:0,moves:S.def.moves||Infinity,time:S.def.time||0,named:new Set(),log:[],sel:[],slip:'',hinted:false,msg:'',msgK:'',playing:false,lock:false,nq:null,nameRight:0,ticket:null,miss:0,tkHist:[],hist:[],undos:0,pzHint:false,quiz:null});
+ S.gen=(S.gen||0)+1;S.dragging=false;S.nqNote='';S.hideName=null;Object.assign(S,{score:0,combo:0,made:0,prog:0,moves:S.def.moves||Infinity,time:S.def.time||0,named:new Set(),log:[],sel:[],slip:'',hinted:false,msg:'',msgK:'',playing:false,lock:false,nq:null,nameRight:0,ticket:null,miss:0,tkHist:[],hist:[],undos:0,pzDead:false,pzHint:false,quiz:null});
  EL.forEach(el=>el.remove());EL.clear();S.grid=Array.from({length:H},()=>Array(W).fill(null));
  if(pg){for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(pg[r][c]){S.grid[r][c]={id:++S.idc,ion:pg[r][c],spawn:r-H}}S.pzTotal=tilesLeft()}
  else if(!S.def.quiz){for(let r=H-1;r>=0;r--)for(let c=0;c<W;c++){const t=newTile();t.spawn=r-H;S.grid[r][c]=t}
@@ -1114,7 +1142,7 @@ function setup(){stopTimer();ovHide();const L=levelList();if(L)S.lv=Math.max(0,M
  paintToggles();hud();renderLog();lvRow();refPanel();video();drawSel();intro()}
 function intro(){if(S.def.quiz)return quizIntro();const d=S.def,mv=Number.isFinite(S.moves)?` in ${S.moves} moves`:'';
  let h=`<p class="ovk">${S.mode==='learn'?'Salt School · Lesson '+(S.lv+1):S.mode==='mine'?'Mine Levels · Level '+(S.lv+1):S.mode==='puzzle'?'Puzzle Vault · '+(d.daily?'Today’s Vault · '+fmtDay(d.daily):'Puzzle '+S.lv):'Test yourself'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
- const sc=SCENE[d.id];if(sc)h=ART('scene-'+sc,'scene')+h;else if(d.coach)h=ART('por-halie','por')+h;
+ const sc=d.daily?'daily':SCENE[d.id];if(sc)h=ART('scene-'+sc,'scene')+h;else if(d.coach)h=ART('por-halie','por')+h;
  if(d.id==='zero')h+=`<div class="duo">${ART('por-cat','','Cat, a positive ion')}${ART('por-annie','','Annie, a negative ion')}</div>`;
  if(d.coach)h+=`<p>${d.coach}</p>`;if(d.daily&&J.day&&J.day.streak&&J.day.last!==d.daily)h+=`<p>🔥 Your streak: <b>${dayStreak()}</b> day${dayStreak()===1?'':'s'}. Crack today’s vault to keep it going.</p>`;if(d.puzzle&&d.id!=='pz1')h+='<p>🧩 No new tiles fall in. Clear <b>every</b> tile: tiles above a salt drop when it goes, so plan the order. <b>↶ Undo</b> takes a salt back.</p>';
  if(S.mode==='mine'&&S.lv===0)h+='<p>Make each salt, then <b>build its name</b> for +50. Bigger salts score more, and salts in a row build a 🔥 combo.</p>';
@@ -1141,8 +1169,8 @@ function win(){const L=levelList(),i=S.lv;sfx('win');if(window.ddParty&&!RM)try{
   endOverlay(`${last?ART('scene-graduate','scene'):ART('por-halie-cheer','por')}<p class="ovk">Lesson ${i+1} done</p><h3 id="ovT">✅ ${esc(S.def.t)}</h3><p style="text-align:center">You made ${S.made} ${S.made===1?(S.def.noun||'salts').replace(/s$/,''):(S.def.noun||'salts')}. Score: <b>${S.score}</b></p>
   <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Go to Mine Levels ⛏️':'Next lesson →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
   $('nxBtn').onclick=()=>{if(last){pickMode('mine')}else{S.lv++;lvSet('learn',S.lv);setup()}}}
- else if(S.def.puzzle){const stars=S.undos===0&&!S.pzHint?3:S.undos<=2?2:1,id=S.def.id,dl=S.def.daily;if(dl)dayWin(dl,stars);else J.puz[id]=Math.max(J.puz[id]||0,stars);badgeCheck();const last=i===L.length-1;
-  endOverlay(`${ART('por-halie-cheer','por')}<p class="ovk">${dl?'Today’s vault cracked · 🔥 '+dayStreak()+'-day streak':'Puzzle '+i+' cracked'}</p><h3 id="ovT">${esc(S.def.t)}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+ else if(S.def.puzzle){const stars=S.undos===0&&!S.pzHint?3:S.undos<=2?2:1,id=S.def.id,dl=S.def.daily;if(PROJ){}else if(dl){dayWin(dl,stars);track({mode:'Today’s Vault',topic:'Today’s Vault: '+(DAILY_SETS[S.def.tier]||{t:'Hand-built'}).t,item:dl,correct:!S.pzDead&&!S.undos,slip:S.pzDead?'dead-end':S.undos?'undo':''})}else J.puz[id]=Math.max(J.puz[id]||0,stars);badgeCheck();const last=i===L.length-1;
+  endOverlay(`${ART('por-halie-cheer','por')}<p class="ovk">${PROJ?'Class vault cracked':dl?'Today’s vault cracked · 🔥 '+dayStreak()+'-day streak':'Puzzle '+i+' cracked'}</p><h3 id="ovT">${esc(S.def.t)}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
   <p style="text-align:center">All ${S.pzTotal} tiles cleared in ${S.made} salts · ${S.undos} undo${S.undos===1?'':'s'}</p>${stars<3?`<p style="text-align:center;font-size:13.5px;color:#5c6a75">No undos and no hint for 3 stars.</p>`:''}${dl?'<p style="text-align:center">📅 A new vault opens tomorrow.</p>':''}
   <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Try a Skill Check 📝':dl?'Hand-built puzzles →':'Next puzzle →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
   $('nxBtn').onclick=()=>{if(last)pickMode('check');else{S.lv++;lvSet('puzzle',S.lv);setup()}}}
@@ -1202,10 +1230,14 @@ function cgpMake(n){const out=[],seen=new Set();
   out.push({t:'Write the formula: '+q.topic,q:`Write the formula for <b>${esc(cp.name)}</b>.`,c:[f.answer,...wr.map(o=>o.h)],x:['',...wr.map(o=>o.why)],h,w:nameWhy(cp)})}
  return out}
 /* ---------- boot ---------- */
+if(PROJ){document.body.classList.add('proj');$('projBar').hidden=false;if(!params.get('mode')){params.set('mode','puzzle');params.set('level','daily')}}
+$('projExit').onclick=e=>{e.preventDefault();params.delete('project');location.search=params.toString()};
+addEventListener('keydown',e=>{if(e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(e.key==='V'||e.key==='v')&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))){const q=new URLSearchParams(location.search);
+ if(q.has('project'))q.delete('project');else{q.set('project','');q.set('mode','puzzle');if(!q.get('level'))q.set('level','daily');q.set('course',S.course)}location.search=q.toString().replace(/project=(&|$)/,'project$1')}});
 {const pc=(params.get('course')||'').toUpperCase();if(COURSES.includes(pc))S.course=pc;const pm=params.get('mode');if(MODES.some(m=>m.id===pm)){S.mode=pm;const lr=params.get('level'),lv=parseInt(lr,10);S.lv=pm==='puzzle'&&lr==='daily'?0:Number.isFinite(lv)?(pm==='puzzle'?lv:lv-1):lvGet(pm)}else S.lv=lvGet(S.mode)}
 buildModes();buildCourses();renderJ();setup();
 if(params.get('mode'))addEventListener('load',()=>setTimeout(goTop,150));   /* deep link: open on the board */
-if(window.ddTour)ddTour.init({id:'saltmine',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')});
+if(window.ddTour)ddTour.init({id:'saltmine',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!PROJ&&!J.xp&&!J.correct&&!params.get('mode')});
 addEventListener('DOMContentLoaded',()=>{refPanel();if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'#practice'})});
 addEventListener('load',refPanel);
 </script>
