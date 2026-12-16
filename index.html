@@ -527,7 +527,7 @@ const LEARN=[
 /* Training wheels come off as you go: names (full) → no names (charge) → no charges (bare); ❓ mystery metals; 🧾 orders */
 const MINE=[
  {id:'salt',t:'Table Salt Tunnel',cat:['Na^+','K^+','Li^+'],an:['Cl^-','Br^-','I^-'],goal:{k:'count',n:6},moves:10,video:'name'},
- {id:'shell',t:'Seashell Cave',cat:['Ca^2+','Mg^2+','Na^+'],an:['Cl^-','O^2-','F^-'],goal:{k:'ion',ion:'Ca^2+',n:4},moves:12,video:'swap'},
+ {id:'shell',t:'Seashell Cave',cat:['Ca^2+','Mg^2+','Na^+'],an:['Cl^-','O^2-','F^-','Br^-'],goal:{k:'ion',ion:'Ca^2+',n:4},moves:12,video:'swap'},
  {id:'baux',t:'Bauxite Ridge',cat:['Al^3+','Mg^2+'],an:['O^2-','Cl^-','S^2-'],goal:{k:'make',c:'Al^3+',a:'O^2-',n:2},moves:14,video:'swap'},
  {id:'nitride',t:'Nitride Narrows',cat:['Li^+','Mg^2+','Ca^2+'],an:['N^3-','F^-','O^2-'],goal:{k:'ion',ion:'N^3-',n:3},moves:12,show:'charge',video:'swap'},
  {id:'rust',t:'Rusty Rails',cat:['Fe^2+','Fe^3+'],an:['Cl^-','O^2-','S^2-'],goal:{k:'make',c:'Fe^3+',a:'O^2-',n:2},moves:14,video:'name'},
@@ -536,7 +536,7 @@ const MINE=[
  {id:'tinlead',t:'Tin & Lead Vein',cat:['Sn^2+','Sn^4+','Pb^2+','Pb^4+'],an:['O^2-','Cl^-'],goal:{k:'type2',n:6},moves:14,show:'charge',video:'name'},
  {id:'ammon',t:'Ammonium Annex',cat:['NH4^+','Na^+','K^+'],an:['OH^-','NO3^-','SO4^2-'],goal:{k:'make',c:'NH4^+',a:'SO4^2-',n:2},moves:14,show:'charge',video:'poly'},
  {id:'myst1',t:'Mystery Metal Mine',cat:['Fe?','Cu?','Zn^2+'],an:['Cl^-','O^2-','S^2-'],goal:{k:'myst',n:5},moves:14,show:'charge',video:'name'},
- {id:'phos',t:'Phosphate Pit',cat:['Ca^2+','Mg^2+','Al^3+'],an:['PO4^3-','OH^-','CO3^2-'],goal:{k:'ion',ion:'PO4^3-',n:4},moves:15,show:'bare',video:'poly'},
+ {id:'phos',t:'Phosphate Pit',cat:['Ca^2+','Mg^2+','Al^3+','Na^+'],an:['PO4^3-','OH^-','CO3^2-'],goal:{k:'ion',ion:'PO4^3-',n:4},moves:15,show:'bare',video:'poly'},
  {id:'ateite',t:'-ate or -ite Alley',cat:['K^+','Ca^2+'],an:['SO4^2-','SO3^2-','ClO3^-','ClO2^-'],goal:{k:'count',n:8},moves:14,show:'bare',video:'green'},
  {id:'order2',t:'Rust & Copper Orders',cat:['Fe?','Cu?','Sn?'],an:['Cl^-','O^2-','S^2-'],goal:{k:'order',n:5},name:false,show:'bare',video:'name'},
  {id:'mixed',t:'Mixed Metals Mine',cat:['Fe?','Cu?','Co^2+'],an:['NO3^-','SO4^2-','C2H3O2^-'],goal:{k:'type2',n:7},moves:15,show:'bare',video:'poly'},

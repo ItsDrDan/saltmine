@@ -164,6 +164,11 @@ const lids = K.LEARN.map(l => l.id);
 if (new Set(lids).size !== lids.length || lids.some(x => !x)) bad('lesson ids: ' + lids);
 ['zero', 'swap', 'ratio', 'roman', 'poly', 'build', 'myst', 'order', 'cov', 'acid', 'hyd', 'mix'].forEach(x => { if (!lids.includes(x)) bad('saved lesson id gone: ' + x); });
 for (const l of [...K.LEARN, ...K.MINE, K.RUSH]) if (l.name && !['pick', 'build', undefined].includes(l.nm)) bad(l.t + ': nm ' + l.nm);
+/* a goal like 'Use Ca2+ in 4 salts' must be reachable with all-different salts, so no repeat is forced */
+for (const l of [...K.LEARN, ...K.MINE]) { const g = l.goal; if (!g || !['ion', 'type2', 'myst'].includes(g.k)) continue;
+  const set = new Set(); (l.cat || []).forEach(c => (l.an || []).forEach(a => { const C = K.ION[c], A = K.ION[a]; if (!C || !A || C.atom || A.atom || C.water || A.water) return;
+    if (g.k === 'ion' && c !== g.ion && a !== g.ion) return; if (g.k === 'type2' && !C.type2) return; if (g.k === 'myst' && !C.myst) return; set.add(c + '|' + a); }));
+  if (set.size < g.n) bad(`${l.t}: goal needs ${g.n} salts but only ${set.size} different ones are possible`); }
 console.log(`  ${K.LEARN.length} lessons, ${K.MINE.length} levels (${K.MINE.filter(l => l.goal.k === 'order').length} order, ${K.MINE.filter(l => l.show === 'bare').length} no-charge)`);
 const fc = K.compound(K.ION['Fe^3+'], K.ION['SO4^2-']);
 console.log('  sample chips for Fe2(SO4)3: ' + K.nameChips(fc).map(k => k.k === 'num' ? '(' + k.t + ')' : k.t).join(' | '));
