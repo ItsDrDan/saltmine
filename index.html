@@ -1010,7 +1010,7 @@ function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==String(v)){e.
  else if(S.def&&S.def.quiz){const q=S.quiz;set('hMoves',q?Math.min(q.i+1,q.qs.length)+'/'+q.qs.length:'–');$('hMovesL').textContent='❓ Question'}
  else{set('hMoves',Number.isFinite(S.moves)?S.moves:'∞');$('hMovesL').textContent='⛏️ Moves'}
  if(!S.def)return;const g=S.def.goal,done=S.def&&goalDone(),pr=g.k==='score'?`${Math.min(S.score,g.n)}/${g.n}`:g.k==='rush'&&S.timerOn?`${S.made} made`:g.k==='clear'?`${S.pzTotal-tilesLeft()}/${S.pzTotal}`:g.k==='quiz'?(S.quiz?`${S.quiz.right} right`:''):`${Math.min(S.prog,g.n)}/${g.n}`;
- $('goal').className='goal'+(done?' done':'')+(isOrder()&&!done?' order':'');$('goal').innerHTML=`<span>${isOrder()?'🧾':'🎯'} ${goalText(true)}</span><span class="gp">${pr}</span>`}
+ $('goal').className='goal'+(done?' done':'')+(isOrder()&&!done?' order':'');$('goal').innerHTML=`<span>${isOrder()?'🧾':'🎯'} ${goalText(true)}</span>${pr?`<span class="gp">${pr}</span>`:''}`}
 /* a salt waiting to be named shows no name yet (the list sits right under the board on phones) */
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,8).map((cp,i)=>`<li><b>${cp.html}</b><span>${i===0&&S.hideName===cp?'✍️ name it…':esc(cp.name)}</span></li>`).join(''):'<li class="empty">No salts yet. Make one!</li>'}
 function lvRow(){const L=levelList();if(!L){$('lvRow').innerHTML='';$('lvRow').classList.add('hidden');return}$('lvRow').classList.remove('hidden');
