@@ -5,7 +5,7 @@
  Drag across touching ion tiles to build a neutral salt: one kind of cation + one kind
  of anion, charges add to zero, lowest ratio. Each new salt is then named (4 choices;
  the wrong ones are real naming mistakes, each with a reason).
- Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) → ⏱️ Salt Rush (90 s). Version 1.4 (2026-12-16).
+ Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) → ⏱️ Salt Rush (90 s). Version 1.4.1 (2026-12-16).
  Built from game-template.html (2026-12-16). Shared pieces: chemparse, tour.v2, track,
  present, icons, embed, party, methods.v1 (class method cards for naming).
  Ion list: copied from questionbank/data/ions.json (tools/check.js keeps it in step and
@@ -522,7 +522,7 @@ const MINE=[
  {id:'acid3',t:'-ic or -ous Orders',cat:['H^+'],an:['SO4^2-','SO3^2-','NO3^-','PO4^3-','S^2-','C2H3O2^-'],goal:{k:'order',n:5},name:false,show:'bare',noun:'acids',video:'acid'},
  {id:'mix1',t:'Metal or Not?',cat:['Na^+','Ca^2+','Al^3+'],mol:['CO2','SO2','NO2','N2O'],at:['at:Cl'],goal:{k:'count',n:8},moves:15,show:'bare',mixed:true,noun:'compounds',video:'bond'},
  {id:'hyd1',t:'Crystal Cave',hyd:['Ca^2+|SO4^2-','Ba^2+|Cl^-','Cu^2+|Cl^-','Na^+|C2H3O2^-','Cu^2+|NO3^-','Cu^2+|SO4^2-'],goal:{k:'order',n:5},tk:'formula',noun:'hydrates',video:'hyd'},
- {id:'hyd2',t:'Hydrate Orders',hyd:['Li^+|Cl^-','Sn^2+|Cl^-','Ba^2+|Br^-','Ca^2+|NO3^-','Mn^2+|Cl^-','Cu^2+|SO4^2-','Na^+|S2O3^2-'],goal:{k:'order',n:5},name:false,show:'charge',noun:'hydrates',video:'hyd'},
+ {id:'hyd2',t:'Hydrate Orders',hyd:['Li^+|Cl^-','Sn^2+|Cl^-','Mn^2+|Cl^-','Cu^2+|Cl^-','Cu^2+|SO4^2-'],goal:{k:'order',n:5},name:false,show:'charge',noun:'hydrates',video:'hyd'},
  {id:'lode',t:'The Mother Lode',random:true,myst:true,goal:{k:'score',n:1500},moves:15,show:'bare',video:'green'}].map(l=>Object.assign({name:true,nm:'build'},l));
 /* v1.0 saved stars by position; these were its 12 levels in order */
 const OLD_MINE=['salt','shell','baux','nitride','rust','copper','tinlead','ammon','phos','ateite','mixed','lode'];
