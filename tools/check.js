@@ -1,0 +1,100 @@
+/* Salt Mine! chemistry check: node tools/check.js [index.html] [ions.json]  (defaults: this repo's index.html and the questionbank clone next to it)
+   Loads the CORE block (between CORE-START and CORE-END) and checks:
+   1. every ion matches questionbank/data/ions.json (formula, charge, name), and lists ions.json entries left out
+   2. every pair in every level pool: neutral, lowest ratio, at most MAXT tiles; goal salts are in their pool
+   3. known formulas and names (hand-checked list)
+   4. Name it: 4 different choices, the right name is one, every wrong one has a reason, no wrong one is also right
+   5. 2,000 random pools all fit */
+const fs = require('fs'), path = require('path');
+const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
+const ionsFile = process.argv[3] || path.join(__dirname, '..', '..', 'questionbank', 'data', 'ions.json');
+const src = fs.readFileSync(file, 'utf8');
+const core = src.split('/*CORE-START*/')[1].split('/*CORE-END*/')[0];
+const K = new Function(core + '\nreturn {ION,CATIONS,ANIONS,LEARN,MINE,RUSH,MAXT,compound,nameQ,randomPool,tilesFor,gcd,NOT_RANDOM};')();
+let fails = 0; const bad = m => { fails++; console.log('  ✗ ' + m); };
+
+console.log('1. Ions vs ions.json');
+const J = JSON.parse(fs.readFileSync(ionsFile, 'utf8'));
+const norm = s => s.toLowerCase().replace(/\s+/g, '');
+const jAll = [...J.cations, ...J.anions, ...J.polyatomic];
+const jBy = {}; jAll.forEach(x => { jBy[x.formula] = x; });
+for (const I of Object.values(K.ION)) {
+  const j = jBy[I.id];
+  if (!j) { bad(`${I.id} (${I.name}) is not in ions.json`); continue; }
+  if (j.charge !== undefined && j.charge !== I.q && j.charge !== Math.abs(I.q)) bad(`${I.id} charge ${I.q} vs ${j.charge}`);
+  if (norm(j.name) !== norm(I.name)) bad(`${I.id} name "${I.name}" vs "${j.name}"`);
+  if (I.cat && j.typeII !== undefined && !!j.typeII !== !!I.type2) bad(`${I.id} Type II flag ${I.type2} vs ${j.typeII}`);
+}
+const left = Object.keys(jBy).filter(f => !K.ION[f]);
+console.log('  left out on purpose: ' + (left.join(', ') || 'none'));
+if (left.some(f => f !== 'H3O^+')) bad('unexpected ions left out: ' + left.join(', '));
+
+console.log('2. Level pools');
+const pools = [...K.LEARN.map(l => ['Learn: ' + l.t, l]), ...K.MINE.filter(l => !l.random).map(l => ['Mine: ' + l.t, l])];
+for (const [t, l] of pools) {
+  for (const c of l.cat) for (const a of l.an) {
+    const C = K.ION[c], A = K.ION[a]; if (!C || !A) { bad(`${t}: unknown ${c}/${a}`); continue; }
+    if (!C.cat || A.cat) bad(`${t}: ${c}/${a} wrong side`);
+    const cp = K.compound(C, A);
+    if (cp.m * C.q + cp.n * A.q !== 0) bad(`${t}: ${cp.text} not neutral`);
+    if (K.gcd(cp.m, cp.n) !== 1) bad(`${t}: ${cp.text} not lowest ratio`);
+    if (cp.tiles > K.MAXT) bad(`${t}: ${cp.text} needs ${cp.tiles} tiles`);
+  }
+  const g = l.goal;
+  if (g.k === 'make' && !(l.cat.includes(g.c) && l.an.includes(g.a))) bad(`${t}: goal salt not in pool`);
+  if (g.k === 'ion' && ![...l.cat, ...l.an].includes(g.ion)) bad(`${t}: goal ion not in pool`);
+  if (g.k === 'type2' && !l.cat.some(c => K.ION[c].type2)) bad(`${t}: no Type II cation for goal`);
+}
+
+console.log('3. Known formulas and names');
+const KNOWN = [
+  ['Na^+', 'Cl^-', 'NaCl', 'sodium chloride'], ['Ca^2+', 'Cl^-', 'CaCl2', 'calcium chloride'], ['Al^3+', 'O^2-', 'Al2O3', 'aluminum oxide'],
+  ['Mg^2+', 'O^2-', 'MgO', 'magnesium oxide'], ['Mg^2+', 'N^3-', 'Mg3N2', 'magnesium nitride'], ['Li^+', 'N^3-', 'Li3N', 'lithium nitride'],
+  ['Fe^3+', 'O^2-', 'Fe2O3', 'iron(III) oxide'], ['Fe^2+', 'O^2-', 'FeO', 'iron(II) oxide'], ['Fe^3+', 'Cl^-', 'FeCl3', 'iron(III) chloride'],
+  ['Cu^+', 'O^2-', 'Cu2O', 'copper(I) oxide'], ['Cu^2+', 'S^2-', 'CuS', 'copper(II) sulfide'], ['Ag^+', 'S^2-', 'Ag2S', 'silver sulfide'],
+  ['Zn^2+', 'Cl^-', 'ZnCl2', 'zinc chloride'], ['Sn^4+', 'O^2-', 'SnO2', 'tin(IV) oxide'], ['Sn^4+', 'Cl^-', 'SnCl4', 'tin(IV) chloride'],
+  ['Pb^4+', 'O^2-', 'PbO2', 'lead(IV) oxide'], ['Pb^2+', 'Cl^-', 'PbCl2', 'lead(II) chloride'], ['Hg2^2+', 'Cl^-', 'Hg2Cl2', 'mercury(I) chloride'],
+  ['NH4^+', 'SO4^2-', '(NH4)2SO4', 'ammonium sulfate'], ['NH4^+', 'Cl^-', 'NH4Cl', 'ammonium chloride'], ['Ca^2+', 'OH^-', 'Ca(OH)2', 'calcium hydroxide'],
+  ['Ca^2+', 'PO4^3-', 'Ca3(PO4)2', 'calcium phosphate'], ['Al^3+', 'PO4^3-', 'AlPO4', 'aluminum phosphate'], ['Al^3+', 'OH^-', 'Al(OH)3', 'aluminum hydroxide'],
+  ['Al^3+', 'CO3^2-', 'Al2(CO3)3', 'aluminum carbonate'], ['Na^+', 'C2H3O2^-', 'NaC2H3O2', 'sodium acetate'], ['Fe^3+', 'SO4^2-', 'Fe2(SO4)3', 'iron(III) sulfate'],
+  ['Fe^3+', 'C2H3O2^-', 'Fe(C2H3O2)3', 'iron(III) acetate'], ['Co^2+', 'NO3^-', 'Co(NO3)2', 'cobalt(II) nitrate'], ['K^+', 'ClO3^-', 'KClO3', 'potassium chlorate'],
+  ['Ca^2+', 'ClO2^-', 'Ca(ClO2)2', 'calcium chlorite'], ['K^+', 'SO3^2-', 'K2SO3', 'potassium sulfite'], ['K^+', 'Cr2O7^2-', 'K2Cr2O7', 'potassium dichromate'],
+  ['Ca^2+', 'HPO4^2-', 'CaHPO4', 'calcium hydrogen phosphate'], ['Mg^2+', 'H2PO4^-', 'Mg(H2PO4)2', 'magnesium dihydrogen phosphate'], ['Na^+', 'S2O3^2-', 'Na2S2O3', 'sodium thiosulfate']];
+for (const [c, a, f, n] of KNOWN) {
+  const cp = K.compound(K.ION[c], K.ION[a]);
+  if (cp.text !== f) bad(`${c} + ${a}: formula ${cp.text}, expected ${f}`);
+  if (cp.name !== n) bad(`${c} + ${a}: name "${cp.name}", expected "${n}"`);
+}
+console.log(`  ${KNOWN.length} hand-checked salts`);
+
+console.log('4. Name it choices (every playable pair)');
+/* names that would also be right: old -ous/-ic names (accepted in Naming & Formulas) */
+const OLD = { 'iron(II)': 'ferrous', 'iron(III)': 'ferric', 'copper(I)': 'cuprous', 'copper(II)': 'cupric', 'tin(II)': 'stannous', 'tin(IV)': 'stannic', 'lead(II)': 'plumbous', 'lead(IV)': 'plumbic', 'mercury(I)': 'mercurous', 'mercury(II)': 'mercuric', 'chromium(II)': 'chromous', 'chromium(III)': 'chromic', 'cobalt(II)': 'cobaltous' };
+let pairs = 0;
+const cats = Object.values(K.ION).filter(i => i.cat), ans = Object.values(K.ION).filter(i => !i.cat);
+for (const C of cats) for (const A of ans) {
+  if (K.tilesFor(C, A) > K.MAXT) continue; pairs++;
+  const cp = K.compound(C, A), q = K.nameQ(cp);
+  if (q.options.length !== 4 || new Set(q.options).size !== 4) bad(`${cp.text}: choices ${JSON.stringify(q.options)}`);
+  if (!q.options.includes(cp.name)) bad(`${cp.text}: right name missing`);
+  for (const o of q.options) {
+    if (o === cp.name) continue;
+    if (!q.whyNot[o]) bad(`${cp.text}: no reason for "${o}"`);
+    if (OLD[C.name] && o === OLD[C.name] + ' ' + A.name) bad(`${cp.text}: "${o}" is also right`);
+    if (/<(?!\/?(sub|sup|b)>)/.test(q.whyNot[o] || '')) bad(`${cp.text}: odd markup in reason for "${o}"`);
+  }
+}
+console.log(`  ${pairs} cation–anion pairs`);
+
+console.log('5. Random pools');
+for (let i = 0; i < 2000; i++) {
+  const p = K.randomPool();
+  if (p.cat.length !== 3 || p.an.length !== 3) { bad('pool size ' + JSON.stringify(p)); break; }
+  if (p.cat.concat(p.an).some(id => K.NOT_RANDOM.includes(id))) { bad('rare ion in pool ' + JSON.stringify(p)); break; }
+  if (!p.cat.some(id => K.ION[id].type2) || !p.an.some(id => K.ION[id].poly)) { bad('pool mix ' + JSON.stringify(p)); break; }
+  for (const c of p.cat) for (const a of p.an) if (K.tilesFor(K.ION[c], K.ION[a]) > K.MAXT) { bad('too big ' + c + a); i = 1e9; }
+}
+const sample = K.nameQ(K.compound(K.ION['Pb^4+'], K.ION['O^2-']));
+console.log('  sample Name it for PbO2: ' + sample.options.join(' | '));
+console.log(fails ? `\n${fails} problem(s)` : '\nAll checks passed');
+process.exit(fails ? 1 : 0);
