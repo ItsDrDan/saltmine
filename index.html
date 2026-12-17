@@ -6,6 +6,7 @@
  of anion, charges add to zero, lowest ratio. Each new salt is then named (4 choices;
  the wrong ones are real naming mistakes, each with a reason).
  Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) and 🧩 Puzzle Vault (20 hand-built boards; 2 are CHEM 1A hydrates) → ⏱️ Salt Rush (90 s) and 📝 Skill Check (10 questions; 🔁 missed names and formulas come back). Version 2.1 (2026-12-16): 🏆 Daily Rush class board (games/brand/classboard.v1.js), ?drill= links, 10 more Puzzle Vault boards (2 CHEM 1A hydrate boards).
+ Version 2.2 (2026-12-17): 🗺️ Ion Map (tap an ion to practice it), 🗓️ weekly steady-points class board, Fable review fixes (pz18 real compounds only, hydrate card on vault boards, drill links, timed-only Daily Rush board).
  Version 2.0 (2026-12-16): 📅 Daily Rush, topic mastery + Practice ▶ drills, salt collection, badge progress, board looks, streak freeze, round summary, Skill Check resume.
  Version 1.9 (2026-12-16): review fixes (big screens, landscape, keyboard, taps, daily rollover) + today's vault on the Puzzle Vault tile.
  Version 1.8 (2026-12-16).
@@ -97,9 +98,9 @@ body.proj .boardcol{width:100%;max-width:min(96vw,calc(100vh - 320px));margin:0 
 .meter .ch{background:#fff;border:1px solid #e6dcc6;border-radius:999px;padding:2px 10px;font-weight:900;white-space:nowrap}.meter .chn{font-weight:700;font-size:.8em;color:#5c6a75;margin-left:4px}
 .stat.low{background:#fde3df!important;color:#a3271b}.stat.low b{color:#a3271b}
 .learned{background:#f3fbf6;border:2px solid #cfe9d8;border-radius:14px;padding:8px 12px;margin:10px 0;text-align:left;font-size:14px}.learned b.h{display:block;margin-bottom:2px}.learned ul{margin:2px 0 0;padding-left:18px}.learned li{margin:2px 0}
-.tmrw{background:#f2f6ff;border:2px dashed #c9d6f2;border-radius:14px;padding:7px 12px;margin:8px 0 10px;text-align:center;font-size:14px;font-weight:700;color:#2b3a67}.tmrw #seeBoard{display:block;margin:8px auto 2px}
+.tmrw{background:#f2f6ff;border:2px dashed #c9d6f2;border-radius:14px;padding:7px 12px;margin:8px 0 10px;text-align:center;font-size:14px;font-weight:700;color:#2b3a67}.tmrw #seeBoard{display:block;margin:8px auto 2px}.lbTabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.lbTabs button{flex:1 1 auto;padding:8px 10px;border-radius:12px;border:2px solid #c9d0e6;background:#f6f7fb;color:#2b3a67;font-family:inherit;font-weight:800;font-size:13.5px;cursor:pointer;min-height:44px}.lbTabs button[aria-selected=true]{background:#e6e9fb;border-color:#4a5bd4;color:#1d2a7a}
 .bp{display:block;height:6px;border-radius:9px;background:#e7ebef;margin-top:4px;overflow:hidden}.bp i{display:block;height:100%;background:#f0b94a}.bpn{font-size:11.5px;font-weight:800;color:#5c6a75}
-.jsec{margin-top:14px}.jsec h4{margin:0 0 6px;font-size:15px}.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;margin:6px 0}.mrow .mn{font-weight:800;font-size:13.5px}.mrow .mb{grid-column:1/-1;height:9px;border-radius:9px;background:#e7ebef;overflow:hidden}.mrow .mb i{display:block;height:100%;border-radius:9px}
+.jsec{margin-top:14px}.imh{margin:8px 0 4px;font-size:12.5px;font-weight:800;color:#4b5a6b}.imap{display:flex;flex-wrap:wrap;gap:6px}.imap button{position:relative;min-width:48px;min-height:44px;padding:4px 9px;border-radius:10px;border:2px solid #c3ccd5;background:#f4f6f8;color:#1d2733;font-family:inherit;font-weight:800;font-size:15px;line-height:1.1;cursor:pointer}.imap button i{position:absolute;top:-7px;right:-6px;font-style:normal;font-size:11px;line-height:16px;width:16px;height:16px;border-radius:50%;background:inherit;border:inherit;border-width:1.5px}.imap button:focus-visible{outline:3px solid #4a5bd4;outline-offset:2px}.imkey{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;font-size:12px;font-weight:700}.imkey span{padding:2px 8px;border-radius:8px;border:2px solid #c3ccd5;background:#f4f6f8}.ion-learn{border-color:#f0b94a!important;background:#fff4d8!important}.ion-shaky{border-color:#e07a5f!important;background:#fde6de!important}.ion-solid{border-color:#3f9b68!important;background:#e0f3e7!important}.jsec h4{margin:0 0 6px;font-size:15px}.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;margin:6px 0}.mrow .mn{font-weight:800;font-size:13.5px}.mrow .mb{grid-column:1/-1;height:9px;border-radius:9px;background:#e7ebef;overflow:hidden}.mrow .mb i{display:block;height:100%;border-radius:9px}
 .mrow .mp{font-size:12px;font-weight:800;color:#5c6a75}.mrow button{font:inherit;font-size:12.5px;font-weight:800;border:2px solid #cfd8f0;background:#fff;color:#3346a8;border-radius:999px;padding:3px 10px;cursor:pointer;min-height:32px}
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;font-size:13px}.dex span b{font-variant-numeric:tabular-nums}
 .skins{display:flex;flex-wrap:wrap;gap:6px}.skins button{font:inherit;font-size:13px;font-weight:800;border:2px solid #d5dce2;background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:36px;color:#22313b}.skins button.on{border-color:#3346a8;background:#eef0fb}.skins button:disabled{opacity:1;color:#7b8894;cursor:default;border-style:dashed}
@@ -271,7 +272,7 @@ body.skin-gold #board{background:radial-gradient(circle at 20% 15%,#b8924a 0,tra
  </div>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
-<details class="card side" id="classBoard"><summary>🏆 Class board · Daily Rush <span class="badge" id="lbChip" style="margin-left:auto;margin-right:6px">Join</span></summary><div class="body" id="lbBody"><p>Loading…</p></div></details>
+<details class="card side" id="classBoard"><summary>🏆 Class board <span class="badge" id="lbChip" style="margin-left:auto;margin-right:6px">Join</span></summary><div class="body"><div class="lbTabs" id="lbTabs" role="tablist" aria-label="Class boards"><button type="button" role="tab" id="lbT1" aria-selected="true" aria-controls="lbBody">📅 Today: Daily Rush</button><button type="button" role="tab" id="lbT2" aria-selected="false" aria-controls="wkWrap">🗓️ This week: steady points</button></div><div id="lbBody" role="tabpanel" aria-labelledby="lbT1"><p>Loading…</p></div><div id="wkWrap" role="tabpanel" aria-labelledby="lbT2" hidden><p class="tip">1 point for each question or name right first try, 5 for each vault cleared or timed Daily Rush. Up to 60 a day, so steady days beat one long night.</p><div id="wkBody"></div></div></div></details>
 <details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
  <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
  <img class="jpose" src="assets/pose-halie.webp" alt="Halie the salt miner with Cat and Annie" width="150" height="150" onerror="this.remove()">
@@ -496,7 +497,7 @@ const fmtQ=q=>Number.isInteger(q)?String(q):q.toFixed(2).replace(/0+$/,'');
 function judge(cnt){if(cnt.has('H2O')){const w=cnt.get('H2O'),c2=new Map(cnt);c2.delete('H2O');
   if(!c2.size)return {cnt,ok:false,net:0,slip:'water-only',why:'That is only water. A hydrate is a salt with water molecules in its crystal: link the salt’s ions and its waters.',nudge:'Add a salt’s ions.'};
   const v=judge(c2);v.cnt=cnt;if(!v.ok)return v;const hc=HYD[v.cp.key];
-  if(!hc)return Object.assign(v,{ok:false,slip:'hyd-none',why:`${v.cp.html} is not one of the hydrates in this game. Check the order: link that salt’s ions plus its H<sub>2</sub>O tiles.`,nudge:'Try a salt that forms a hydrate.'});
+  if(!hc)return Object.assign(v,{ok:false,slip:'hyd-none',why:`${v.cp.html} has no hydrate on this board. 🧠 Reference lists the hydrates here. Make it without water, or add the waters to a salt that has one.`,nudge:'Try a salt from the hydrate list.'});
   if(hc.hyd!==w)return Object.assign(v,{ok:false,slip:'hyd-count',why:`${v.cp.html} crystallizes with ${hc.hyd} water${hc.hyd>1?'s':''}: ${hc.html} (${hc.name}). You linked ${w}.`,nudge:`Use ${hc.hyd} H<sub>2</sub>O.`});
   v.cp=Object.assign({},hc,{tc:v.cp.tc,ta:v.cp.ta});return v}
  if([...cnt.keys()].some(i=>ION[i].atom)){const ids=[...cnt.keys()];if(!ids.some(i=>ION[i].cat))return judgeCov(cnt);
@@ -670,16 +671,16 @@ const PUZZLES=[
  {id:'pz9',t:'Tin Twins',key:{S:'Sn?',P:'Pb?',o:'O^2-',c:'Cl^-'},rows:['......','......','......','P..S.c','o..coc','oPccSc'],show:'bare'},
  {id:'pz10',t:'Deep Vault',key:{F:'Fe?',C:'Ca^2+',A:'Al^3+',o:'O^2-',c:'Cl^-',s:'SO4^2-'},rows:['F.....','A.....','co..c.','cs.osA','cCFsAs','oFccCc'],show:'bare'},
 /* v2.1: 10 more, found by a search with the solver above (scratch generator; each kept only if it clears and most first moves are dead ends). course:'1A' = hydrate boards, CHEM 1A only */
- {id:'pz11',t:'Nitrate Narrows',key:{A:'Mg^2+',B:'O^2-',C:'NO3^-',D:'Al^3+',E:'K^+'},rows:['......','......','......','.A....','BCCC..','CCDECA'],show:'charge'},
+ {id:'pz11',t:'Nitrate Narrows',key:{A:'Mg^2+',B:'O^2-',C:'NO3^-',D:'Al^3+',E:'K^+'},rows:['......','......','......','.A....','BCCC..','CCDECA'],show:'charge',coach:'A second lap: the charges are back, but the paths are tighter. Four nitrates, three metals.'},
  {id:'pz12',t:'Carbonate Cliff',key:{A:'NH4^+',B:'Ca^2+',C:'Cl^-',D:'CO3^2-'},rows:['......','......','......','..A..B','..CCCD','..DABA'],show:'charge'},
  {id:'pz13',t:'Roman Road',key:{A:'Fe?',B:'Cu?',C:'Cl^-',D:'O^2-'},rows:['......','......','......','...A.B','C.CCCC','B.DDBA'],show:'charge',coach:'❓ metals again, now two of them. The anions you link decide each charge: Cu + O<sup>2−</sup> could be copper(I) oxide or copper(II) oxide.'},
  {id:'pz14',t:'Sulfate Shaft',key:{A:'Na^+',B:'Fe?',C:'SO4^2-',D:'OH^-'},rows:['......','......','......','.AB...','CCAC..','DCDBB.'],show:'charge'},
  {id:'pz15',t:'Lead Lode',key:{A:'O^2-',B:'Sn?',C:'Cl^-',D:'Pb?',E:'S^2-'},rows:['......','......','...A..','...B.C','.B.DCD','CCCAEC'],show:'bare'},
  {id:'pz16',t:'Phosphate Falls',key:{A:'NO3^-',B:'Ba^2+',C:'PO4^3-',D:'Al^3+'},rows:['......','......','....A.','AB..C.','CA.BB.','ADBCAD'],show:'charge'},
  {id:'pz17',t:'Hydroxide Hollow',key:{A:'Zn^2+',B:'OH^-',C:'S^2-',D:'Al^3+'},rows:['......','......','....A.','.BB.C.','.DCDB.','BADCBC'],show:'bare'},
- {id:'pz18',t:'Grand Vault',key:{A:'SO4^2-',B:'Cu?',C:'N^3-',D:'Mg^2+',E:'Cl^-',F:'NH4^+'},rows:['......','......','A.B...','BAC.D.','BBCEC.','FFDCDD'],show:'bare',coach:'The biggest vault: three cations, three anions. Plan which salt each tile ends up in before you start.'},
- {id:'pz19',t:'Blue Crystal',key:{A:'Cl^-',B:'H2O',C:'Li^+',D:'Cu^2+'},rows:['......','......','......','.A.B..','CDAAB.','DBACAA'],show:'charge',course:'1A',coach:'CHEM 1A: blue-ringed H<sub>2</sub>O tiles join a salt as its waters of hydration (CuCl<sub>2</sub>·2H<sub>2</sub>O). Leave the waters next to the salt that needs them.'},
- {id:'pz20',t:'Hydrate Hall',key:{A:'H2O',B:'Ba^2+',C:'Br^-',D:'Ca^2+',E:'Cl^-'},rows:['......','......','......','A.ABC.','BCDAAE','EDCEEC'],show:'charge',course:'1A'}];
+ {id:'pz18',t:'Grand Vault',key:{A:'Cu?',B:'Mg^2+',C:'NH4^+',D:'SO4^2-',E:'S^2-',F:'N^3-',G:'Cl^-'},rows:['......','......','.A.A..','.BCDEC','.BBBFB','.DFGGG'],show:'bare',coach:'The biggest vault: three cations, four anions. Plan which salt each tile ends up in before you start.'},
+ {id:'pz19',t:'Blue Crystal',key:{A:'Cl^-',B:'H2O',C:'Li^+',D:'Cu^2+'},rows:['......','......','......','.A.B..','CDAAB.','DBACAA'],show:'charge',course:'1A',coach:'CHEM 1A: blue-ringed H<sub>2</sub>O tiles join a salt as its waters of hydration (CuCl<sub>2</sub>·2H<sub>2</sub>O). Only 3 waters: one LiCl and one CuCl<sub>2</sub> stay dry. Leave the waters next to the salt that needs them.'},
+ {id:'pz20',t:'Hydrate Hall',key:{A:'H2O',B:'Ba^2+',C:'Br^-',D:'Ca^2+',E:'Cl^-'},rows:['......','......','......','A.ABC.','BCDAAE','EDCEEC'],show:'charge',course:'1A',coach:'CHEM 1A: 4 waters, 2 per hydrate, so two salts stay dry. 🧠 Reference lists the hydrates on this board.'}];
 const pzFor=c=>PUZZLES.filter(p=>!p.course||p.course===c);
 const pzGrid=p=>p.rows.map(r=>[...r].map(ch=>ch==='.'?null:p.key[ch]));
 /* every salt one path can make on a grid: [{cells, cp}] (a set of cells once) */
@@ -738,7 +739,7 @@ function pzDaily(date,course){const tier=dailyTier(date,course),T=DAILY_SETS[tie
   const r=good/mv.length;if(unsure||r<T.fit[0]||r>T.fit[1])continue;
   const key={},rev={};let ch=0;const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';g.forEach(row=>row.forEach(x=>{if(x&&!rev[x]){rev[x]=L[ch++];key[rev[x]]=x}}));
   return {id:'daily',daily:date,tier,course:tier===5?'1A':'',t:'Today’s Vault: '+T.t,key,rows:g.map(row=>row.map(x=>x?rev[x]:'.').join('')),show:T.show,dead:mv.length-good,firsts:mv.length}}
- const pl=pzFor(course),p=pl[Math.floor(R()*pl.length)];return Object.assign({},p,{id:'daily',daily:date,tier,course:tier===5?'1A':'',t:'Today’s Vault: '+p.t})}
+ const pl=PUZZLES.filter(q=>!q.course),p=pl[Math.floor(R()*pl.length)];return Object.assign({},p,{id:'daily',daily:date,tier,course:tier===5?'1A':'',t:'Today’s Vault: '+p.t})}
 /*CORE-END*/
 
 /* ============================== GAME SETTINGS ============================== */
@@ -776,7 +777,7 @@ const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in orde
  ['#boardwrap','Drag across touching ions to make a salt. Diagonals count. You can also tap tiles one at a time. Then build its name from word tiles.'],
  ['#meter','This adds up the charges. A salt is neutral, so the total must be 0.'],
  ['#actRow','Make it ✓ makes your salt. 💡 Hint makes a salt glow (half points). In Puzzle Vault, ↶ Undo takes your last salt back.'],['#hud','Your score, combo, moves left and goal. On 🧾 order levels the goal shows a name: build that formula.'],
- ['#refPanel','Reference: the ions in this mine, the naming rules and Dr. Dan’s method cards. On no-charge levels you can peek at the charges here.'],['#classBoard','🏆 Class board: join with your class code and a nickname (never your full name) to compare today’s best timed Daily Rush score with your class. It starts over every day, and joining is up to you.'],['#journey','Your Journey: XP and badges (with how close you are), 📊 mastery by topic (Practice ▶ drills your weakest), your 🧂 salt collection, and board looks your vault streak unlocks.']];
+ ['#refPanel','Reference: the ions in this mine, the naming rules and Dr. Dan’s method cards. On no-charge levels you can peek at the charges here.'],['#classBoard','🏆 Class board: join with your class code and a nickname (never your real name). Today: your best timed Daily Rush. This week: steady points for practice and vaults. Joining is up to you.'],['#journey','Your Journey: XP and badges (with how close you are), 📊 mastery by topic (Practice ▶ drills your weakest), the 🗺️ Ion Map (tap any ion to practice it), your 🧂 salt collection, and board looks your vault streak unlocks.']];
 const W=6,H=6;
 const CAT_COL=['#ffb3a7','#ffd38f','#f7b0d2','#ffc8a2','#f4c27a','#e9b3f0'],AN_COL=['#9fd3f5','#a8e6cf','#c9b8f5','#b8e3ea','#d6e98f','#f3d0a6','#c4d0dc'];
 
@@ -846,6 +847,17 @@ const MSHORT={'Type I (fixed charge)':'Type I metals','Type II (Roman numeral)':
 function mastRec(topic,ok){if(PROJ||typeof ok!=='boolean'||!topic)return;let tp=String(topic).replace(/^(Naming|Formula from name): /,'');if(tp==='Type II (find the charge)')tp='Type II (Roman numeral)';if(!MTOPICS.includes(tp))return;
  J.mast=J.mast||{};J.mast[tp]=((J.mast[tp]||'')+(ok?'1':'0')).slice(-12);saveJ()}
 const mastOf=tp=>{const s=(J.mast||{})[tp]||'';return {n:s.length,p:s.length?Math.round(100*s.split('').filter(c=>c==='1').length/s.length):0}};
+/* 🗺️ Ion Map: the last 6 first tries with each ion (salts made, names, formulas); tap an ion for 8 questions with it */
+/* 🗓️ Weekly steady points: 1 per question or name right first try, 5 per vault cleared or timed Daily Rush; up to 60 a day */
+const WK_CAP=60;function wkAdd(n){if(PROJ||!n)return;const td=today();J.wk=J.wk&&J.wk.d===td?J.wk:{d:td,n:0};const a=Math.min(n,WK_CAP-J.wk.n);if(a<=0)return;J.wk.n+=a;saveJ();if(WK)try{WK.post(a)}catch(e){}}
+const mapIon=I=>!!I&&!I.h&&!I.atom&&!I.water&&!I.myst&&!!ION[I.id];
+function ionRec(cp,ok){if(PROJ||!cp||cp.cov||typeof ok!=='boolean')return;J.ionm=J.ionm||{};[cp.C,cp.A].forEach(I=>{if(mapIon(I))J.ionm[I.id]=((J.ionm[I.id]||'')+(ok?'1':'0')).slice(-6)})}
+const ionSt=id=>{const s=(J.ionm||{})[id]||'',n=s.length,r=s.split('').filter(c=>c==='1').length;return !n?'new':s.slice(-1)==='0'||r/n<.67?'shaky':n>=3&&r/n>=.8?'solid':'learn'};
+const ION_GROUPS=[['Fixed-charge metals',I=>I.cat&&!I.type2&&!I.poly],['Roman-numeral metals',I=>I.cat&&I.type2],['Simple anions',I=>!I.cat&&!I.poly],['Polyatomic ions',I=>I.poly]];
+const mapIons=()=>Object.values(ION).filter(I=>mapIon(I)&&(!NOT_RANDOM.includes(I.id)||(J.ionm||{})[I.id]));
+function ionQs(id){const I=ION[id];if(!I)return [];const pool=shuf(allCps().filter(c=>(c.C===I||c.A===I)&&!c.hyd&&(NOT_RANDOM.includes(id)||![c.C.id,c.A.id].some(x=>NOT_RANDOM.includes(x)))));
+ return pool.slice(0,8).map((cp,i)=>({cp,dir:i%2?'formula':'name',cls:false,topic:topicOf(cp)}))}
+const drillName=d=>String(d).slice(0,4)==='ion:'?(ION[d.slice(4)]?ION[d.slice(4)].name:'one ion'):MSHORT[d];
 /* 🧂 Salt collection: every compound the game can make; found = made with no slip, ⭐ = also named right first try */
 let ALLCP=null;function allCps(){if(ALLCP)return ALLCP;const a=[];Object.values(ION).filter(i=>i.cat&&!i.myst&&!i.atom).forEach(C=>Object.values(ION).filter(i=>!i.cat&&!i.atom&&!i.water).forEach(A=>{if(C.h&&!ACIDS[A.id])return;if(tilesFor(C,A)<=MAXT)a.push(compound(C,A))}));
  a.push(...Object.values(MOLS),...Object.values(HYD));const seen=new Set();ALLCP=a.filter(c=>c&&!seen.has(c.key)&&seen.add(c.key));return ALLCP}
@@ -869,7 +881,10 @@ function renderExtras(){const el=$('jExtras');if(!el)return;
  const found=all.filter(c=>J.dex&&J.dex[c.key]).length,named=all.filter(c=>J.dex&&J.dex[c.key]>=2).length;
  const best=J.day?J.day.best:0,sk=SKINS.map(([id,l,n])=>`<button type="button" data-skin="${id}" class="${(ui.skin||'classic')===id?'on':''}" ${best>=n?'':'disabled'} aria-pressed="${(ui.skin||'classic')===id}">${best>=n?l:'🔒 '+l.split(' ').slice(1).join(' ')+` (${n}-day streak)`}</button>`).join('');
  const fz=J.day&&J.day.freeze?`<p class="tip">🧊 Streak freeze${J.day.freeze>1?'s':''}: <b>${J.day.freeze}</b>. Miss one day and a freeze keeps your streak. You earn one every 7 days in a row.</p>`:'<p class="tip">🧊 Every 7 days in a row earns a streak freeze: miss one day and your streak lives.</p>';
+ const ST={new:['Not tried',''],learn:['Getting there',''],shaky:['Shaky','↺'],solid:['Solid','✓']},mi=mapIons(),cnt={new:0,learn:0,shaky:0,solid:0};mi.forEach(I=>cnt[ionSt(I.id)]++);
+ const im=ION_GROUPS.map(([g,f])=>{const L=mi.filter(f);return L.length?`<p class="imh">${g}</p><div class="imap">${L.map(I=>{const st=ionSt(I.id);return `<button type="button" class="ion-${st}" data-drill="ion:${esc(I.id)}" aria-label="${esc(I.name)}: ${ST[st][0]}. Practice 8 questions">${ionH(I)}${ST[st][1]?`<i aria-hidden="true">${ST[st][1]}</i>`:''}</button>`}).join('')}</div>`:''}).join('');
  const h=`<div class="jsec"><h4>📊 Mastery by topic</h4>${mh}<p class="tip">From your last 12 first tries in each. Practice ▶ runs 8 questions on that topic.</p></div>
+ <div class="jsec" id="ionMap"><h4>🗺️ Ion Map: ${cnt.solid} of ${mi.length} solid</h4><p class="imkey"><span class="ion-solid">✓ Solid</span><span class="ion-learn">Getting there</span><span class="ion-shaky">↺ Shaky</span><span class="ion-new">Not tried</span></p>${im}<p class="tip">${cnt.shaky?`Start with the ${cnt.shaky} shaky one${cnt.shaky===1?'':'s'} (↺). `:''}Tap any ion for 8 questions with it. Each ion shows your last 6 first tries with it.</p></div>
  <div class="jsec"><h4>🧂 Salt collection: ${found} of ${all.length.toLocaleString()}</h4><div class="dex">${Object.entries(fam).map(([f,[a,b]])=>`<span>${MSHORT[f]||f}: <b>${a}</b>/${b}</span>`).join('')}</div><p class="tip">Make a salt with no slip to collect it. ⭐ ${named} also named right first try.</p></div>
  <div class="jsec"><h4>🎨 Board look</h4><div class="skins">${sk}</div>${fz}</div>`;
  if(h!==renderExtras.last){renderExtras.last=h;el.innerHTML=h;el.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>drill(b.dataset.drill));
@@ -877,7 +892,7 @@ function renderExtras(){const el=$('jExtras');if(!el)return;
 function badgeCheck(){if(PROJ)return;BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
 /* ---------- stats (track.js): one ddTrack per salt and one per name ---------- */
-function track(o){if(PROJ)return;mastRec(o.topic,o.correct);try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,sec:Math.round((Date.now()-S.t0)/1000)},o))}catch(e){}S.t0=Date.now()}
+function track(o){if(PROJ)return;const cp=o.cp;delete o.cp;mastRec(o.topic,o.correct);ionRec(cp,o.correct);try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,sec:Math.round((Date.now()-S.t0)/1000)},o))}catch(e){}S.t0=Date.now()}
 
 /* ---------- board ---------- */
 const pct=x=>(x*100/6)+'%',same=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1],adj=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))===1,idxIn=(s,p)=>s.findIndex(q=>same(q,p));
@@ -996,7 +1011,7 @@ function goalDone(){const g=S.def.goal;if(g.k==='clear')return !tilesLeft();if(g
 function make(cp,path){S.lock=true;const gen=S.gen;if(S.def.puzzle){S.hist.push({grid:S.grid.map(r=>r.slice()),score:S.score,made:S.made,combo:S.combo,log:S.log.slice()});paintUndo()}const clean=!S.slip&&!S.hinted;let pts=10*cp.tiles*cp.tiles;
  if(clean){S.combo++;pts=Math.round(pts*(1+.25*Math.min(S.combo-1,4)))}else{S.combo=0;if(S.hinted)pts=Math.round(pts/2)}
  S.score+=pts;S.made++;S.prog+=goalHit(cp);if(Number.isFinite(S.moves))S.moves--;
- track({topic:(isOrder()?'Formula from name: ':'')+(cp.tc?'Type II (find the charge)':topicOf(cp)),correct:clean,slip:clean?'':(S.slip||'hint')});
+ track({topic:(isOrder()?'Formula from name: ':'')+(cp.tc?'Type II (find the charge)':topicOf(cp)),correct:clean,slip:clean?'':(S.slip||'hint'),cp});
  if(clean){dexAdd(cp,1);xp(10+Math.min(S.combo,5)*2);J.correct++;J.best=Math.max(J.best,S.combo);if(!cp.cov&&cp.tiles-(cp.hyd||0)>=5)J.big++;if(cp.C.type2)J.t2++;if(cp.tc)J.myst++;if(cp.cov)J.cov++;if(cp.hyd)J.hyd++;if(cp.acid)J.acid++;if(isOrder())J.orders++;if(/\(/.test(cp.text))J.paren++}else xp(2);badgeCheck();
  S.hideName=S.def.name&&!S.named.has(cp.key)?cp:null;S.log.unshift(cp);renderLog();
  const cx=path.reduce((s,p)=>s+p[1]+.5,0)/path.length,cy=path.reduce((s,p)=>s+p[0]+.5,0)/path.length,fl=document.createElement('div');
@@ -1046,12 +1061,12 @@ function askName(cp){if(S.def.nm==='build'||cp.cov||cp.acid||cp.hyd)return askBu
 const tooSoon=()=>performance.now()-(S.ovAt||0)<350;
 function pickName(b){const nq=S.nq;if(!nq||b.disabled||tooSoon())return;const {cp,q}=nq,k=b.dataset.k,topic='Naming: '+topicOf(cp);
  if(k===cp.name){b.classList.add('right');$('ovBox').querySelectorAll('.nopt').forEach(x=>x.disabled=true);
-  if(!nq.missed){S.score+=50;S.nameRight++;J.names++;dexAdd(cp,2);xp(5);badgeCheck();sfx('ding');track({topic,correct:true,slip:''});
+  if(!nq.missed){S.score+=50;S.nameRight++;J.names++;dexAdd(cp,2);xp(5);wkAdd(1);badgeCheck();sfx('ding');track({topic,correct:true,slip:'',cp});
    $('nfb').innerHTML=`<div class="good">✅ <b>+50</b> ${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;nq.auto=setTimeout(closeName,RM?4000:2600)}
   else $('nfb').innerHTML=`<div class="good">✅ ${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;
   $('ovBox').querySelectorAll('.nopt').forEach(x=>{if(x!==b)x.classList.add('hidden')});$('ovBox').querySelector('.nopts').style.gridTemplateColumns='1fr';
   $('goOn').onclick=closeName;$('goOn').focus({preventScroll:true});$('ovBox').scrollTop=$('ovBox').scrollHeight;fbView();sr('Correct. '+cp.name);hud();return}
- b.classList.add('wrong');b.disabled=true;S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:q.slip[k]||'other'});saveMistake(cp,'name',q.slip[k]||'other')}
+ b.classList.add('wrong');b.disabled=true;S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:q.slip[k]||'other',cp});saveMistake(cp,'name',q.slip[k]||'other')}
  const card=window.ddMethod?ddMethod.html(cp.C.type2?'name.romanNumeral':'name.ionicName'):'';
  $('nfb').innerHTML=`<div class="bad">${ART('por-halie-think','think')}🔎 ${q.whyNot[k]||'Not quite.'} Try again.</div>${card}`;fbView($('ovBox').querySelector('.nopts'));sr('Not quite. '+(q.whyNot[k]||''));hud()}
 /* Build the name: tap word tiles in order, then Check ✓ */
@@ -1069,10 +1084,10 @@ function paintBuild(){const nq=S.nq;if(!nq||!nq.build)return;
  $('bCheck').disabled=nq.toks.length<2;$('bUndo').disabled=!nq.toks.length}
 function checkBuild(){const nq=S.nq;if(!nq||!nq.build)return;if(nq.quiz)return quizCheckBuild();const {cp}=nq,g=gradeBuild(cp,nq.toks),topic='Naming: '+(cp.tc?'Type II (find the charge)':topicOf(cp));
  if(g.ok){$('bslot').classList.add('right');$('bslot').querySelectorAll('.tk').forEach(b=>b.disabled=true);$('bchips').classList.add('hidden');$('brow').classList.add('hidden');
-  if(!nq.missed){S.score+=50;S.nameRight++;J.names++;dexAdd(cp,2);xp(5);badgeCheck();sfx('ding');track({topic,correct:true,slip:''})}
+  if(!nq.missed){S.score+=50;S.nameRight++;J.names++;dexAdd(cp,2);xp(5);wkAdd(1);badgeCheck();sfx('ding');track({topic,correct:true,slip:'',cp})}
   $('nfb').innerHTML=`<div class="good">✅ ${nq.missed?'':'<b>+50</b> '}${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;
   if(!nq.missed)nq.auto=setTimeout(closeName,RM?4500:3200);$('goOn').onclick=closeName;$('goOn').focus({preventScroll:true});$('ovBox').scrollTop=$('ovBox').scrollHeight;fbView($('bslot'));sr('Correct. '+cp.name);hud();return}
- S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:g.slip});saveMistake(cp,'name',g.slip)}
+ S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:g.slip,cp});saveMistake(cp,'name',g.slip)}
  const sl=$('bslot');sl.classList.remove('shake');void sl.offsetWidth;sl.classList.add('bad','shake');
  const mid=cp.cov?(S.def.mixed?'name.ionicOrCovalent':'name.covalent'):cp.acid?(ACIDS[cp.A.id][2]==='ide'?'name.binaryAcid':'name.oxyacid'):S.def.mixed&&g.slip==='prefix'?'name.ionicOrCovalent':cp.C.type2?'name.romanNumeral':'name.ionicName';
  const card=window.ddMethod&&ddMethod.has(mid)?ddMethod.html(mid):'';
@@ -1100,14 +1115,15 @@ function quizIntro(){const due=dueMist().length;
  $('goBtn').onclick=()=>quizStart(false);if($('fixBtn'))$('fixBtn').onclick=()=>quizStart(true);
  const sv=quizSaved();if(sv){const r=document.createElement('div');r.className='row2';r.innerHTML=`<button type="button" class="dd-btn-quiet" id="resBtn">▶ Pick up where you left off (question ${sv.i+1})</button>`;$('goBtn').after(r);$('resBtn').onclick=()=>quizResume(sv)}
  introFocus()}
-function drillQs(tp){const out=[],seen=new Set();for(let i=0;i<8;i++){let cp;for(let t=0;t<40;t++){cp=GEN[tp]();if(!seen.has(cp.key))break}seen.add(cp.key);out.push({cp,dir:i%2?'formula':'name',cls:false,topic:tp})}return out}
-function drill(tp){if(!GEN[tp])return;S.mode='check';ui.mode='check';S.lv=0;saveUI();buildModes();setup();quizStart({drill:tp});goTop()}
+function drillQs(tp){if(String(tp).slice(0,4)==='ion:')return ionQs(tp.slice(4));const out=[],seen=new Set();for(let i=0;i<8;i++){let cp;for(let t=0;t<40;t++){cp=GEN[tp]();if(!seen.has(cp.key))break}seen.add(cp.key);out.push({cp,dir:i%2?'formula':'name',cls:false,topic:tp})}return out}
+const hydList=()=>{const d=S.def;if(!d)return null;if(d.hyd)return d.hyd.map(k=>HYD[k]);const k=Object.values(d.key||{});return k.includes('H2O')?Object.values(HYD).filter(h=>k.includes(h.C.id)&&k.includes(h.A.id)):null};
+function drill(tp,link){if(!GEN[tp]&&!(String(tp).slice(0,4)==='ion:'&&ION[tp.slice(4)]))return;S.mode='check';S.lv=0;if(!link){ui.mode='check';saveUI()}buildModes();setup();quizStart({drill:tp});goTop()}
 function quizStart(fix){ac();let qs;const due=dueMist().sort((a,b)=>a.due-b.due),dr=fix&&fix.drill;if(dr)fix=false;
  if(dr)qs=drillQs(dr);else if(fix)qs=due.slice(0,8).map(backQ);
  else{qs=skillQs(S.course);due.slice(0,3).forEach(m=>{let j=qs.findIndex(q=>!q.mk&&q.topic===m.topic&&q.dir===m.dir);if(j<0)j=qs.findIndex(q=>!q.mk&&q.dir===m.dir);if(j<0)j=qs.findIndex(q=>!q.mk);const b=backQ(m);if(qs.some(q=>q.cp.key===b.cp.key))return;b.cls=b.cls||qs[j].cls&&b.dir==='name';qs[j]=b})}
  if(!qs.length)return quizIntro();
  S.quiz={qs,n:qs.length,i:0,right:0,fix,drill:dr||null,againDone:false};S.playing=true;S.t0=Date.now();S.log=[];renderLog();quizAsk()}
-const quizHead=q=>{const Q=S.quiz;return `<p class="ovk">${Q.drill?'🎯 Practice: '+esc(MSHORT[Q.drill]):Q.fix?'🔁 Fix-it':'📝 Skill Check'} · ${q.again?'🔁 One more like it':`${Q.i+1} of ${Q.n}`}${q.mk&&!Q.fix?' · 🔁 back again':''}</p>`};
+const quizHead=q=>{const Q=S.quiz;return `<p class="ovk">${Q.drill?'🎯 Practice: '+esc(drillName(Q.drill)):Q.fix?'🔁 Fix-it':'📝 Skill Check'} · ${q.again?'🔁 One more like it':`${Q.i+1} of ${Q.n}`}${q.mk&&!Q.fix?' · 🔁 back again':''}</p>`};
 function quizSave(clear){if(PROJ)return;try{const k=GAME_KEY+'-quiz';if(clear||!S.quiz){localStorage.removeItem(k);return}const Q=S.quiz;
  localStorage.setItem(k,JSON.stringify({at:Date.now(),course:S.course,i:Q.i,right:Q.right,fix:!!Q.fix,drill:Q.drill,againDone:Q.againDone,qs:Q.qs.map(q=>({key:q.cp.key,dir:q.dir,cls:q.cls,topic:q.topic,mk:q.mk,miss:q.miss,again:q.again}))}))}catch(e){}}
 function quizSaved(){try{const o=JSON.parse(localStorage.getItem(GAME_KEY+'-quiz')||'null');if(!o||Date.now()-o.at>6*36e5||o.course!==S.course||!o.i)return null;const qs=o.qs.map(q=>Object.assign({},q,{cp:cpFromKey(q.key)}));if(qs.some(q=>!q.cp))return null;o.qs=qs;return o}catch(e){return null}}
@@ -1121,10 +1137,10 @@ function quizAsk(){const Q=S.quiz,q=Q.qs[Q.i];quizSave();q.miss=false;q.done=fal
  else quizBuild();
  setTimeout(()=>{const f=$('ovBox').querySelector('.nopt,.bchip');if(f)f.focus({preventScroll:true})},60)}
 const quizTopic=(q,kind)=>kind?'Ionic or covalent?':(q.dir==='name'?'Naming: ':'Formula from name: ')+q.topic;
-function quizMiss(q,slip,kind){S.combo=0;sfx('bad');if(q.miss)return;q.miss=true;q.slip=slip;track({topic:quizTopic(q,kind),correct:false,slip});
+function quizMiss(q,slip,kind){S.combo=0;sfx('bad');if(q.miss)return;q.miss=true;q.slip=slip;track({topic:quizTopic(q,kind),correct:false,slip,cp:kind?null:q.cp});
  if(q.mk)mistResult(q.mk,false);else if(!q.again)saveMistake(q.cp,q.dir,kind?'kind':slip);hud()}
 function quizRight(q,why){const Q=S.quiz,last=Q.i>=Q.qs.length-1&&(Q.againDone||!Q.qs.some(x=>x.miss&&!x.again));q.done=true;S.nq=null;
- if(!q.miss){if(!q.again){Q.right++;S.score++}S.combo++;xp(5);sfx('ding');track({topic:quizTopic(q),correct:true,slip:''});if(q.mk)mistResult(q.mk,true);badgeCheck()}
+ if(!q.miss){if(!q.again){Q.right++;S.score++;wkAdd(1)}S.combo++;xp(5);sfx('ding');track({topic:quizTopic(q),correct:true,slip:'',cp:q.cls?null:q.cp});if(q.mk)mistResult(q.mk,true);badgeCheck()}
  S.log.unshift(q.cp);renderLog();hud();
  $('nfb').innerHTML=`<div class="good">✅ ${q.miss||q.again?'':'<b>+1</b> '}${why}</div><button type="button" class="dd-btn dd-wide" id="goOn">${last?'See your score →':'Next question →'}</button>`;
  $('goOn').onclick=quizNext;$('goOn').focus({preventScroll:true});fbView();sr('Correct. '+(q.dir==='name'?q.cp.name:q.cp.text))}
@@ -1168,7 +1184,7 @@ function moreHTML(qs){const n={};qs.filter(q=>q.miss).forEach(q=>{const k=moreOf
 function quizEnd(){quizSave(true);const Q=S.quiz,N=Q.n,sc=Q.right,stars=Q.fix||Q.drill?0:sc>=9?3:sc>=7?2:sc>=5?1:0;if(!Q.fix&&!Q.drill)J.check=Math.max(J.check,sc);badgeCheck();buildModes();
  if(stars>=2){sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti()}
  const due=dueMist().length,rows=Q.qs.filter(q=>!q.again).map(q=>`<li class="${q.miss?'miss':''}">${q.miss?'❌':'✅'} ${q.dir==='name'?`${q.cp.html} → <b>${esc(q.cp.name)}</b>`:`${esc(q.cp.name)} → <b>${q.cp.html}</b>`}<span class="qt">${q.dir==='name'?'Name it':'Formula'} · ${esc(q.topic)}</span></li>`).join('');
- endOverlay(`${ART(stars>=2||Q.fix&&sc===N?'por-halie-cheer':'por-halie','por')}<p class="ovk">${Q.drill?'🎯 Practice: '+esc(MSHORT[Q.drill]):Q.fix?'🔁 Fix-it round':'📝 Skill Check'}</p><h3 id="ovT">${sc} of ${N} right first try</h3>${Q.fix||Q.drill?(Q.drill?`<p style="text-align:center">📊 ${esc(MSHORT[Q.drill])}: <b>${mastOf(Q.drill).p}%</b> of your last ${mastOf(Q.drill).n} first tries.</p>`:''):`<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`}
+ endOverlay(`${ART(stars>=2||Q.fix&&sc===N?'por-halie-cheer':'por-halie','por')}<p class="ovk">${Q.drill?'🎯 Practice: '+esc(drillName(Q.drill)):Q.fix?'🔁 Fix-it round':'📝 Skill Check'}</p><h3 id="ovT">${sc} of ${N} right first try</h3>${Q.fix||Q.drill?(Q.drill?(MSHORT[Q.drill]?`<p style="text-align:center">📊 ${esc(MSHORT[Q.drill])}: <b>${mastOf(Q.drill).p}%</b> of your last ${mastOf(Q.drill).n} first tries.</p>`:`<p style="text-align:center">🗺️ ${esc(drillName(Q.drill))} is now <b>${{new:'new',shaky:'shaky',learn:'getting there',solid:'solid'}[ionSt(Q.drill.slice(4))]}</b> on your Ion Map.</p>`):''):`<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`}
  ${Q.fix?'<p>Each one you got right comes back once more in a day, then in 3 days, as a new compound of the same kind. Right all 3 times and it is fixed.</p>':''}<ul class="qres">${rows}</ul>${moreHTML(Q.qs)}
  <button type="button" class="dd-btn dd-wide" id="agBtn">${Q.drill?'Practice again ↻':Q.fix?'Take a skill check 📝':'New skill check ↻'}</button>${due?`<div class="row2"><button type="button" class="dd-btn-quiet" id="fixBtn">🔁 Fix my mistakes (${due})</button></div>`:''}`);
  $('agBtn').onclick=()=>{const d=Q.drill;setup();quizStart(d?{drill:d}:false)};if($('fixBtn'))$('fixBtn').onclick=()=>{setup();quizStart(true)};setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
@@ -1179,7 +1195,7 @@ function goalText(live){const g=S.def.goal;switch(g.k){case 'count':return `Make
  case 'ion':return `Use ${ionShow(ION[g.ion])} in ${g.n} salts`;case 'type2':return `${g.n} salts with a Roman-numeral metal`;case 'score':return `Score ${g.n} points`;
  case 'myst':return `${g.n} salts with a ❓ metal`;case 'order':return live&&S.ticket&&!goalDone()?`Order: <b>${tkShow()}</b>`:`Fill ${g.n} orders`;
  case 'rush':return S.timerOn?'Make and name salts':`Make ${g.n} salts`;
- case 'clear':return `Clear all ${S.pzTotal} tiles`;case 'quiz':return S.quiz&&S.quiz.drill?'Practice: '+MSHORT[S.quiz.drill]:S.quiz&&S.quiz.fix?'Fix-it: your misses':'Skill Check: first try counts'}}
+ case 'clear':return `Clear all ${S.pzTotal} tiles`;case 'quiz':return S.quiz&&S.quiz.drill?'Practice: '+drillName(S.quiz.drill):S.quiz&&S.quiz.fix?'Fix-it: your misses':'Skill Check: first try counts'}}
 function hud(){const set=(id,v,quiet)=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;if(quiet)return;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}};
  const tOn=S.mode==='rush'&&S.timerOn;$('hMoves').parentElement.classList.toggle('low',tOn&&S.playing&&S.time<=10);
  set('hScore',S.score);set('hCombo',S.combo);
@@ -1201,7 +1217,7 @@ function refPanel(){const ions=S.pool?[...S.pool.cat,...S.pool.an].map(id=>ION[i
  const M=id=>window.ddMethod&&ddMethod.has(id)?ddMethod.html(id):'';
  const list=`<div class="ionlist">${ions.map(I=>`<span>${ionH(I)} ${esc(I.name)}${I.myst?': '+qsText(I):''}</span>`).join('')}</div>`;
  $('refBody').innerHTML=`<div class="refcard"><b>Ions in this mine</b>${S.show==='bare'?`<details><summary>Peek at the charges</summary>${list}</details>`:list}</div>
- ${S.def&&S.def.hyd?`<div class="refcard"><b>💧 Hydrates</b><div>Salt name + prefix + hydrate: 1 mono · 2 di · 3 tri · 4 tetra · 5 penta · 6 hexa · 7 hepta. CuSO<sub>4</sub>·5H<sub>2</sub>O is copper(II) sulfate pentahydrate. Hydrates in this mine: ${S.def.hyd.map(k=>HYD[k].html).join(', ')}.</div></div>`:''}
+ ${hydList()?`<div class="refcard"><b>💧 Hydrates</b><div>Salt name + prefix + hydrate: 1 mono · 2 di · 3 tri · 4 tetra · 5 penta · 6 hexa · 7 hepta. CuSO<sub>4</sub>·5H<sub>2</sub>O is copper(II) sulfate pentahydrate. Hydrates ${S.def.hyd?'in this mine':'on this board'}: ${hydList().map(h=>h.html).join(', ')}.</div></div>`:''}
  ${S.def&&S.def.mol?`<div class="refcard"><b>⬡ Covalent prefixes</b><div>1 mono · 2 di · 3 tri · 4 tetra · 5 penta · 6 hexa · 7 hepta. No mono- on the first element. Second element ends in -ide.</div></div>`:''}
  ${S.pool&&S.pool.cat.includes('H^+')?`<div class="refcard"><b>🧪 Naming acids</b><div>-ide → hydro-…-ic acid (HCl, hydrochloric acid) · -ate → -ic acid (H<sub>2</sub>SO<sub>4</sub>, sulfuric acid) · -ite → -ous acid (H<sub>2</sub>SO<sub>3</sub>, sulfurous acid).</div></div>`:''}
  <div class="refcard"><b>❓ Mystery metals</b><div>Count the anions’ charge, then share it: Fe + 3 Cl<sup>−</sup> = 3− → Fe is 3+ → FeCl<sub>3</sub>, iron(III) chloride.</div></div>
@@ -1266,7 +1282,7 @@ function win(){const L=levelList(),i=S.lv;sfx('win');if(window.ddParty&&!RM)try{
   endOverlay(`${last?ART('scene-graduate','scene'):ART('por-halie-cheer','por')}<p class="ovk">Lesson ${i+1} done</p><h3 id="ovT">✅ ${esc(S.def.t)}</h3><p style="text-align:center">You made ${S.made} ${S.made===1?(S.def.noun||'salts').replace(/s$/,''):(S.def.noun||'salts')}. Score: <b>${S.score}</b></p>
   <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Go to Mine Levels ⛏️':'Next lesson →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
   $('nxBtn').onclick=()=>{if(last){pickMode('mine')}else{S.lv++;lvSet('learn',S.lv);setup()}}}
- else if(S.def.puzzle){const stars=S.undos===0&&!S.pzHint?3:S.undos<=2?2:1,id=S.def.id,dl=S.def.daily;if(PROJ){}else if(dl){dayWin(dl,stars);buildModes();track({mode:'Today’s Vault',topic:'Today’s Vault: '+(DAILY_SETS[S.def.tier]||{t:'Hand-built'}).t,item:dl,correct:!S.pzDead&&!S.undos,slip:S.pzDead?'dead-end':S.undos?'undo':''})}else J.puz[id]=Math.max(J.puz[id]||0,stars);badgeCheck();const last=i===L.length-1;
+ else if(S.def.puzzle){const stars=S.undos===0&&!S.pzHint?3:S.undos<=2?2:1,id=S.def.id,dl=S.def.daily;wkAdd(5);if(PROJ){}else if(dl){dayWin(dl,stars);buildModes();track({mode:'Today’s Vault',topic:'Today’s Vault: '+(DAILY_SETS[S.def.tier]||{t:'Hand-built'}).t,item:dl,correct:!S.pzDead&&!S.undos,slip:S.pzDead?'dead-end':S.undos?'undo':''})}else J.puz[id]=Math.max(J.puz[id]||0,stars);badgeCheck();const last=i===L.length-1;
   endOverlay(`${ART('por-halie-cheer','por')}<p class="ovk">${PROJ?'Class vault cracked':dl?(dl===today()?'Today’s':'Yesterday’s')+' vault cracked · 🔥 '+dayStreak()+'-day streak':'Puzzle '+i+' cracked'}</p><h3 id="ovT">${esc(S.def.t)}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
   <p style="text-align:center">All ${S.pzTotal} tiles cleared in ${S.made} salts · ${S.undos} undo${S.undos===1?'':'s'}</p>${stars<3?`<p style="text-align:center;font-size:13.5px;color:#5c6a75">No undos and no hint for 3 stars.</p>`:''}${S.froze?'<p style="text-align:center">🧊 A streak freeze kept your streak alive.</p>':''}${dl?`<p style="text-align:center">📅 ${dl===today()?'Tomorrow’s vault':'Today’s vault is ready'}: ${esc(DAILY_SETS[dailyTier(dl===today()?dayAfter(dl):today(),S.course)].t)}.</p>`:''}
   <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Try a Skill Check 📝':dl?'Hand-built puzzles →':'Next puzzle →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
@@ -1282,7 +1298,8 @@ function lose(){sfx('bad');const g=S.def.goal;
  <p>Tip: ${g.k==='make'||g.k==='ion'?'Hunt for the goal ions first. 💡 Hint shows a goal salt when one is on the board.':`Bigger ${S.def.noun||'salts'} (more tiles) score more, and a 🔥 combo multiplies your points.`}</p>
  <button type="button" class="dd-btn dd-wide" id="agBtn">Try again ↻</button>`);$('agBtn').onclick=setup;setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
 function endRush(){if(!S.playing)return;sfx('win');const stars=S.score>=2500?3:S.score>=1500?2:S.made?1:0,best=S.score>J.rush;J.rush=Math.max(J.rush,S.score);
- let dBest=null;if(S.def.dailyRush&&!PROJ){const td=today(),old=J.dr&&J.dr.d===td?J.dr.best:0;dBest={old,now:Math.max(old,S.score),nw:S.score>old};J.dr={d:td,best:dBest.now};lvRow();if(S.timerOn&&window.ddBoard)try{ddBoard.post(dBest.now)}catch(e){}}badgeCheck();
+ let dBest=null;if(S.def.dailyRush&&!PROJ){const td=today(),cur=J.dr&&J.dr.d===td?J.dr:{best:0,timed:0},old=cur.best;dBest={old,now:Math.max(old,S.score),nw:S.score>old};
+  J.dr={d:td,best:dBest.now,timed:S.timerOn?Math.max(cur.timed||0,S.score):(cur.timed||0)};lvRow();if(S.timerOn){if(window.ddBoard)try{ddBoard.post(J.dr.timed)}catch(e){}wkAdd(5)}}badgeCheck();
  if(stars>=2&&window.ddParty&&!RM)try{ddParty.big()}catch(e){}if(stars)confetti();
  endOverlay(`${ART(stars>=2?'por-halie-cheer':'por-halie-oops','por')}<p class="ovk">${S.def.dailyRush?'📅 Daily Rush':'Salt Rush'}</p><h3 id="ovT">${S.timerOn?'⏱️ Time!':'Round done'}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
  <p style="text-align:center">Score <b>${S.score}</b>${dBest?(dBest.nw?' · 📅 new best today!':' · today’s best '+dBest.now):best?' · 🏆 new best!':' · best '+J.rush}<br>${S.made} salt${S.made===1?'':'s'} · ${S.nameRight} name${S.nameRight===1?'':'s'} right first try</p>${dBest&&S.timerOn&&window.ddBoard?(ddBoard.joined()?`<p class="tmrw">🏆 Your best today is on the ${esc(ddBoard.code().toUpperCase())} class board. <button type="button" class="dd-btn-quiet" id="seeBoard">See the board</button></p>`:`<p class="tmrw">🏆 Compare today’s best with your class. <button type="button" class="dd-btn-quiet" id="seeBoard">Class board</button></p>`):''}
@@ -1336,14 +1353,18 @@ $('projExit').onclick=e=>{e.preventDefault();params.delete('project');location.s
 addEventListener('keydown',e=>{if(e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(e.key==='V'||e.key==='v')&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))){const q=new URLSearchParams(location.search);
  if(q.has('project'))q.delete('project');else{q.set('project','');q.set('mode','puzzle');if(!q.get('level'))q.set('level','daily');q.set('course',S.course)}location.search=q.toString().replace(/project=(&|$)/,'project$1')}});
 {const pc=(params.get('course')||'').toUpperCase();if(COURSES.includes(pc))S.course=pc;const pm=params.get('mode');if(MODES.some(m=>m.id===pm)){S.mode=pm;const lr=params.get('level'),lv=parseInt(lr,10);S.lv=pm==='puzzle'&&lr==='daily'?0:Number.isFinite(lv)?(pm==='puzzle'?lv:lv-1):lvGet(pm)}else S.lv=lvGet(S.mode)}
+if(!PROJ&&(params.get('drill')||'').toLowerCase()==='hydrates')S.course='1A';   /* hydrates are CHEM 1A */
 applySkin();buildModes();buildCourses();renderJ();setup();S.booted=true;
+let WK=null;   /* the weekly steady-points board (ddBoard.make) */
 /* 🏆 Class board (games/brand/classboard.v1.js): today's best timed Daily Rush score, opt-in, nickname only. Boards live at mwboards/sm-<class>/<date>. */
-if(window.ddBoard&&!PROJ){ddBoard.init({id:GAME_KEY,prefix:'sm-',period:'day',mode:'best',mount:'#lbBody',chip:'#lbChip',what:'best timed Daily Rush score today',unit:'pts',who:'Miner',empty:'No scores yet today. Play a timed 📅 Daily Rush to be first.'});if(J.dr&&J.dr.d===today()&&ddBoard.score()<J.dr.best)ddBoard.post(J.dr.best)}else{const b=$('classBoard');if(b)b.hidden=true}
-document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#seeBoard'))return;const b=$('classBoard');if(!b)return;b.open=true;if(window.ddView)try{ddView.reveal(b,{block:'start'})}catch(x){}});
+if(window.ddBoard&&!PROJ){ddBoard.init({id:GAME_KEY,prefix:'sm-',period:'day',mode:'best',mount:'#lbBody',chip:'#lbChip',what:'best timed Daily Rush score today',unit:'pts',who:'Miner',empty:'No scores yet today. Play a timed 📅 Daily Rush to be first.'});const tb=J.dr&&J.dr.d===today()?(J.dr.timed||0):0;if(ddBoard.score()<tb)ddBoard.post(tb);
+ if(ddBoard.make)WK=ddBoard.make({id:GAME_KEY,key:'week',prefix:'sw-',period:'week',mode:'total',mount:'#wkBody',what:'steady points this week',unit:'pts',who:'Miner',empty:'No points yet this week. Practice, clear a vault or play a timed Daily Rush to be first.'});
+ $('lbTabs').querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{const wk=b.id==='lbT2';$('lbT1').setAttribute('aria-selected',!wk);$('lbT2').setAttribute('aria-selected',wk);$('lbBody').hidden=wk;$('wkWrap').hidden=!wk;b.focus()})}else{const b=$('classBoard');if(b)b.hidden=true}
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#seeBoard'))return;const b=$('classBoard');if(!b)return;b.open=true;if(window.ddView)try{ddView.reveal(b,{block:'start'})}catch(x){}const sm=b.querySelector('summary');if(sm)sm.focus({preventScroll:true})});
 /* ?drill=acids (etc.): open straight into an 8-question Practice drill on one topic, for a Canvas link. Hydrates are CHEM 1A only. */
-{const dk=DRILL_SLUG[(params.get('drill')||'').toLowerCase()];if(dk&&!PROJ&&(dk!=='Hydrates'||S.course==='1A'))addEventListener('load',()=>setTimeout(()=>drill(dk),200))}
+{const ds=params.get('drill'),dk=DRILL_SLUG[(ds||'').toLowerCase()];if(dk&&!PROJ)setTimeout(()=>drill(dk,true),0);else if(ds&&!PROJ)setTimeout(()=>toast('That practice link was not found. Pick a mode below.'),400)}
 if(params.get('mode'))addEventListener('load',()=>setTimeout(goTop,150));   /* deep link: open on the board */
-if(window.ddTour)ddTour.init({id:'saltmine',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!PROJ&&!J.xp&&!J.correct&&!params.get('mode')});
+if(window.ddTour)ddTour.init({id:'saltmine',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!PROJ&&!J.xp&&!J.correct&&!params.get('mode')&&!params.get('drill')});
 addEventListener('DOMContentLoaded',()=>{refPanel();if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'#practice'})});
 addEventListener('load',refPanel);
 </script>
