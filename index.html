@@ -5,7 +5,8 @@
  Drag across touching ion tiles to build a neutral salt: one kind of cation + one kind
  of anion, charges add to zero, lowest ratio. Each new salt is then named (4 choices;
  the wrong ones are real naming mistakes, each with a reason).
- Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) and 🧩 Puzzle Vault (10 hand-built boards) → ⏱️ Salt Rush (90 s) and 📝 Skill Check (10 questions; 🔁 missed names and formulas come back). Version 1.9 (2026-12-16): review fixes (big screens, landscape, keyboard, taps, daily rollover) + today's vault on the Puzzle Vault tile.
+ Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) and 🧩 Puzzle Vault (10 hand-built boards) → ⏱️ Salt Rush (90 s) and 📝 Skill Check (10 questions; 🔁 missed names and formulas come back). Version 2.0 (2026-12-16): 📅 Daily Rush, topic mastery + Practice ▶ drills, salt collection, badge progress, board looks, streak freeze, round summary, Skill Check resume.
+ Version 1.9 (2026-12-16): review fixes (big screens, landscape, keyboard, taps, daily rollover) + today's vault on the Puzzle Vault tile.
  Version 1.8 (2026-12-16).
  Built from game-template.html (2026-12-16). Shared pieces: chemparse, tour.v2, track,
  present, icons, embed, party, methods.v1 (class method cards for naming).
@@ -84,13 +85,25 @@ body.proj .boardcol{width:100%;max-width:min(96vw,calc(100vh - 320px));margin:0 
  body:not(.proj) #practice:not(.quiz) .play{grid-template-columns:minmax(420px,min(680px,calc(100vh - 210px))) minmax(280px,1fr);grid-template-areas:"board meter" "board act" "board side";grid-template-rows:auto auto 1fr;column-gap:18px}
  body:not(.proj) #practice:not(.quiz) .boardcol{display:contents}body:not(.proj) #practice:not(.quiz) #meter{grid-area:meter;margin:0;height:auto;min-height:110px;align-content:flex-start}
  body:not(.proj) #practice:not(.quiz) .boardwrap{grid-area:board}body:not(.proj) #practice:not(.quiz) #actRow{grid-area:act;margin:0}body:not(.proj) #practice:not(.quiz) .sidecol{grid-area:side}}
+@media(max-width:350px){.goal{flex-basis:100%}}@media(max-width:700px){.goal.long{flex-basis:100%}}
 @media(min-width:1500px){.app{max-width:1640px}.main{grid-template-columns:minmax(0,1fr) 400px}}
 @media(orientation:landscape) and (max-height:520px) and (max-width:1099px){body:not(.proj) #practice:not(.quiz) .boardcol{max-width:none;display:grid;grid-template-columns:minmax(0,calc(100vh - 24px)) minmax(200px,1fr);grid-template-areas:"board meter" "board act";grid-template-rows:auto 1fr;gap:10px;align-items:start}
  body:not(.proj) #practice:not(.quiz) #meter{grid-area:meter;margin:0;height:auto;min-height:72px}body:not(.proj) #practice:not(.quiz) .boardwrap{grid-area:board}body:not(.proj) #practice:not(.quiz) #actRow{grid-area:act;flex-wrap:wrap;margin:0}}
 .boardcol{min-width:0;max-width:520px;width:100%;margin:0 auto}
 /* fixed height: the board must never move under a finger while the text changes */
 .meter{height:72px;overflow:auto;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 6px;padding:6px 12px;border-radius:14px;background:#fffaf0;border:2px dashed #ecd9a6;font-weight:700;font-size:15px;margin-bottom:8px;line-height:1.35}
-.meter .ch{background:#fff;border:1px solid #e6dcc6;border-radius:999px;padding:2px 10px;font-weight:900;white-space:nowrap}
+.meter .ch{background:#fff;border:1px solid #e6dcc6;border-radius:999px;padding:2px 10px;font-weight:900;white-space:nowrap}.meter .chn{font-weight:700;font-size:.8em;color:#5c6a75;margin-left:4px}
+.stat.low{background:#fde3df!important;color:#a3271b}.stat.low b{color:#a3271b}
+.learned{background:#f3fbf6;border:2px solid #cfe9d8;border-radius:14px;padding:8px 12px;margin:10px 0;text-align:left;font-size:14px}.learned b.h{display:block;margin-bottom:2px}.learned ul{margin:2px 0 0;padding-left:18px}.learned li{margin:2px 0}
+.tmrw{background:#f2f6ff;border:2px dashed #c9d6f2;border-radius:14px;padding:7px 12px;margin:8px 0 10px;text-align:center;font-size:14px;font-weight:700;color:#2b3a67}
+.bp{display:block;height:6px;border-radius:9px;background:#e7ebef;margin-top:4px;overflow:hidden}.bp i{display:block;height:100%;background:#f0b94a}.bpn{font-size:11.5px;font-weight:800;color:#5c6a75}
+.jsec{margin-top:14px}.jsec h4{margin:0 0 6px;font-size:15px}.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;margin:6px 0}.mrow .mn{font-weight:800;font-size:13.5px}.mrow .mb{grid-column:1/-1;height:9px;border-radius:9px;background:#e7ebef;overflow:hidden}.mrow .mb i{display:block;height:100%;border-radius:9px}
+.mrow .mp{font-size:12px;font-weight:800;color:#5c6a75}.mrow button{font:inherit;font-size:12.5px;font-weight:800;border:2px solid #cfd8f0;background:#fff;color:#3346a8;border-radius:999px;padding:3px 10px;cursor:pointer;min-height:32px}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;font-size:13px}.dex span b{font-variant-numeric:tabular-nums}
+.skins{display:flex;flex-wrap:wrap;gap:6px}.skins button{font:inherit;font-size:13px;font-weight:800;border:2px solid #d5dce2;background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:36px;color:#22313b}.skins button.on{border-color:#3346a8;background:#eef0fb}.skins button:disabled{opacity:1;color:#7b8894;cursor:default;border-style:dashed}
+body.skin-ember #board{background:radial-gradient(circle at 20% 15%,#8a4b3a 0,transparent 42%),radial-gradient(circle at 85% 90%,#6b2f2f 0,transparent 45%),linear-gradient(160deg,#5a3530,#2e1d1f)}
+body.skin-crystal #board{background:radial-gradient(circle at 20% 15%,#5f8fb8 0,transparent 42%),radial-gradient(circle at 85% 90%,#6a58a8 0,transparent 45%),linear-gradient(160deg,#3c5878,#262c4e)}
+body.skin-gold #board{background:radial-gradient(circle at 20% 15%,#b8924a 0,transparent 42%),radial-gradient(circle at 85% 90%,#8a6a2a 0,transparent 45%),linear-gradient(160deg,#6b5530,#2f2716);box-shadow:inset 0 4px 16px #0007,0 6px 0 #4a3a16,0 0 0 3px #e9c46a}
 .meter .pl{font-weight:900;color:var(--muted)}
 .meter .net{margin-left:auto;font-weight:900;padding:2px 10px;border-radius:999px;background:#fde7e4;color:#a64236;white-space:nowrap}
 .meter .nudge{flex-basis:100%;font-size:13.5px;color:#5c6a75}
@@ -186,8 +199,8 @@ body.proj .boardcol{width:100%;max-width:min(96vw,calc(100vh - 320px));margin:0 
 .linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
 @media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}
- #practice{padding:12px 10px}.toprow h2{font-size:21px}.stat{min-width:60px;padding:4px 6px}.stat b{font-size:18px}.hud{gap:6px;margin:8px 0 6px}
- .goal{font-size:14px;flex-basis:100%;min-height:42px}.meter{font-size:13.5px;height:84px;padding:4px 10px;line-height:1.3}.meter .ch{padding:1px 8px}.nopt{font-size:14.5px}}
+ #practice{padding:12px 10px}.toprow h2{font-size:21px}.stat{min-width:54px;padding:4px 5px}.stat b{font-size:18px}.hud{gap:6px;margin:8px 0 6px}
+ .goal{font-size:13.5px;flex:1 1 0;min-width:0;min-height:42px;padding:4px 8px;line-height:1.2}.meter{font-size:13.5px;height:92px;padding:4px 10px;line-height:1.3}.meter .ch{padding:1px 8px}.nopt{font-size:14.5px}}
 @media(max-width:380px){.nopts{grid-template-columns:1fr}.nopt{min-height:46px}}
 /* phones: a panel taller than the board grows down over the buttons (no scroll box inside a small board) */
 @media(max-width:700px),(orientation:landscape) and (max-height:520px){.ov{bottom:auto;min-height:100%}.ov .box{max-height:none}}
@@ -259,7 +272,7 @@ body.proj .boardcol{width:100%;max-width:min(96vw,calc(100vh - 320px));margin:0 
 <details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
  <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
  <img class="jpose" src="assets/pose-halie.webp" alt="Halie the salt miner with Cat and Annie" width="150" height="150" onerror="this.remove()">
- <div class="badges" id="badges"></div><button class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
+ <div class="badges" id="badges"></div><div id="jExtras"></div><button class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
 <details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
 </div></div>
 <script>
@@ -573,7 +586,8 @@ const MINE=[
 /* v1.0 saved stars by position; these were its 12 levels in order */
 const OLD_MINE=['salt','shell','baux','nitride','rust','copper','tinlead','ammon','phos','ateite','mixed','lode'];
 const RUSH={t:'Salt Rush',random:true,myst:true,time:90,name:true,nm:'build',show:'charge',video:'green',goal:{k:'rush',n:20}};
-const pickR=a=>a[Math.floor(Math.random()*a.length)];
+let SEEDED=null;const RND=()=>SEEDED?SEEDED():Math.random();   /* 📅 Daily Rush seeds the board by the date */
+const pickR=a=>a[Math.floor(RND()*a.length)];
 /* Random pool: 3 cations (a fixed-charge one, a Roman-numeral one, any) + 3 anions (a monatomic, a polyatomic, any); every pair fits in MAXT tiles */
 /* myst: Roman-numeral metals become ❓ tiles (Fe?, Cu?...) and every charge they can take must fit */
 function randomPool(myst){const cs=Object.values(ION).filter(i=>i.cat&&!i.myst&&!i.h&&!NOT_RANDOM.includes(i.id)),as=Object.values(ION).filter(i=>!i.cat&&!i.atom&&!i.water&&!NOT_RANDOM.includes(i.id));
@@ -742,12 +756,12 @@ const GROUPS=['Learn','Practice','Test yourself'];
 const VIDEO_FOR={swap:['2ZT9T8M2CWM',0,'Writing Ionic Formulas with the Swap-Drop Method'],name:['CTvvJRGMdxY',0,'How to Name Ionic Compounds! Binary Compounds Explained!'],
  poly:['A1-PS3fGOw8',0,'Writing Ionic Formulas with Polyatomic Ions (Part II)'],green:['wCVdwxuh__U',0,'How to Use the Polyatomic Naming Green Sheet'],
  cov:['VjF8XYfvkLI',0,'Naming Covalent Molecules'],hyd:['W_AHDPMBqrA',0,'How to Name Hydrates: Exam and HW Examples of Nomenclature of Hydrated Salts!'],acid:['hLxGdWoM7Fk',0,'Naming Acids and Bases'],bond:['u_Y1sC58C7M',0,'Chemical Bonding: Introduction to Covalent, Ionic, and Metallic Bonds!']};
-const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Salt School, then Mine Levels or Puzzle Vault (📅 a new vault every day), then Salt Rush and Skill Check. Names and formulas you miss come back in Skill Check to fix.'],
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Salt School, then Mine Levels or Puzzle Vault (📅 a new vault every day), then Salt Rush (📅 Daily Rush: one start for everyone, beat your best today) and Skill Check. Names and formulas you miss come back in Skill Check to fix.'],
  ['#lvRow','Levels. Later ones take the training wheels off: first the names go, then the charges, and ❓ tiles hide a metal’s charge. Then come covalent molecules (hexagon atom tiles, prefixes), acids and hydrates (blue-ringed water tiles).'],
  ['#boardwrap','Drag across touching ions to make a salt. Diagonals count. You can also tap tiles one at a time. Then build its name from word tiles.'],
  ['#meter','This adds up the charges. A salt is neutral, so the total must be 0.'],
  ['#actRow','Make it ✓ makes your salt. 💡 Hint makes a salt glow (half points). In Puzzle Vault, ↶ Undo takes your last salt back.'],['#hud','Your score, combo, moves left and goal. On 🧾 order levels the goal shows a name: build that formula.'],
- ['#refPanel','Reference: the ions in this mine, the naming rules and Dr. Dan’s method cards. On no-charge levels you can peek at the charges here.'],['#journey','Your XP, level and badges.']];
+ ['#refPanel','Reference: the ions in this mine, the naming rules and Dr. Dan’s method cards. On no-charge levels you can peek at the charges here.'],['#journey','Your Journey: XP and badges (with how close you are), 📊 mastery by topic (Practice ▶ drills your weakest), your 🧂 salt collection, and board looks your vault streak unlocks.']];
 const W=6,H=6;
 const CAT_COL=['#ffb3a7','#ffd38f','#f7b0d2','#ffc8a2','#f4c27a','#e9b3f0'],AN_COL=['#9fd3f5','#a8e6cf','#c9b8f5','#b8e3ea','#d6e98f','#f3d0a6','#c4d0dc'];
 
@@ -762,7 +776,8 @@ let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e)
 const saveUI=()=>{if(PROJ)return;try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
 ui.lv=ui.lv||{};ui.names=ui.names||{};
 /* the level you were on, saved by its id (older saves kept a number) */
-const lvListOf=m=>m==='learn'?LEARN:m==='mine'?MINE:m==='puzzle'?pzList():null;
+const RUSHL=[Object.assign({},RUSH,{id:'free',t:'Salt Rush',ico:'⏱️'}),Object.assign({},RUSH,{id:'drush',t:'Daily Rush',ico:'📅',dailyRush:true})];
+const lvListOf=m=>m==='learn'?LEARN:m==='mine'?MINE:m==='puzzle'?pzList():m==='rush'?RUSHL:null;
 function lvGet(m){const v=ui.lv[m],L=lvListOf(m);if(!L)return 0;if(m==='puzzle'&&v==null)return Object.keys(J.puz||{}).length&&!(J.day&&J.day.done&&J.day.done[today()])?0:1;if(typeof v==='string'){const i=L.findIndex(l=>l.id===v);return i<0?0:i}return Number.isFinite(v)?v:0}
 function lvSet(m,i){const L=lvListOf(m);if(L&&L[i]){ui.lv[m]=L[i].id;saveUI()}}
 const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,def:null,pool:null,grid:[],sel:[],
@@ -785,10 +800,10 @@ function sfx(k,n){if(!SND)return;try{if(k==='tick')tone(392*Math.pow(2,Math.min(
 const dayAfter=ds=>{const [y,m,d]=ds.split('-').map(Number),x=new Date(y,m-1,d+1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const dayBefore=ds=>{const [y,m,d]=ds.split('-').map(Number),x=new Date(y,m-1,d-1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const fmtDay=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
-function dayStreak(){const D=J.day;if(!D||!D.last)return 0;const t=today();return D.last===t||D.last===dayBefore(t)?D.streak:0}
-function dayWin(ds,stars){const D=J.day||(J.day={last:'',streak:0,best:0,done:{}});if(D.last!==ds){D.streak=D.last===dayBefore(ds)?D.streak+1:1;D.last=ds}D.best=Math.max(D.best,D.streak);
+function dayStreak(){const D=J.day;if(!D||!D.last)return 0;const t=today();return D.last===t||D.last===dayBefore(t)||(D.last===dayBefore(dayBefore(t))&&(D.freeze||0)>0)?D.streak:0}
+function dayWin(ds,stars){const D=J.day||(J.day={last:'',streak:0,best:0,done:{}});S.froze=false;if(D.last!==ds){const gap=D.last===dayBefore(ds)?1:D.last===dayBefore(dayBefore(ds))&&(D.freeze||0)>0?2:0;if(gap===2){D.freeze--;S.froze=true}D.streak=gap?D.streak+1:1;D.last=ds;if(D.streak%7===0)D.freeze=Math.min(2,(D.freeze||0)+1)}D.best=Math.max(D.best,D.streak);
  D.done[ds]=Math.max(D.done[ds]||0,stars);const ks=Object.keys(D.done).sort();ks.slice(0,Math.max(0,ks.length-40)).forEach(k=>delete D.done[k]);saveJ()}
-const JK=GAME_KEY+'-journey',jBlank=()=>({v:3,xp:0,correct:0,best:0,names:0,big:0,t2:0,paren:0,orders:0,myst:0,cov:0,acid:0,hyd:0,learn:{},mine:{},rush:0,badges:{},puz:{},mist:[],fixed:0,check:0,day:null});
+const JK=GAME_KEY+'-journey',jBlank=()=>({v:3,xp:0,correct:0,best:0,names:0,big:0,t2:0,paren:0,orders:0,myst:0,cov:0,acid:0,hyd:0,learn:{},mine:{},rush:0,badges:{},puz:{},mist:[],fixed:0,check:0,day:null,mast:{},dex:{},dr:null});
 let J=jBlank();try{const o=JSON.parse(localStorage.getItem(JK)||'{}');J=Object.assign(jBlank(),o);
  /* v1.0 kept stars by level number: move them to level ids */
  if(!o.v&&o.xp!=null){const m={};Object.keys(J.mine).forEach(k=>{m[OLD_MINE[k]||k]=J.mine[k]});J.mine=m;J.v=2;if(ui.lv&&ui.lv.mine!=null){ui.lv.mine=Math.max(0,MINE.findIndex(l=>l.id===OLD_MINE[ui.lv.mine]));saveUI()}}
@@ -806,24 +821,55 @@ const BADGES=[['first','🧂 First Salt','Make a salt',j=>j.correct>=1],['ten','
  ['fix','🔁 Comeback','Fix 10 old mistakes',j=>j.fixed>=10],
  ['streak3','🔥 On a Roll','Crack Today’s Vault 3 days in a row',j=>!!j.day&&j.day.best>=3],['streak7','📅 Vault Week','A 7-day vault streak',j=>!!j.day&&j.day.best>=7],
  ['streak30','🏆 Vault Keeper','A 30-day vault streak',j=>!!j.day&&j.day.best>=30]];
+const BPROG={ten:j=>[j.correct,10],fifty:j=>[j.correct,50],names:j=>[j.names,15],t2:j=>[j.t2,10],school:j=>[LEARN.filter(l=>j.learn[l.id]).length,LEARN.length],
+ allmine:j=>[MINE.filter(l=>j.mine[l.id]).length,MINE.length],orders:j=>[j.orders,10],myst:j=>[j.myst,10],cov:j=>[j.cov,10],hyd:j=>[j.hyd,5],acid:j=>[j.acid,10],rush:j=>[j.rush,2000],
+ puz:j=>[PUZZLES.filter(l=>j.puz[l.id]).length,PUZZLES.length],check:j=>[j.check,9],fix:j=>[j.fixed,10],streak3:j=>[j.day?j.day.best:0,3],streak7:j=>[j.day?j.day.best:0,7],streak30:j=>[j.day?j.day.best:0,30]};
+/* 📊 Mastery: the last 12 first tries in each family (salts, names, formulas, skill checks) */
+const MTOPICS=['Type I (fixed charge)','Type II (Roman numeral)','Polyatomic ions','Covalent (prefixes)','Acids','Hydrates'];
+const MSHORT={'Type I (fixed charge)':'Type I metals','Type II (Roman numeral)':'Roman numerals','Polyatomic ions':'Polyatomic ions','Covalent (prefixes)':'Covalent (prefixes)','Acids':'Acids','Hydrates':'Hydrates'};
+function mastRec(topic,ok){if(PROJ||typeof ok!=='boolean'||!topic)return;let tp=String(topic).replace(/^(Naming|Formula from name): /,'');if(tp==='Type II (find the charge)')tp='Type II (Roman numeral)';if(!MTOPICS.includes(tp))return;
+ J.mast=J.mast||{};J.mast[tp]=((J.mast[tp]||'')+(ok?'1':'0')).slice(-12);saveJ()}
+const mastOf=tp=>{const s=(J.mast||{})[tp]||'';return {n:s.length,p:s.length?Math.round(100*s.split('').filter(c=>c==='1').length/s.length):0}};
+/* 🧂 Salt collection: every compound the game can make; found = made with no slip, ⭐ = also named right first try */
+let ALLCP=null;function allCps(){if(ALLCP)return ALLCP;const a=[];Object.values(ION).filter(i=>i.cat&&!i.myst&&!i.atom).forEach(C=>Object.values(ION).filter(i=>!i.cat&&!i.atom&&!i.water).forEach(A=>{if(C.h&&!ACIDS[A.id])return;if(tilesFor(C,A)<=MAXT)a.push(compound(C,A))}));
+ a.push(...Object.values(MOLS),...Object.values(HYD));const seen=new Set();ALLCP=a.filter(c=>c&&!seen.has(c.key)&&seen.add(c.key));return ALLCP}
+function dexAdd(cp,lvl){if(PROJ||!cp||!cp.key)return;J.dex=J.dex||{};const had=J.dex[cp.key]||0;if(!had&&S.newDex)S.newDex.push(cp);if(lvl>had)J.dex[cp.key]=lvl}
+/* 🎨 Board looks unlocked by the Today's Vault streak */
+const SKINS=[['classic','⛏️ Classic',0],['ember','🔥 Ember',3],['crystal','💎 Crystal',7],['gold','🏆 Gold',30]];
+function applySkin(){const best=J.day?J.day.best:0,s=SKINS.find(k=>k[0]===ui.skin&&best>=k[2])||SKINS[0];SKINS.forEach(k=>document.body.classList.toggle('skin-'+k[0],k===s&&k[0]!=='classic'))}
 function saveJ(){if(PROJ)return;try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
- const one=([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}"><img src="assets/ach-${id}.webp" alt="" onerror="this.outerHTML='<span class=bdgE aria-hidden=true>${t.split(' ')[0]}</span>'"><div class="bt"><b>${t}</b>${d}</div></div>`;
+ const prog=id=>{if(J.badges[id]||!BPROG[id])return '';const [h,n]=BPROG[id](J),v=Math.min(h||0,n);return `<span class="bp" aria-hidden="true"><i style="width:${Math.round(100*v/n)}%"></i></span><span class="bpn">${v} / ${n}</span>`};
+ const one=([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}"><img src="assets/ach-${id}.webp" alt="" onerror="this.outerHTML='<span class=bdgE aria-hidden=true>${t.split(' ')[0]}</span>'"><div class="bt"><b>${t}</b>${d}${prog(id)}</div></div>`;
+ renderExtras();
  const got=BADGES.filter(b=>J.badges[b[0]]),lock=BADGES.filter(b=>!J.badges[b[0]]),wasOpen=!!document.querySelector('.bmore[open]');
  const h=(got.length?got.map(one).join(''):'<p class="tip" style="grid-column:1/-1">No badges yet: make your first salt!</p>')+(lock.length?`<details class="bmore"${wasOpen?' open':''}><summary>🔒 ${lock.length} more badge${lock.length===1?'':'s'} to earn</summary><div class="badges">${lock.map(one).join('')}</div></details>`:'');
  if(h!==renderJ.last){renderJ.last=h;$('badges').innerHTML=h}}
+function renderExtras(){const el=$('jExtras');if(!el)return;
+ const tops=MTOPICS.filter(tp=>tp!=='Hydrates'||S.course==='1A'||mastOf(tp).n);
+ const mh=tops.map(tp=>{const m=mastOf(tp),w=m.n<4?'Just started':m.p>=90&&m.n>=8?'⭐ Mastered':m.p>=70?'Solid':'Keep practicing',col=m.n<4?'#c3ccd5':m.p>=90&&m.n>=8?'#3f9b68':m.p>=70?'#f0b94a':'#e07a5f';
+  return `<div class="mrow"><span class="mn">${MSHORT[tp]}</span><button type="button" data-drill="${esc(tp)}" aria-label="Practice ${MSHORT[tp]}">Practice ▶</button><span class="mb" role="img" aria-label="${m.n?m.p+'% of your last '+m.n:'no tries yet'}"><i style="width:${m.n?Math.max(4,m.p):0}%;background:${col}"></i></span><span class="mp">${m.n?`${m.p}% of last ${m.n} · `:''}${w}</span></div>`}).join('');
+ const all=allCps(),fam={};all.forEach(c=>{const f=topicOf(c);fam[f]=fam[f]||[0,0];fam[f][1]++;if(J.dex&&J.dex[c.key])fam[f][0]++});
+ const found=all.filter(c=>J.dex&&J.dex[c.key]).length,named=all.filter(c=>J.dex&&J.dex[c.key]>=2).length;
+ const best=J.day?J.day.best:0,sk=SKINS.map(([id,l,n])=>`<button type="button" data-skin="${id}" class="${(ui.skin||'classic')===id?'on':''}" ${best>=n?'':'disabled'} aria-pressed="${(ui.skin||'classic')===id}">${best>=n?l:'🔒 '+l.split(' ').slice(1).join(' ')+` (${n}-day streak)`}</button>`).join('');
+ const fz=J.day&&J.day.freeze?`<p class="tip">🧊 Streak freeze${J.day.freeze>1?'s':''}: <b>${J.day.freeze}</b>. Miss one day and a freeze keeps your streak. You earn one every 7 days in a row.</p>`:'<p class="tip">🧊 Every 7 days in a row earns a streak freeze: miss one day and your streak lives.</p>';
+ const h=`<div class="jsec"><h4>📊 Mastery by topic</h4>${mh}<p class="tip">From your last 12 first tries in each. Practice ▶ runs 8 questions on that topic.</p></div>
+ <div class="jsec"><h4>🧂 Salt collection: ${found} of ${all.length.toLocaleString()}</h4><div class="dex">${Object.entries(fam).map(([f,[a,b]])=>`<span>${MSHORT[f]||f}: <b>${a}</b>/${b}</span>`).join('')}</div><p class="tip">Make a salt with no slip to collect it. ⭐ ${named} also named right first try.</p></div>
+ <div class="jsec"><h4>🎨 Board look</h4><div class="skins">${sk}</div>${fz}</div>`;
+ if(h!==renderExtras.last){renderExtras.last=h;el.innerHTML=h;el.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>drill(b.dataset.drill));
+  el.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{ui.skin=b.dataset.skin;saveUI();applySkin();renderExtras()})}}
 function badgeCheck(){if(PROJ)return;BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
 /* ---------- stats (track.js): one ddTrack per salt and one per name ---------- */
-function track(o){if(PROJ)return;try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,sec:Math.round((Date.now()-S.t0)/1000)},o))}catch(e){}S.t0=Date.now()}
+function track(o){if(PROJ)return;mastRec(o.topic,o.correct);try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,sec:Math.round((Date.now()-S.t0)/1000)},o))}catch(e){}S.t0=Date.now()}
 
 /* ---------- board ---------- */
 const pct=x=>(x*100/6)+'%',same=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1],adj=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))===1,idxIn=(s,p)=>s.findIndex(q=>same(q,p));
 /* hydrate levels: half the new tiles are water (a hydrate needs 1 to 5 of them), the rest are ions */
-function spawnIon(){if(S.def&&S.def.hyd&&Math.random()<.5)return 'H2O';let net=0;for(const row of S.grid)for(const t of row)if(t)net+=ION[t.ion].q;
+function spawnIon(){if(S.def&&S.def.hyd&&RND()<.5)return 'H2O';let net=0;for(const row of S.grid)for(const t of row)if(t)net+=ION[t.ion].q;
  const an=S.def&&S.def.hyd?S.pool.an.filter(id=>id!=='H2O'):S.pool.an;
- const pAn=Math.max(.3,Math.min(.7,.5+net*.03)),side=!S.pool.cat.length?an:!an.length?S.pool.cat:Math.random()<pAn?an:S.pool.cat,w=side.map(id=>S.bias[id]||1),tot=w.reduce((a,b)=>a+b,0);
- let x=Math.random()*tot;for(let i=0;i<side.length;i++){x-=w[i];if(x<=0)return side[i]}return side[side.length-1]}
+ const pAn=Math.max(.3,Math.min(.7,.5+net*.03)),side=!S.pool.cat.length?an:!an.length?S.pool.cat:RND()<pAn?an:S.pool.cat,w=side.map(id=>S.bias[id]||1),tot=w.reduce((a,b)=>a+b,0);
+ let x=RND()*tot;for(let i=0;i<side.length;i++){x-=w[i];if(x<=0)return side[i]}return side[side.length-1]}
 const newTile=()=>({id:++S.idc,ion:spawnIon()});
 /* what a tile shows: bare levels hide charges (❓ metals always show ?) */
 const ionShow=I=>S.show==='bare'&&!I.myst?bodyH(I.body):ionH(I);
@@ -871,7 +917,7 @@ const isOrder=()=>S.def&&S.def.goal.k==='order',tkShow=()=>S.def.tk==='formula'?
 const willTake=v=>v.ok&&S.show!=='bare'&&(!isOrder()||v.cp.key===S.ticket.key);
 function meter(){const m=$('meter');
  if(!S.sel.length){m.className='meter'+(S.msgK?' '+S.msgK:'');m.innerHTML=`<span>${S.msg||defaultTip()}</span>`;return}
- const v=evaluate(S.sel),chips=[...v.cnt].map(([id,k])=>`<span class="ch">${k>1?k+' ':''}${ionShow(ION[id])}</span>`).join('<span class="pl">+</span>');
+ const v=evaluate(S.sel),chips=[...v.cnt].map(([id,k])=>`<span class="ch">${k>1?k+' ':''}${ionShow(ION[id])}${namesOn()&&!ION[id].myst&&S.show==='full'?`<span class="chn">${esc(ION[id].name)}</span>`:''}</span>`).join('<span class="pl">+</span>');
  const go=S.dragging?'Let go to check it.':'Tap <b>Make it ✓</b> (or the last tile again).';
  if(S.show==='bare'){m.className='meter';m.innerHTML=chips+(S.sel.length>1?`<span class="nudge">No charges shown: recall them. ${go}</span>`:'');return}
  const coach=S.mode!=='rush',take=willTake(v);
@@ -911,7 +957,7 @@ function cellAt(e,strict){const rc=$('board').getBoundingClientRect(),x=(e.clien
  bd.addEventListener('pointerup',up);bd.addEventListener('pointercancel',up);
  bd.addEventListener('contextmenu',e=>e.preventDefault());
  /* keyboard: Tab into the board, arrows move, Enter/Space picks (same as a tap), Escape clears */
- bd.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('.tile');if(!b)return;const p=[+b.dataset.r,+b.dataset.c];S.kf=p;tapCell(p)});
+ bd.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('.tile');if(!b)return;const p=[+b.dataset.r,+b.dataset.c];S.kf=p;S.kbd=true;tapCell(p);if(S.sel.length)sr($('meter').textContent)});
  bd.addEventListener('keydown',e=>{const b=e.target.closest('.tile');if(!b)return;const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
   S.kbd=true;if(e.key==='Escape'){S.sel=[];drawSel();return}if(!d)return;e.preventDefault();let r=+b.dataset.r,c=+b.dataset.c;
   for(;;){r+=d[0];c+=d[1];if(r<0||c<0||r>=H||c>=W)return;if(S.grid[r][c])break}
@@ -935,7 +981,7 @@ function make(cp,path){S.lock=true;const gen=S.gen;if(S.def.puzzle){S.hist.push(
  if(clean){S.combo++;pts=Math.round(pts*(1+.25*Math.min(S.combo-1,4)))}else{S.combo=0;if(S.hinted)pts=Math.round(pts/2)}
  S.score+=pts;S.made++;S.prog+=goalHit(cp);if(Number.isFinite(S.moves))S.moves--;
  track({topic:(isOrder()?'Formula from name: ':'')+(cp.tc?'Type II (find the charge)':topicOf(cp)),correct:clean,slip:clean?'':(S.slip||'hint')});
- if(clean){xp(10+Math.min(S.combo,5)*2);J.correct++;J.best=Math.max(J.best,S.combo);if(!cp.cov&&cp.tiles-(cp.hyd||0)>=5)J.big++;if(cp.C.type2)J.t2++;if(cp.tc)J.myst++;if(cp.cov)J.cov++;if(cp.hyd)J.hyd++;if(cp.acid)J.acid++;if(isOrder())J.orders++;if(/\(/.test(cp.text))J.paren++}else xp(2);badgeCheck();
+ if(clean){dexAdd(cp,1);xp(10+Math.min(S.combo,5)*2);J.correct++;J.best=Math.max(J.best,S.combo);if(!cp.cov&&cp.tiles-(cp.hyd||0)>=5)J.big++;if(cp.C.type2)J.t2++;if(cp.tc)J.myst++;if(cp.cov)J.cov++;if(cp.hyd)J.hyd++;if(cp.acid)J.acid++;if(isOrder())J.orders++;if(/\(/.test(cp.text))J.paren++}else xp(2);badgeCheck();
  S.hideName=S.def.name&&!S.named.has(cp.key)?cp:null;S.log.unshift(cp);renderLog();
  const cx=path.reduce((s,p)=>s+p[1]+.5,0)/path.length,cy=path.reduce((s,p)=>s+p[0]+.5,0)/path.length,fl=document.createElement('div');
  fl.className='floater';fl.style.left=(cx*100/W)+'%';fl.style.top=(cy*100/H)+'%';fl.innerHTML=`${cp.html}<b>+${pts}${clean&&S.combo>1?' 🔥×'+S.combo:''}</b>`;$('boardwrap').appendChild(fl);setTimeout(()=>fl.remove(),1000);
@@ -984,7 +1030,7 @@ function askName(cp){if(S.def.nm==='build'||cp.cov||cp.acid||cp.hyd)return askBu
 const tooSoon=()=>performance.now()-(S.ovAt||0)<350;
 function pickName(b){const nq=S.nq;if(!nq||b.disabled||tooSoon())return;const {cp,q}=nq,k=b.dataset.k,topic='Naming: '+topicOf(cp);
  if(k===cp.name){b.classList.add('right');$('ovBox').querySelectorAll('.nopt').forEach(x=>x.disabled=true);
-  if(!nq.missed){S.score+=50;S.nameRight++;J.names++;xp(5);badgeCheck();sfx('ding');track({topic,correct:true,slip:''});
+  if(!nq.missed){S.score+=50;S.nameRight++;J.names++;dexAdd(cp,2);xp(5);badgeCheck();sfx('ding');track({topic,correct:true,slip:''});
    $('nfb').innerHTML=`<div class="good">✅ <b>+50</b> ${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;nq.auto=setTimeout(closeName,RM?4000:2600)}
   else $('nfb').innerHTML=`<div class="good">✅ ${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;
   $('ovBox').querySelectorAll('.nopt').forEach(x=>{if(x!==b)x.classList.add('hidden')});$('ovBox').querySelector('.nopts').style.gridTemplateColumns='1fr';
@@ -1007,7 +1053,7 @@ function paintBuild(){const nq=S.nq;if(!nq||!nq.build)return;
  $('bCheck').disabled=nq.toks.length<2;$('bUndo').disabled=!nq.toks.length}
 function checkBuild(){const nq=S.nq;if(!nq||!nq.build)return;if(nq.quiz)return quizCheckBuild();const {cp}=nq,g=gradeBuild(cp,nq.toks),topic='Naming: '+(cp.tc?'Type II (find the charge)':topicOf(cp));
  if(g.ok){$('bslot').classList.add('right');$('bslot').querySelectorAll('.tk').forEach(b=>b.disabled=true);$('bchips').classList.add('hidden');$('brow').classList.add('hidden');
-  if(!nq.missed){S.score+=50;S.nameRight++;J.names++;xp(5);badgeCheck();sfx('ding');track({topic,correct:true,slip:''})}
+  if(!nq.missed){S.score+=50;S.nameRight++;J.names++;dexAdd(cp,2);xp(5);badgeCheck();sfx('ding');track({topic,correct:true,slip:''})}
   $('nfb').innerHTML=`<div class="good">✅ ${nq.missed?'':'<b>+50</b> '}${nameWhy(cp)}</div><button type="button" class="dd-btn dd-wide" id="goOn">Keep mining →</button>`;
   if(!nq.missed)nq.auto=setTimeout(closeName,RM?4500:3200);$('goOn').onclick=closeName;$('goOn').focus({preventScroll:true});$('ovBox').scrollTop=$('ovBox').scrollHeight;fbView($('bslot'));sr('Correct. '+cp.name);hud();return}
  S.combo=0;sfx('bad');if(!nq.missed){nq.missed=true;track({topic,correct:false,slip:g.slip});saveMistake(cp,'name',g.slip)}
@@ -1022,7 +1068,7 @@ function closeName(){const nq=S.nq;if(!nq)return;clearTimeout(nq.auto);S.nq=null
    It comes back right away in the next Skill Check or Fix-it round, then (right first try) a day later and 3 days later, each time as a new compound of the same kind. 3 right in a row and it is fixed. ---------- */
 const DAY=864e5,BOX_WAIT=[0,.75*DAY,3*DAY];
 const dueMist=()=>(J.mist||[]).filter(m=>m.due<=Date.now()&&cpFromKey(m.key));
-function saveMistake(cp,dir,slip){if(!cp||!cpFromKey(cp.key))return;const k=dir+':'+cp.key,now=Date.now(),m=J.mist.find(x=>x.k===k);
+function saveMistake(cp,dir,slip){if(!cp||!cpFromKey(cp.key))return;if(S.playing)S.roundSlips=(S.roundSlips||0)+1;const k=dir+':'+cp.key,now=Date.now(),m=J.mist.find(x=>x.k===k);
  if(m)Object.assign(m,{box:0,due:now,slip});else{J.mist.push({k,dir,key:cp.key,topic:topicOf(cp),slip,box:0,due:now});if(J.mist.length>40)J.mist.shift()}saveJ();buildModes()}
 function mistResult(k,ok){const m=J.mist.find(x=>x.k===k);if(!m)return;if(ok){m.box++;if(m.box>=3){J.mist=J.mist.filter(x=>x!==m);J.fixed++}else m.due=Date.now()+BOX_WAIT[m.box]}else{m.box=0;m.due=Date.now()+10*60e3}saveJ()}
 /* the first time it comes back it is the same compound; after that, a new one of the same kind */
@@ -1035,14 +1081,22 @@ function quizIntro(){const due=dueMist().length;
  <p>10 questions like Dr. Dan’s skill checks: <b>name it</b>, <b>write the formula</b>, and say <b>ionic, covalent or acid</b> first. ${S.course==='1A'?'The CHEM 1A set has hydrates too.':'Pick CHEM 1A above for hydrates.'}</p>
  <p>Only your <b>first try</b> counts. Every slip shows its reason. Missed ones come back: one more like it at the end, then in 🔁 Fix-it rounds.</p>
  <button type="button" class="dd-btn dd-wide" id="goBtn">Start skill check ▶</button>${due?`<div class="row2"><button type="button" class="dd-btn-quiet" id="fixBtn">🔁 Fix my mistakes (${due})</button></div>`:''}`);
- $('goBtn').onclick=()=>quizStart(false);if($('fixBtn'))$('fixBtn').onclick=()=>quizStart(true)}
-function quizStart(fix){ac();let qs;const due=dueMist().sort((a,b)=>a.due-b.due);
- if(fix)qs=due.slice(0,8).map(backQ);
+ $('goBtn').onclick=()=>quizStart(false);if($('fixBtn'))$('fixBtn').onclick=()=>quizStart(true);
+ const sv=quizSaved();if(sv){const r=document.createElement('div');r.className='row2';r.innerHTML=`<button type="button" class="dd-btn-quiet" id="resBtn">▶ Pick up where you left off (question ${sv.i+1})</button>`;$('goBtn').after(r);$('resBtn').onclick=()=>quizResume(sv)}
+ introFocus()}
+function drillQs(tp){const out=[],seen=new Set();for(let i=0;i<8;i++){let cp;for(let t=0;t<40;t++){cp=GEN[tp]();if(!seen.has(cp.key))break}seen.add(cp.key);out.push({cp,dir:i%2?'formula':'name',cls:false,topic:tp})}return out}
+function drill(tp){if(!GEN[tp])return;S.mode='check';ui.mode='check';S.lv=0;saveUI();buildModes();setup();quizStart({drill:tp});goTop()}
+function quizStart(fix){ac();let qs;const due=dueMist().sort((a,b)=>a.due-b.due),dr=fix&&fix.drill;if(dr)fix=false;
+ if(dr)qs=drillQs(dr);else if(fix)qs=due.slice(0,8).map(backQ);
  else{qs=skillQs(S.course);due.slice(0,3).forEach(m=>{let j=qs.findIndex(q=>!q.mk&&q.topic===m.topic&&q.dir===m.dir);if(j<0)j=qs.findIndex(q=>!q.mk&&q.dir===m.dir);if(j<0)j=qs.findIndex(q=>!q.mk);const b=backQ(m);if(qs.some(q=>q.cp.key===b.cp.key))return;b.cls=b.cls||qs[j].cls&&b.dir==='name';qs[j]=b})}
  if(!qs.length)return quizIntro();
- S.quiz={qs,n:qs.length,i:0,right:0,fix,againDone:false};S.playing=true;S.t0=Date.now();S.log=[];renderLog();quizAsk()}
-const quizHead=q=>{const Q=S.quiz;return `<p class="ovk">${Q.fix?'🔁 Fix-it':'📝 Skill Check'} · ${q.again?'🔁 One more like it':`${Q.i+1} of ${Q.n}`}${q.mk&&!Q.fix?' · 🔁 back again':''}</p>`};
-function quizAsk(){const Q=S.quiz,q=Q.qs[Q.i];q.miss=false;q.done=false;S.nq=null;S.msg='';S.msgK='';hud();drawSel();
+ S.quiz={qs,n:qs.length,i:0,right:0,fix,drill:dr||null,againDone:false};S.playing=true;S.t0=Date.now();S.log=[];renderLog();quizAsk()}
+const quizHead=q=>{const Q=S.quiz;return `<p class="ovk">${Q.drill?'🎯 Practice: '+esc(MSHORT[Q.drill]):Q.fix?'🔁 Fix-it':'📝 Skill Check'} · ${q.again?'🔁 One more like it':`${Q.i+1} of ${Q.n}`}${q.mk&&!Q.fix?' · 🔁 back again':''}</p>`};
+function quizSave(clear){if(PROJ)return;try{const k=GAME_KEY+'-quiz';if(clear||!S.quiz){localStorage.removeItem(k);return}const Q=S.quiz;
+ localStorage.setItem(k,JSON.stringify({at:Date.now(),course:S.course,i:Q.i,right:Q.right,fix:!!Q.fix,drill:Q.drill,againDone:Q.againDone,qs:Q.qs.map(q=>({key:q.cp.key,dir:q.dir,cls:q.cls,topic:q.topic,mk:q.mk,miss:q.miss,again:q.again}))}))}catch(e){}}
+function quizSaved(){try{const o=JSON.parse(localStorage.getItem(GAME_KEY+'-quiz')||'null');if(!o||Date.now()-o.at>6*36e5||o.course!==S.course||!o.i)return null;const qs=o.qs.map(q=>Object.assign({},q,{cp:cpFromKey(q.key)}));if(qs.some(q=>!q.cp))return null;o.qs=qs;return o}catch(e){return null}}
+function quizResume(o){ac();S.quiz={qs:o.qs,n:o.qs.filter(q=>!q.again).length,i:o.i,right:o.right,fix:o.fix,drill:o.drill||null,againDone:o.againDone};S.playing=true;S.t0=Date.now();S.log=[];renderLog();quizAsk()}
+function quizAsk(){const Q=S.quiz,q=Q.qs[Q.i];quizSave();q.miss=false;q.done=false;S.nq=null;S.msg='';S.msgK='';hud();drawSel();
  if(q.dir==='formula'){q.fq=formulaQ(q.cp);const opts=shuf(q.fq.options);
   ovShow(`${quizHead(q)}<p id="ovT" style="text-align:center;font-weight:900;margin:2px 0">Write the formula for</p><div class="qname">${esc(q.cp.name)}</div><div class="nopts">${opts.map(o=>`<button type="button" class="nopt" data-t="${esc(o.t)}">${o.h}</button>`).join('')}</div><div class="nfb" id="nfb" role="status" aria-live="polite"></div>`,true);
   $('ovBox').querySelectorAll('.nopt').forEach(b=>b.onclick=()=>quizPickFormula(b))}
@@ -1095,35 +1149,36 @@ const moreOf=(slip,topic)=>/^(anion|brackets|ammonia)$/.test(slip||'')?'poly':/^
 function moreHTML(qs){const n={};qs.filter(q=>q.miss).forEach(q=>{const k=moreOf(q.slip,q.topic);n[k]=(n[k]||0)+1});const ks=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,2);if(!ks.length)return '';
  const cq=S.course?'?course='+S.course:'',href=u=>/itsdrdan\.github\.io/.test(u)?u+cq:u;
  return `<div class="more"><b>📚 Practice more</b>${ks.map(k=>`<p>${esc(MORE[k].t)}${n[k]>1?` (${n[k]} missed)`:''}:</p><ul>${MORE[k].l.map(([x,u])=>`<li><a href="${href(u)}" target="_blank" rel="noopener">${esc(x)}</a></li>`).join('')}</ul>`).join('')}</div>`}
-function quizEnd(){const Q=S.quiz,N=Q.n,sc=Q.right,stars=Q.fix?0:sc>=9?3:sc>=7?2:sc>=5?1:0;if(!Q.fix)J.check=Math.max(J.check,sc);badgeCheck();buildModes();
+function quizEnd(){quizSave(true);const Q=S.quiz,N=Q.n,sc=Q.right,stars=Q.fix||Q.drill?0:sc>=9?3:sc>=7?2:sc>=5?1:0;if(!Q.fix&&!Q.drill)J.check=Math.max(J.check,sc);badgeCheck();buildModes();
  if(stars>=2){sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti()}
  const due=dueMist().length,rows=Q.qs.filter(q=>!q.again).map(q=>`<li class="${q.miss?'miss':''}">${q.miss?'❌':'✅'} ${q.dir==='name'?`${q.cp.html} → <b>${esc(q.cp.name)}</b>`:`${esc(q.cp.name)} → <b>${q.cp.html}</b>`}<span class="qt">${q.dir==='name'?'Name it':'Formula'} · ${esc(q.topic)}</span></li>`).join('');
- endOverlay(`${ART(stars>=2||Q.fix&&sc===N?'por-halie-cheer':'por-halie','por')}<p class="ovk">${Q.fix?'🔁 Fix-it round':'📝 Skill Check'}</p><h3 id="ovT">${sc} of ${N} right first try</h3>${Q.fix?'':`<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`}
+ endOverlay(`${ART(stars>=2||Q.fix&&sc===N?'por-halie-cheer':'por-halie','por')}<p class="ovk">${Q.drill?'🎯 Practice: '+esc(MSHORT[Q.drill]):Q.fix?'🔁 Fix-it round':'📝 Skill Check'}</p><h3 id="ovT">${sc} of ${N} right first try</h3>${Q.fix||Q.drill?(Q.drill?`<p style="text-align:center">📊 ${esc(MSHORT[Q.drill])}: <b>${mastOf(Q.drill).p}%</b> of your last ${mastOf(Q.drill).n} first tries.</p>`:''):`<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`}
  ${Q.fix?'<p>Each one you got right comes back once more in a day, then in 3 days, as a new compound of the same kind. Right all 3 times and it is fixed.</p>':''}<ul class="qres">${rows}</ul>${moreHTML(Q.qs)}
- <button type="button" class="dd-btn dd-wide" id="agBtn">${Q.fix?'Take a skill check 📝':'New skill check ↻'}</button>${due?`<div class="row2"><button type="button" class="dd-btn-quiet" id="fixBtn">🔁 Fix my mistakes (${due})</button></div>`:''}`);
- $('agBtn').onclick=()=>{setup();quizStart(false)};if($('fixBtn'))$('fixBtn').onclick=()=>{setup();quizStart(true)};setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
+ <button type="button" class="dd-btn dd-wide" id="agBtn">${Q.drill?'Practice again ↻':Q.fix?'Take a skill check 📝':'New skill check ↻'}</button>${due?`<div class="row2"><button type="button" class="dd-btn-quiet" id="fixBtn">🔁 Fix my mistakes (${due})</button></div>`:''}`);
+ $('agBtn').onclick=()=>{const d=Q.drill;setup();quizStart(d?{drill:d}:false)};if($('fixBtn'))$('fixBtn').onclick=()=>{setup();quizStart(true)};setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
 
 /* ---------- levels, start and end ---------- */
 const levelList=()=>lvListOf(S.mode);
 function goalText(live){const g=S.def.goal;switch(g.k){case 'count':return `Make ${g.n} ${S.def.noun||'salts'}`;case 'make':return `Make ${compound(ION[g.c],ION[g.a]).html} ×${g.n}`;
  case 'ion':return `Use ${ionShow(ION[g.ion])} in ${g.n} salts`;case 'type2':return `${g.n} salts with a Roman-numeral metal`;case 'score':return `Score ${g.n} points`;
  case 'myst':return `${g.n} salts with a ❓ metal`;case 'order':return live&&S.ticket&&!goalDone()?`Order: <b>${tkShow()}</b>`:`Fill ${g.n} orders`;
- case 'rush':return S.timerOn?'Make and name as many salts as you can':`Make ${g.n} salts`;
- case 'clear':return `Clear all ${S.pzTotal} tiles`;case 'quiz':return S.quiz&&S.quiz.fix?'Fix-it: names and formulas you missed':'Skill Check: first try counts'}}
-function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}};
+ case 'rush':return S.timerOn?'Make and name salts':`Make ${g.n} salts`;
+ case 'clear':return `Clear all ${S.pzTotal} tiles`;case 'quiz':return S.quiz&&S.quiz.drill?'Practice: '+MSHORT[S.quiz.drill]:S.quiz&&S.quiz.fix?'Fix-it: your misses':'Skill Check: first try counts'}}
+function hud(){const set=(id,v,quiet)=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;if(quiet)return;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}};
+ const tOn=S.mode==='rush'&&S.timerOn;$('hMoves').parentElement.classList.toggle('low',tOn&&S.playing&&S.time<=10);
  set('hScore',S.score);set('hCombo',S.combo);
- if(S.mode==='rush'&&S.timerOn){const t=Math.max(0,Math.ceil(S.time));set('hMoves',Math.floor(t/60)+':'+String(t%60).padStart(2,'0'));$('hMovesL').textContent='⏱️ Time'}
+ if(S.mode==='rush'&&S.timerOn){const t=Math.max(0,Math.ceil(S.time));set('hMoves',Math.floor(t/60)+':'+String(t%60).padStart(2,'0'),true);$('hMovesL').textContent='⏱️ Time'}
  else if(isOrder()){set('hMoves',S.miss);$('hMovesL').textContent='🔎 Misses'}
  else if(S.def&&S.def.puzzle){set('hMoves',S.undos);$('hMovesL').textContent='↶ Undos'}
  else if(S.def&&S.def.quiz){const q=S.quiz;set('hMoves',q?Math.min(q.i+1,q.qs.length)+'/'+q.qs.length:'–');$('hMovesL').textContent='❓ Question'}
  else{set('hMoves',Number.isFinite(S.moves)?S.moves:'∞');$('hMovesL').textContent='⛏️ Moves'}
  if(!S.def)return;const g=S.def.goal,done=S.def&&goalDone(),pr=g.k==='score'?`${Math.min(S.score,g.n)}/${g.n}`:g.k==='rush'&&S.timerOn?`${S.made} made`:g.k==='clear'?`${S.pzTotal-tilesLeft()}/${S.pzTotal}`:g.k==='quiz'?(S.quiz?`${S.quiz.right} right`:''):`${Math.min(S.prog,g.n)}/${g.n}`;
- $('goal').className='goal'+(done?' done':'')+(isOrder()&&!done?' order':'');$('goal').innerHTML=`<span>${isOrder()?'🧾':'🎯'} ${goalText(true)}</span>${pr?`<span class="gp">${pr}</span>`:''}`}
+ const gt=goalText(true);$('goal').className='goal'+(done?' done':'')+(isOrder()&&!done?' order':'')+(gt.replace(/<[^>]+>/g,'').length>15?' long':'');$('goal').innerHTML=`<span>${isOrder()?'🧾':'🎯'} ${gt}</span>${pr?`<span class="gp">${pr}</span>`:''}`}
 /* a salt waiting to be named shows no name yet (the list sits right under the board on phones) */
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(0,8).map((cp,i)=>`<li><b>${cp.html}</b><span>${i===0&&S.hideName===cp?'✍️ name it…':esc(cp.name)}</span></li>`).join(''):'<li class="empty">No salts yet. Make one!</li>'}
 function lvRow(){const L=levelList();if(!L){$('lvRow').innerHTML='';$('lvRow').classList.add('hidden');return}$('lvRow').classList.remove('hidden');
- $('lvRow').innerHTML=L.map((l,i)=>{const sm=S.mode==='mine'?J.mine[l.id]:S.mode==='puzzle'?(l.daily?(J.day&&J.day.done[l.daily]):J.puz[l.id]):0,st=S.mode!=='learn'?(sm?'★'.repeat(sm)+'☆'.repeat(3-sm):'☆☆☆'):(J.learn[l.id]?'✓':'');
-  return `<button type="button" class="lv ${i===S.lv?'on':''}" aria-pressed="${i===S.lv}" aria-label="${l.daily?'':'Level '+(S.mode==='puzzle'?i:i+1)+': '}${esc(l.t)}${st?', '+st.replace(/★/g,'star ').replace(/☆/g,''):''}" data-i="${i}">${l.daily?'📅':S.mode==='puzzle'?i:i+1}<small>${st?st.replace(/(☆+)/,'<i class="un">$1</i>'):'&nbsp;'}</small></button>`}).join('');
+ $('lvRow').innerHTML=L.map((l,i)=>{const rs=v=>v>=2500?3:v>=1500?2:v?1:0,sm=S.mode==='mine'?J.mine[l.id]:S.mode==='puzzle'?(l.daily?(J.day&&J.day.done[l.daily]):J.puz[l.id]):S.mode==='rush'?rs(l.dailyRush?(J.dr&&J.dr.d===today()?J.dr.best:0):J.rush):0,st=S.mode!=='learn'?(sm?'★'.repeat(sm)+'☆'.repeat(3-sm):'☆☆☆'):(J.learn[l.id]?'✓':'');
+  return `<button type="button" class="lv ${i===S.lv?'on':''}" aria-pressed="${i===S.lv}" aria-label="${l.daily||l.ico?'':'Level '+(S.mode==='puzzle'?i:i+1)+': '}${esc(l.t)}${st?', '+st.replace(/★/g,'star ').replace(/☆/g,''):''}" data-i="${i}">${l.ico||(l.daily?'📅':S.mode==='puzzle'?i:i+1)}<small>${st?st.replace(/(☆+)/,'<i class="un">$1</i>'):'&nbsp;'}</small></button>`}).join('');
  $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.i;lvSet(S.mode,S.lv);setup()});
  const on=$('lvRow').querySelector('.lv.on');if(on)$('lvRow').scrollLeft=Math.max(0,on.offsetLeft-$('lvRow').clientWidth/2)}
 function refPanel(){const ions=S.pool?[...S.pool.cat,...S.pool.an].map(id=>ION[id]):[];
@@ -1144,26 +1199,27 @@ function video(){const v=VIDEO_FOR[S.def&&S.def.video];const src=v?`https://www.
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
 function namesOn(){if(S.show!=='full')return false;const v=ui.names[S.mode];return v==null?S.mode!=='rush':v}
 function paintToggles(){const n=namesOn();$('namesBtn').setAttribute('aria-pressed',n);$('namesBtn').disabled=S.show!=='full';$('namesBtn').textContent=S.show!=='full'?'🏷️ Names off here':'🏷️ Names';$('board').classList.toggle('nonames',!n);$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound'}
-function setup(){stopTimer();ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:S.mode==='check'?CHECK:RUSH;
+function setup(){stopTimer();ovHide();const L=levelList();if(L)S.lv=Math.max(0,Math.min(L.length-1,S.lv));S.def=L?L[S.lv]:S.mode==='check'?CHECK:RUSH;SEEDED=S.def.dailyRush?dayRng('saltmine-rush-'+today()):null;
  $('practice').classList.toggle('quiz',!!S.def.quiz);$('undoBtn').classList.toggle('hidden',!S.def.puzzle);$('clearBtn').classList.toggle('hidden',!!S.def.puzzle);
  const pg=S.def.puzzle?pzGrid(S.def):null,pzIds=pg?[...new Set(pg.flat().filter(Boolean))]:[];
  S.show=S.def.show||'full';S.pool=pg?{cat:pzIds.filter(id=>ION[id].cat),an:pzIds.filter(id=>!ION[id].cat)}:S.def.quiz?{cat:[],an:[]}:S.def.random?randomPool(S.def.myst):S.def.hyd?hydIons(S.def):{cat:S.def.cat||[],an:[...(S.def.an||[]),...levelAtoms(S.def)]};S.colors={};S.pool.cat.forEach((id,i)=>S.colors[id]=CAT_COL[i%CAT_COL.length]);S.pool.an.forEach((id,i)=>S.colors[id]=AN_COL[i%AN_COL.length]);
  S.bias={};const g=S.def.goal;if(g.k==='make'){S.bias[g.c]=S.bias[g.a]=1.8}if(g.k==='ion')S.bias[g.ion]=1.6;S.noGoal=0;
  S.pairs=S.def.hyd?hydPairs(S.def):poolPairs(S.pool.cat,S.pool.an,S.def.mol);if(S.def.hyd){S.colors['H2O']='#f2fbff';const need={};S.pairs.forEach(cp=>{need[cp.C.id]=(need[cp.C.id]||0)+cp.m;need[cp.A.id]=(need[cp.A.id]||0)+cp.n});Object.keys(need).forEach(id=>S.bias[id]=need[id]/S.pairs.length)}
  if(S.def.mol){const need={};S.def.mol.forEach(f=>{const c=MOLS[f];need[c.C.id]=(need[c.C.id]||0)+c.m;need[c.A.id]=(need[c.A.id]||0)+c.n});Object.keys(need).forEach(id=>S.bias[id]=need[id]/S.def.mol.length)}
- if(S.nq)clearTimeout(S.nq.auto);S.gen=(S.gen||0)+1;S.dragging=false;S.nqNote='';S.hideName=null;Object.assign(S,{score:0,combo:0,made:0,prog:0,moves:S.def.moves||Infinity,time:S.def.time||0,named:new Set(),log:[],sel:[],slip:'',hinted:false,msg:'',msgK:'',playing:false,lock:false,nq:null,nameRight:0,ticket:null,miss:0,tkHist:[],hist:[],undos:0,pzDead:false,pzHint:false,quiz:null});
+ if(S.nq)clearTimeout(S.nq.auto);S.gen=(S.gen||0)+1;S.dragging=false;S.nqNote='';S.hideName=null;Object.assign(S,{score:0,combo:0,made:0,prog:0,moves:S.def.moves||Infinity,time:S.def.time||0,named:new Set(),log:[],sel:[],slip:'',hinted:false,msg:'',msgK:'',playing:false,lock:false,nq:null,nameRight:0,ticket:null,miss:0,tkHist:[],hist:[],undos:0,pzDead:false,pzHint:false,quiz:null,newDex:[],roundSlips:0,froze:false});
  EL.forEach(el=>el.remove());EL.clear();S.grid=Array.from({length:H},()=>Array(W).fill(null));
  if(pg){for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(pg[r][c]){S.grid[r][c]={id:++S.idc,ion:pg[r][c],spawn:r-H}}S.pzTotal=tilesLeft()}
  else if(!S.def.quiz){for(let r=H-1;r>=0;r--)for(let c=0;c<W;c++){const t=newTile();t.spawn=r-H;S.grid[r][c]=t}
   if(!findMove())shuffleBoard();if(isOrder())newTicket()}sync();paintUndo();
- $('modeTitle').innerHTML=S.mode==='rush'?'Salt Rush<small>Mixed ions • name each new salt</small>':S.def.quiz?'Skill Check<small>Name it · write the formula · ionic, covalent or acid?</small>':`${S.def.daily?'📅':S.mode==='learn'?'Lesson':S.mode==='puzzle'?'Puzzle':'Level'} ${S.def.daily?'':(S.mode==='puzzle'?S.lv:S.lv+1)+': '}${esc(S.def.t)}<small>${MODES.find(m=>m.id===S.mode).title}</small>`;
+ $('modeTitle').innerHTML=S.mode==='rush'?(S.def.dailyRush?'📅 Daily Rush<small>Same start for everyone today • beat your best</small>':'Salt Rush<small>Mixed ions • name each new salt</small>'):S.def.quiz?'Skill Check<small>Name it · write the formula · ionic, covalent or acid?</small>':`${S.def.daily?'📅':S.mode==='learn'?'Lesson':S.mode==='puzzle'?'Puzzle':'Level'} ${S.def.daily?'':(S.mode==='puzzle'?S.lv:S.lv+1)+': '}${esc(S.def.t)}<small>${MODES.find(m=>m.id===S.mode).title}</small>`;
  $('board').setAttribute('aria-label',S.def.mol?'Atom and ion tiles. Pick touching tiles to make a compound.':'Ion tiles. Pick touching tiles to make a salt.');
  paintToggles();hud();renderLog();lvRow();refPanel();video();drawSel();intro()}
+const introFocus=()=>{if(S.booted)setTimeout(()=>{const g=$('goBtn');if(g&&!$('ov').classList.contains('hidden')&&!document.querySelector('.ddtour-pop,[data-ddtour-open]'))g.focus({preventScroll:true})},60)};
 function intro(){if(S.def.quiz)return quizIntro();const d=S.def,mv=Number.isFinite(S.moves)?` in ${S.moves} moves`:'';
  let h=`<p class="ovk">${S.mode==='learn'?'Salt School · Lesson '+(S.lv+1):S.mode==='mine'?'Mine Levels · Level '+(S.lv+1):S.mode==='puzzle'?'Puzzle Vault · '+(d.daily?'Today’s Vault · '+fmtDay(d.daily):'Puzzle '+S.lv):'Test yourself'}</p><h3 id="ovT">${esc(d.t)}</h3>`;
  const sc=d.daily?'daily':SCENE[d.id];if(sc)h=ART('scene-'+sc,'scene')+h;else if(d.coach)h=ART('por-halie','por')+h;
  if(d.id==='zero')h+=`<div class="duo">${ART('por-cat','','Cat, a positive ion')}${ART('por-annie','','Annie, a negative ion')}</div>`;
- if(d.coach)h+=`<p>${d.coach}</p>`;if(d.daily&&J.day&&J.day.last!==d.daily){const s=dayStreak();h+=s?`<p>🔥 Your streak: <b>${s}</b> day${s===1?'':'s'}. Crack today’s vault to keep it going.</p>`:J.day.best?`<p>🔥 Start a new streak today (your best: ${J.day.best} day${J.day.best===1?'':'s'}).</p>`:''}if(d.puzzle&&d.id!=='pz1')h+='<p>🧩 No new tiles fall in. Clear <b>every</b> tile: tiles above a salt drop when it goes, so plan the order. <b>↶ Undo</b> takes a salt back.</p>';
+ if(d.coach)h+=`<p>${d.coach}</p>`;if(d.dailyRush){const b=J.dr&&J.dr.d===today()?J.dr.best:0;h+=`<p>📅 The same starting board for everyone today. Play it as often as you like: your best today counts.${b?` Today’s best: <b>${b}</b>.`:''}</p>`}if(d.daily&&J.day&&J.day.last!==d.daily){const s=dayStreak();h+=s?`<p>🔥 Your streak: <b>${s}</b> day${s===1?'':'s'}. Crack today’s vault to keep it going.</p>`:J.day.best?`<p>🔥 Start a new streak today (your best: ${J.day.best} day${J.day.best===1?'':'s'}).</p>`:''}if(d.puzzle&&d.id!=='pz1')h+='<p>🧩 No new tiles fall in. Clear <b>every</b> tile: tiles above a salt drop when it goes, so plan the order. <b>↶ Undo</b> takes a salt back.</p>';
  if(S.mode==='mine'&&S.lv===0)h+='<p>Make each salt, then <b>build its name</b> for +50. Bigger salts score more, and salts in a row build a 🔥 combo.</p>';
  if(!d.coach){const notes=[];if(isOrder())notes.push(d.tk==='formula'?`🧾 Each <b>order</b> shows a formula. Build it, then name it. Other ${d.noun||'salts'} don’t count.`:`🧾 Each <b>order</b> gives a name. Build that formula. Other ${d.noun||'salts'} don’t count.`);
   if(d.mixed)notes.push('⚖️ Metal or not? Metal + nonmetal → ionic (no prefixes). Two nonmetals → covalent (prefixes).');else if(d.mol)notes.push('⬡ Hexagons are atoms: two nonmetals make a covalent molecule. Name it with prefixes.');
@@ -1175,14 +1231,20 @@ function intro(){if(S.def.quiz)return quizIntro();const d=S.def,mv=Number.isFini
   if(notes.length)h+=notes.map(t=>`<p>${t}</p>`).join('')}
  if(S.mode==='rush')h+=`<p>A new mix of ions each round. Make salts fast; build each new name for +50.</p><div class="row2"><button type="button" class="sw" id="tmBtn" aria-pressed="${S.timerOn}">${S.timerOn?'⏱️ Timer on (90 s)':'⏱️ Timer off (20 salts)'}</button></div>`;
  h+=`<p class="ovgoal">🎯 ${goalText()}${mv}</p><button type="button" class="dd-btn dd-wide" id="goBtn">Start ▶</button>`;
- ovShow(h);$('goBtn').onclick=start;const tb=$('tmBtn');if(tb)tb.onclick=()=>{S.timerOn=!S.timerOn;ui.timer=S.timerOn;saveUI();S.time=S.timerOn?RUSH.time:0;intro();hud()}}
+ ovShow(h);introFocus();$('goBtn').onclick=start;const tb=$('tmBtn');if(tb)tb.onclick=()=>{S.timerOn=!S.timerOn;ui.timer=S.timerOn;saveUI();S.time=S.timerOn?RUSH.time:0;intro();hud()}}
 function start(){if(S.def.daily&&S.def.daily!==today()&&!S.made){setup();return}ac();ovHide();S.playing=true;S.t0=Date.now();S.msg='';drawSel();paintUndo();
  /* phones: meter, board and Make it / Hint / Clear all on screen, clear of Safari's bottom toolbar */
  if(window.ddView&&phone())try{ddView.reveal($('actRow'),{block:'nearest',keep:$('meter'),margin:84})}catch(e){}if(S.mode==='rush'&&S.timerOn)startTimer();
  const t=S.grid[S.kf[0]]&&S.grid[S.kf[0]][S.kf[1]];if(t&&EL.get(t.id)&&matchMedia('(hover:hover)').matches)EL.get(t.id).focus({preventScroll:true})}
 let TM=0;function startTimer(){stopTimer();let last=Date.now();TM=setInterval(()=>{const now=Date.now(),dt=Math.min(.5,(now-last)/1000);last=now;if(!S.playing||S.nq||document.hidden)return;S.time-=dt;hud();if(S.time<=0&&!S.lock)endRush()},250)}
 function stopTimer(){clearInterval(TM);TM=0}
-function endOverlay(h){S.playing=false;S.dragging=false;if($('undoBtn'))$('undoBtn').disabled=true;stopTimer();S.sel=[];clearHint();drawSel();ovShow(h)}
+function roundSummary(){if(PROJ||S.def.quiz)return '';const cps=S.log||[];if(!cps.length)return '';
+ const fams=[...new Set(cps.map(topicOf))].map(f=>MSHORT[f]||f),nd=(S.newDex||[]),n=cps.length,sl=S.roundSlips||0;
+ return `<div class="learned"><b class="h">🧠 You practiced</b><ul><li>${n} ${n===1?'compound':'compounds'}: ${esc(fams.join(', '))}.</li>${nd.length?`<li>🆕 New in your collection: ${nd.slice(0,5).map(c=>c.html).join(', ')}${nd.length>5?` (+${nd.length-5} more)`:''}</li>`:''}${sl?`<li>🔁 ${sl} slip${sl===1?'':'s'} saved: ${sl===1?'it comes':'they come'} back in Skill Check to fix.</li>`:''}</ul></div>`}
+function tomorrowLine(){if(PROJ)return '';const now=Date.now(),soon=(J.mist||[]).filter(m=>m.due<=now+DAY).length,s=dayStreak(),tm=dayAfter(today()),k=DAILY_SETS[dailyTier(tm,S.course)].t,bits=[];
+ if(!S.def.daily)bits.push(`📅 Tomorrow’s vault: <b>${esc(k)}</b>`);if(s)bits.push(`🔥 keep your ${s}-day streak`);if(soon)bits.push(`🔁 ${soon} to fix in Skill Check`);
+ return bits.length?`<p class="tmrw">${bits.join(' · ')}</p>`:''}
+function endOverlay(h){const extra=roundSummary()+tomorrowLine();if(extra){const i=h.indexOf('<button type="button" class="dd-btn dd-wide"');h=i<0?h+extra:h.slice(0,i)+extra+h.slice(i)}S.playing=false;S.dragging=false;if($('undoBtn'))$('undoBtn').disabled=true;stopTimer();S.sel=[];clearHint();drawSel();ovShow(h)}
 function win(){const L=levelList(),i=S.lv;sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti();
  if(S.mode==='learn'){J.learn[S.def.id]=1;badgeCheck();const last=i===L.length-1;
   endOverlay(`${last?ART('scene-graduate','scene'):ART('por-halie-cheer','por')}<p class="ovk">Lesson ${i+1} done</p><h3 id="ovT">✅ ${esc(S.def.t)}</h3><p style="text-align:center">You made ${S.made} ${S.made===1?(S.def.noun||'salts').replace(/s$/,''):(S.def.noun||'salts')}. Score: <b>${S.score}</b></p>
@@ -1190,7 +1252,7 @@ function win(){const L=levelList(),i=S.lv;sfx('win');if(window.ddParty&&!RM)try{
   $('nxBtn').onclick=()=>{if(last){pickMode('mine')}else{S.lv++;lvSet('learn',S.lv);setup()}}}
  else if(S.def.puzzle){const stars=S.undos===0&&!S.pzHint?3:S.undos<=2?2:1,id=S.def.id,dl=S.def.daily;if(PROJ){}else if(dl){dayWin(dl,stars);buildModes();track({mode:'Today’s Vault',topic:'Today’s Vault: '+(DAILY_SETS[S.def.tier]||{t:'Hand-built'}).t,item:dl,correct:!S.pzDead&&!S.undos,slip:S.pzDead?'dead-end':S.undos?'undo':''})}else J.puz[id]=Math.max(J.puz[id]||0,stars);badgeCheck();const last=i===L.length-1;
   endOverlay(`${ART('por-halie-cheer','por')}<p class="ovk">${PROJ?'Class vault cracked':dl?(dl===today()?'Today’s':'Yesterday’s')+' vault cracked · 🔥 '+dayStreak()+'-day streak':'Puzzle '+i+' cracked'}</p><h3 id="ovT">${esc(S.def.t)}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-  <p style="text-align:center">All ${S.pzTotal} tiles cleared in ${S.made} salts · ${S.undos} undo${S.undos===1?'':'s'}</p>${stars<3?`<p style="text-align:center;font-size:13.5px;color:#5c6a75">No undos and no hint for 3 stars.</p>`:''}${dl?`<p style="text-align:center">📅 ${dl===today()?'Tomorrow’s vault':'Today’s vault is ready'}: ${esc(DAILY_SETS[dailyTier(dl===today()?dayAfter(dl):today(),S.course)].t)}.</p>`:''}
+  <p style="text-align:center">All ${S.pzTotal} tiles cleared in ${S.made} salts · ${S.undos} undo${S.undos===1?'':'s'}</p>${stars<3?`<p style="text-align:center;font-size:13.5px;color:#5c6a75">No undos and no hint for 3 stars.</p>`:''}${S.froze?'<p style="text-align:center">🧊 A streak freeze kept your streak alive.</p>':''}${dl?`<p style="text-align:center">📅 ${dl===today()?'Tomorrow’s vault':'Today’s vault is ready'}: ${esc(DAILY_SETS[dailyTier(dl===today()?dayAfter(dl):today(),S.course)].t)}.</p>`:''}
   <button type="button" class="dd-btn dd-wide" id="nxBtn">${last?'Try a Skill Check 📝':dl?'Hand-built puzzles →':'Next puzzle →'}</button><div class="row2"><button type="button" class="dd-btn-quiet" id="agBtn">Play again ↻</button></div>`);
   $('nxBtn').onclick=()=>{if(last)pickMode('check');else{S.lv++;lvSet('puzzle',S.lv);setup()}}}
  else{const left=S.moves,od=isOrder(),stars=od?(S.miss<=1?3:S.miss<=3?2:1):left>=Math.ceil(S.def.moves/4)?3:left>0?2:1,id=S.def.id;J.mine[id]=Math.max(J.mine[id]||0,stars);badgeCheck();const last=i===L.length-1;
@@ -1203,10 +1265,11 @@ function lose(){sfx('bad');const g=S.def.goal;
  endOverlay(`${ART('por-halie-oops','por')}<p class="ovk">Out of moves</p><h3 id="ovT">So close!</h3><p style="text-align:center">🎯 ${goalText()}: <b>${g.k==='score'?S.score:S.prog} / ${g.n}</b></p>
  <p>Tip: ${g.k==='make'||g.k==='ion'?'Hunt for the goal ions first. 💡 Hint shows a goal salt when one is on the board.':`Bigger ${S.def.noun||'salts'} (more tiles) score more, and a 🔥 combo multiplies your points.`}</p>
  <button type="button" class="dd-btn dd-wide" id="agBtn">Try again ↻</button>`);$('agBtn').onclick=setup;setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
-function endRush(){if(!S.playing)return;sfx('win');const stars=S.score>=2500?3:S.score>=1500?2:S.made?1:0,best=S.score>J.rush;J.rush=Math.max(J.rush,S.score);badgeCheck();
+function endRush(){if(!S.playing)return;sfx('win');const stars=S.score>=2500?3:S.score>=1500?2:S.made?1:0,best=S.score>J.rush;J.rush=Math.max(J.rush,S.score);
+ let dBest=null;if(S.def.dailyRush&&!PROJ){const td=today(),old=J.dr&&J.dr.d===td?J.dr.best:0;dBest={old,now:Math.max(old,S.score),nw:S.score>old};J.dr={d:td,best:dBest.now};lvRow()}badgeCheck();
  if(stars>=2&&window.ddParty&&!RM)try{ddParty.big()}catch(e){}if(stars)confetti();
- endOverlay(`${ART(stars>=2?'por-halie-cheer':'por-halie-oops','por')}<p class="ovk">Salt Rush</p><h3 id="ovT">${S.timerOn?'⏱️ Time!':'Round done'}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
- <p style="text-align:center">Score <b>${S.score}</b>${best?' · 🏆 new best!':' · best '+J.rush}<br>${S.made} salt${S.made===1?'':'s'} · ${S.nameRight} name${S.nameRight===1?'':'s'} right first try</p>
+ endOverlay(`${ART(stars>=2?'por-halie-cheer':'por-halie-oops','por')}<p class="ovk">${S.def.dailyRush?'📅 Daily Rush':'Salt Rush'}</p><h3 id="ovT">${S.timerOn?'⏱️ Time!':'Round done'}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+ <p style="text-align:center">Score <b>${S.score}</b>${dBest?(dBest.nw?' · 📅 new best today!':' · today’s best '+dBest.now):best?' · 🏆 new best!':' · best '+J.rush}<br>${S.made} salt${S.made===1?'':'s'} · ${S.nameRight} name${S.nameRight===1?'':'s'} right first try</p>
  <button type="button" class="dd-btn dd-wide" id="agBtn">New round ↻</button>`);$('agBtn').onclick=setup;setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
 
 /* ---------- modes, course, buttons ---------- */
@@ -1257,7 +1320,7 @@ $('projExit').onclick=e=>{e.preventDefault();params.delete('project');location.s
 addEventListener('keydown',e=>{if(e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(e.key==='V'||e.key==='v')&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))){const q=new URLSearchParams(location.search);
  if(q.has('project'))q.delete('project');else{q.set('project','');q.set('mode','puzzle');if(!q.get('level'))q.set('level','daily');q.set('course',S.course)}location.search=q.toString().replace(/project=(&|$)/,'project$1')}});
 {const pc=(params.get('course')||'').toUpperCase();if(COURSES.includes(pc))S.course=pc;const pm=params.get('mode');if(MODES.some(m=>m.id===pm)){S.mode=pm;const lr=params.get('level'),lv=parseInt(lr,10);S.lv=pm==='puzzle'&&lr==='daily'?0:Number.isFinite(lv)?(pm==='puzzle'?lv:lv-1):lvGet(pm)}else S.lv=lvGet(S.mode)}
-buildModes();buildCourses();renderJ();setup();
+applySkin();buildModes();buildCourses();renderJ();setup();S.booted=true;
 if(params.get('mode'))addEventListener('load',()=>setTimeout(goTop,150));   /* deep link: open on the board */
 if(window.ddTour)ddTour.init({id:'saltmine',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!PROJ&&!J.xp&&!J.correct&&!params.get('mode')});
 addEventListener('DOMContentLoaded',()=>{refPanel();if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'#practice'})});
