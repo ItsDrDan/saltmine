@@ -5,7 +5,8 @@
  Drag across touching ion tiles to build a neutral salt: one kind of cation + one kind
  of anion, charges add to zero, lowest ratio. Each new salt is then named (4 choices;
  the wrong ones are real naming mistakes, each with a reason).
- Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) and 🧩 Puzzle Vault (10 hand-built boards) → ⏱️ Salt Rush (90 s) and 📝 Skill Check (10 questions; 🔁 missed names and formulas come back). Version 2.0 (2026-12-16): 📅 Daily Rush, topic mastery + Practice ▶ drills, salt collection, badge progress, board looks, streak freeze, round summary, Skill Check resume.
+ Modes: 🎓 Salt School (12 lessons) → ⛏️ Mine Levels (25) and 🧩 Puzzle Vault (20 hand-built boards; 2 are CHEM 1A hydrates) → ⏱️ Salt Rush (90 s) and 📝 Skill Check (10 questions; 🔁 missed names and formulas come back). Version 2.1 (2026-12-16): 🏆 Daily Rush class board (games/brand/classboard.v1.js), ?drill= links, 10 more Puzzle Vault boards (2 CHEM 1A hydrate boards).
+ Version 2.0 (2026-12-16): 📅 Daily Rush, topic mastery + Practice ▶ drills, salt collection, badge progress, board looks, streak freeze, round summary, Skill Check resume.
  Version 1.9 (2026-12-16): review fixes (big screens, landscape, keyboard, taps, daily rollover) + today's vault on the Puzzle Vault tile.
  Version 1.8 (2026-12-16).
  Built from game-template.html (2026-12-16). Shared pieces: chemparse, tour.v2, track,
@@ -26,6 +27,7 @@
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/classboard.v1.js"></script><!-- ddBoard: opt-in Daily Rush class board -->
 <script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script>
 <style>
 :root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
@@ -95,7 +97,7 @@ body.proj .boardcol{width:100%;max-width:min(96vw,calc(100vh - 320px));margin:0 
 .meter .ch{background:#fff;border:1px solid #e6dcc6;border-radius:999px;padding:2px 10px;font-weight:900;white-space:nowrap}.meter .chn{font-weight:700;font-size:.8em;color:#5c6a75;margin-left:4px}
 .stat.low{background:#fde3df!important;color:#a3271b}.stat.low b{color:#a3271b}
 .learned{background:#f3fbf6;border:2px solid #cfe9d8;border-radius:14px;padding:8px 12px;margin:10px 0;text-align:left;font-size:14px}.learned b.h{display:block;margin-bottom:2px}.learned ul{margin:2px 0 0;padding-left:18px}.learned li{margin:2px 0}
-.tmrw{background:#f2f6ff;border:2px dashed #c9d6f2;border-radius:14px;padding:7px 12px;margin:8px 0 10px;text-align:center;font-size:14px;font-weight:700;color:#2b3a67}
+.tmrw{background:#f2f6ff;border:2px dashed #c9d6f2;border-radius:14px;padding:7px 12px;margin:8px 0 10px;text-align:center;font-size:14px;font-weight:700;color:#2b3a67}.tmrw #seeBoard{display:block;margin:8px auto 2px}
 .bp{display:block;height:6px;border-radius:9px;background:#e7ebef;margin-top:4px;overflow:hidden}.bp i{display:block;height:100%;background:#f0b94a}.bpn{font-size:11.5px;font-weight:800;color:#5c6a75}
 .jsec{margin-top:14px}.jsec h4{margin:0 0 6px;font-size:15px}.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;margin:6px 0}.mrow .mn{font-weight:800;font-size:13.5px}.mrow .mb{grid-column:1/-1;height:9px;border-radius:9px;background:#e7ebef;overflow:hidden}.mrow .mb i{display:block;height:100%;border-radius:9px}
 .mrow .mp{font-size:12px;font-weight:800;color:#5c6a75}.mrow button{font:inherit;font-size:12.5px;font-weight:800;border:2px solid #cfd8f0;background:#fff;color:#3346a8;border-radius:999px;padding:3px 10px;cursor:pointer;min-height:32px}
@@ -269,6 +271,7 @@ body.skin-gold #board{background:radial-gradient(circle at 20% 15%,#b8924a 0,tra
  </div>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
+<details class="card side" id="classBoard"><summary>🏆 Class board · Daily Rush <span class="badge" id="lbChip" style="margin-left:auto;margin-right:6px">Join</span></summary><div class="body" id="lbBody"><p>Loading…</p></div></details>
 <details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
  <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
  <img class="jpose" src="assets/pose-halie.webp" alt="Halie the salt miner with Cat and Annie" width="150" height="150" onerror="this.remove()">
@@ -665,7 +668,19 @@ const PUZZLES=[
  {id:'pz7',t:'Phosphate Stack',key:{C:'Ca^2+',N:'Na^+',p:'PO4^3-',h:'OH^-'},rows:['......','......','......','ChN.N.','NCp.C.','pNCphh'],show:'charge'},
  {id:'pz8',t:'No Charges',key:{A:'Al^3+',K:'K^+',s:'S^2-',n:'N^3-'},rows:['......','......','n.sK..','s.KK..','sKnA..','KAAs..'],show:'bare'},
  {id:'pz9',t:'Tin Twins',key:{S:'Sn?',P:'Pb?',o:'O^2-',c:'Cl^-'},rows:['......','......','......','P..S.c','o..coc','oPccSc'],show:'bare'},
- {id:'pz10',t:'Deep Vault',key:{F:'Fe?',C:'Ca^2+',A:'Al^3+',o:'O^2-',c:'Cl^-',s:'SO4^2-'},rows:['F.....','A.....','co..c.','cs.osA','cCFsAs','oFccCc'],show:'bare'}];
+ {id:'pz10',t:'Deep Vault',key:{F:'Fe?',C:'Ca^2+',A:'Al^3+',o:'O^2-',c:'Cl^-',s:'SO4^2-'},rows:['F.....','A.....','co..c.','cs.osA','cCFsAs','oFccCc'],show:'bare'},
+/* v2.1: 10 more, found by a search with the solver above (scratch generator; each kept only if it clears and most first moves are dead ends). course:'1A' = hydrate boards, CHEM 1A only */
+ {id:'pz11',t:'Nitrate Narrows',key:{A:'Mg^2+',B:'O^2-',C:'NO3^-',D:'Al^3+',E:'K^+'},rows:['......','......','......','.A....','BCCC..','CCDECA'],show:'charge'},
+ {id:'pz12',t:'Carbonate Cliff',key:{A:'NH4^+',B:'Ca^2+',C:'Cl^-',D:'CO3^2-'},rows:['......','......','......','..A..B','..CCCD','..DABA'],show:'charge'},
+ {id:'pz13',t:'Roman Road',key:{A:'Fe?',B:'Cu?',C:'Cl^-',D:'O^2-'},rows:['......','......','......','...A.B','C.CCCC','B.DDBA'],show:'charge',coach:'❓ metals again, now two of them. The anions you link decide each charge: Cu + O<sup>2−</sup> could be copper(I) oxide or copper(II) oxide.'},
+ {id:'pz14',t:'Sulfate Shaft',key:{A:'Na^+',B:'Fe?',C:'SO4^2-',D:'OH^-'},rows:['......','......','......','.AB...','CCAC..','DCDBB.'],show:'charge'},
+ {id:'pz15',t:'Lead Lode',key:{A:'O^2-',B:'Sn?',C:'Cl^-',D:'Pb?',E:'S^2-'},rows:['......','......','...A..','...B.C','.B.DCD','CCCAEC'],show:'bare'},
+ {id:'pz16',t:'Phosphate Falls',key:{A:'NO3^-',B:'Ba^2+',C:'PO4^3-',D:'Al^3+'},rows:['......','......','....A.','AB..C.','CA.BB.','ADBCAD'],show:'charge'},
+ {id:'pz17',t:'Hydroxide Hollow',key:{A:'Zn^2+',B:'OH^-',C:'S^2-',D:'Al^3+'},rows:['......','......','....A.','.BB.C.','.DCDB.','BADCBC'],show:'bare'},
+ {id:'pz18',t:'Grand Vault',key:{A:'SO4^2-',B:'Cu?',C:'N^3-',D:'Mg^2+',E:'Cl^-',F:'NH4^+'},rows:['......','......','A.B...','BAC.D.','BBCEC.','FFDCDD'],show:'bare',coach:'The biggest vault: three cations, three anions. Plan which salt each tile ends up in before you start.'},
+ {id:'pz19',t:'Blue Crystal',key:{A:'Cl^-',B:'H2O',C:'Li^+',D:'Cu^2+'},rows:['......','......','......','.A.B..','CDAAB.','DBACAA'],show:'charge',course:'1A',coach:'CHEM 1A: blue-ringed H<sub>2</sub>O tiles join a salt as its waters of hydration (CuCl<sub>2</sub>·2H<sub>2</sub>O). Leave the waters next to the salt that needs them.'},
+ {id:'pz20',t:'Hydrate Hall',key:{A:'H2O',B:'Ba^2+',C:'Br^-',D:'Ca^2+',E:'Cl^-'},rows:['......','......','......','A.ABC.','BCDAAE','EDCEEC'],show:'charge',course:'1A'}];
+const pzFor=c=>PUZZLES.filter(p=>!p.course||p.course===c);
 const pzGrid=p=>p.rows.map(r=>[...r].map(ch=>ch==='.'?null:p.key[ch]));
 /* every salt one path can make on a grid: [{cells, cp}] (a set of cells once) */
 function pzMoves(g){const Hh=g.length,Ww=g[0].length,out=[],seen=new Set();
@@ -723,7 +738,7 @@ function pzDaily(date,course){const tier=dailyTier(date,course),T=DAILY_SETS[tie
   const r=good/mv.length;if(unsure||r<T.fit[0]||r>T.fit[1])continue;
   const key={},rev={};let ch=0;const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';g.forEach(row=>row.forEach(x=>{if(x&&!rev[x]){rev[x]=L[ch++];key[rev[x]]=x}}));
   return {id:'daily',daily:date,tier,course:tier===5?'1A':'',t:'Today’s Vault: '+T.t,key,rows:g.map(row=>row.map(x=>x?rev[x]:'.').join('')),show:T.show,dead:mv.length-good,firsts:mv.length}}
- const p=PUZZLES[Math.floor(R()*PUZZLES.length)];return Object.assign({},p,{id:'daily',daily:date,tier,course:tier===5?'1A':'',t:'Today’s Vault: '+p.t})}
+ const pl=pzFor(course),p=pl[Math.floor(R()*pl.length)];return Object.assign({},p,{id:'daily',daily:date,tier,course:tier===5?'1A':'',t:'Today’s Vault: '+p.t})}
 /*CORE-END*/
 
 /* ============================== GAME SETTINGS ============================== */
@@ -736,7 +751,7 @@ const SCENE={zero:'entrance',roman:'rust',poly:'poly',myst:'mystery',order:'orde
  salt:'tunnels',rust:'rust',order1:'orders',ammon:'poly',myst1:'mystery',cov1:'covalent',acid1:'acid',mix1:'fork',hyd1:'hydrate'};
 const MODES=[{id:'learn',title:'Salt School',short:'12 short lessons, no move limit',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
  {id:'mine',title:'Mine Levels',short:'25 levels: ionic, covalent, acids, hydrates',icon:'⛏️',mb:'#fff1d6',ma:'#d9a441',group:'Practice'},
- {id:'puzzle',title:'Puzzle Vault',short:'📅 a new vault every day + 10 hand-built boards',icon:'🧩',mb:'#eef0fb',ma:'#8a93c9',group:'Practice'},
+ {id:'puzzle',title:'Puzzle Vault',short:'📅 a new vault every day + 18 to 20 hand-built boards',icon:'🧩',mb:'#eef0fb',ma:'#8a93c9',group:'Practice'},
  {id:'rush',title:'Salt Rush',short:'90 seconds, mixed ions, ❓ metals',icon:'⏱️',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'},
  {id:'check',title:'Skill Check',short:'10 questions like the test',icon:'📝',mb:'#e9f4fb',ma:'#5f9bc4',group:'Test yourself'}];
 /* Puzzle Vault levels and the Skill Check (no board) */
@@ -750,7 +765,7 @@ function dailyDef(){const ds=today(),cr=dailyTier(ds,S.course)===5?'1A':'';if(DA
  try{const c=JSON.parse(localStorage.getItem(GAME_KEY+'-daily')||'null');if(c&&c.v===2&&c.daily===ds&&c.rows&&(c.course||'')===cr)p=c}catch(e){}
  if(!p){p=Object.assign(pzDaily(ds,S.course),{v:2});try{localStorage.setItem(GAME_KEY+'-daily',JSON.stringify(p))}catch(e){}}
  DAILY=Object.assign({puzzle:true,name:false,goal:{k:'clear'},video:['swap','poly','name','acid','cov','hyd'][p.tier]||'swap',coach:'📅 A new vault every day, the same one for everyone in class. '+DAILY_COACH[p.tier]},p);return DAILY}
-const pzList=()=>[dailyDef(),...PZL];
+const pzList=()=>[dailyDef(),...PZL.filter(p=>!p.course||p.course===S.course)];
 const CHECK={t:'Skill Check',quiz:true,name:false,show:'full',video:'name',goal:{k:'quiz',n:10}};
 const GROUPS=['Learn','Practice','Test yourself'];
 const VIDEO_FOR={swap:['2ZT9T8M2CWM',0,'Writing Ionic Formulas with the Swap-Drop Method'],name:['CTvvJRGMdxY',0,'How to Name Ionic Compounds! Binary Compounds Explained!'],
@@ -761,7 +776,7 @@ const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in orde
  ['#boardwrap','Drag across touching ions to make a salt. Diagonals count. You can also tap tiles one at a time. Then build its name from word tiles.'],
  ['#meter','This adds up the charges. A salt is neutral, so the total must be 0.'],
  ['#actRow','Make it ✓ makes your salt. 💡 Hint makes a salt glow (half points). In Puzzle Vault, ↶ Undo takes your last salt back.'],['#hud','Your score, combo, moves left and goal. On 🧾 order levels the goal shows a name: build that formula.'],
- ['#refPanel','Reference: the ions in this mine, the naming rules and Dr. Dan’s method cards. On no-charge levels you can peek at the charges here.'],['#journey','Your Journey: XP and badges (with how close you are), 📊 mastery by topic (Practice ▶ drills your weakest), your 🧂 salt collection, and board looks your vault streak unlocks.']];
+ ['#refPanel','Reference: the ions in this mine, the naming rules and Dr. Dan’s method cards. On no-charge levels you can peek at the charges here.'],['#classBoard','🏆 Class board: join with your class code and a nickname (never your full name) to compare today’s best timed Daily Rush score with your class. It starts over every day, and joining is up to you.'],['#journey','Your Journey: XP and badges (with how close you are), 📊 mastery by topic (Practice ▶ drills your weakest), your 🧂 salt collection, and board looks your vault streak unlocks.']];
 const W=6,H=6;
 const CAT_COL=['#ffb3a7','#ffd38f','#f7b0d2','#ffc8a2','#f4c27a','#e9b3f0'],AN_COL=['#9fd3f5','#a8e6cf','#c9b8f5','#b8e3ea','#d6e98f','#f3d0a6','#c4d0dc'];
 
@@ -817,14 +832,15 @@ const BADGES=[['first','🧂 First Salt','Make a salt',j=>j.correct>=1],['ten','
  ['bare','🧠 No Training Wheels','3 stars on a no-charge level',j=>MINE.some(l=>l.show==='bare'&&j.mine[l.id]>=3)],
  ['cov','⬡ Prefix Pro','10 covalent molecules',j=>j.cov>=10],['hyd','💧 Crystal Clear','5 hydrates',j=>j.hyd>=5],['acid','🧪 Acid Ace','10 acids',j=>j.acid>=10],
  ['rush','⏱️ Rush Hour','2000 in Salt Rush',j=>j.rush>=2000],
- ['puz','🧩 Vault Cracker','Clear all '+PUZZLES.length+' puzzles',j=>PUZZLES.every(l=>j.puz[l.id])],['check','📝 Test Ready','9 or 10 on a Skill Check',j=>j.check>=9],
+ ['puz','🧩 Vault Cracker','Clear every hand-built puzzle for your class',j=>pzFor(S.course).every(l=>j.puz[l.id])],['check','📝 Test Ready','9 or 10 on a Skill Check',j=>j.check>=9],
  ['fix','🔁 Comeback','Fix 10 old mistakes',j=>j.fixed>=10],
  ['streak3','🔥 On a Roll','Crack Today’s Vault 3 days in a row',j=>!!j.day&&j.day.best>=3],['streak7','📅 Vault Week','A 7-day vault streak',j=>!!j.day&&j.day.best>=7],
  ['streak30','🏆 Vault Keeper','A 30-day vault streak',j=>!!j.day&&j.day.best>=30]];
 const BPROG={ten:j=>[j.correct,10],fifty:j=>[j.correct,50],names:j=>[j.names,15],t2:j=>[j.t2,10],school:j=>[LEARN.filter(l=>j.learn[l.id]).length,LEARN.length],
  allmine:j=>[MINE.filter(l=>j.mine[l.id]).length,MINE.length],orders:j=>[j.orders,10],myst:j=>[j.myst,10],cov:j=>[j.cov,10],hyd:j=>[j.hyd,5],acid:j=>[j.acid,10],rush:j=>[j.rush,2000],
- puz:j=>[PUZZLES.filter(l=>j.puz[l.id]).length,PUZZLES.length],check:j=>[j.check,9],fix:j=>[j.fixed,10],streak3:j=>[j.day?j.day.best:0,3],streak7:j=>[j.day?j.day.best:0,7],streak30:j=>[j.day?j.day.best:0,30]};
+ puz:j=>{const L=pzFor(S.course);return[L.filter(l=>j.puz[l.id]).length,L.length]},check:j=>[j.check,9],fix:j=>[j.fixed,10],streak3:j=>[j.day?j.day.best:0,3],streak7:j=>[j.day?j.day.best:0,7],streak30:j=>[j.day?j.day.best:0,30]};
 /* 📊 Mastery: the last 12 first tries in each family (salts, names, formulas, skill checks) */
+const DRILL_SLUG={type1:'Type I (fixed charge)',roman:'Type II (Roman numeral)',polyatomic:'Polyatomic ions',covalent:'Covalent (prefixes)',acids:'Acids',hydrates:'Hydrates'};
 const MTOPICS=['Type I (fixed charge)','Type II (Roman numeral)','Polyatomic ions','Covalent (prefixes)','Acids','Hydrates'];
 const MSHORT={'Type I (fixed charge)':'Type I metals','Type II (Roman numeral)':'Roman numerals','Polyatomic ions':'Polyatomic ions','Covalent (prefixes)':'Covalent (prefixes)','Acids':'Acids','Hydrates':'Hydrates'};
 function mastRec(topic,ok){if(PROJ||typeof ok!=='boolean'||!topic)return;let tp=String(topic).replace(/^(Naming|Formula from name): /,'');if(tp==='Type II (find the charge)')tp='Type II (Roman numeral)';if(!MTOPICS.includes(tp))return;
@@ -1266,10 +1282,10 @@ function lose(){sfx('bad');const g=S.def.goal;
  <p>Tip: ${g.k==='make'||g.k==='ion'?'Hunt for the goal ions first. 💡 Hint shows a goal salt when one is on the board.':`Bigger ${S.def.noun||'salts'} (more tiles) score more, and a 🔥 combo multiplies your points.`}</p>
  <button type="button" class="dd-btn dd-wide" id="agBtn">Try again ↻</button>`);$('agBtn').onclick=setup;setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
 function endRush(){if(!S.playing)return;sfx('win');const stars=S.score>=2500?3:S.score>=1500?2:S.made?1:0,best=S.score>J.rush;J.rush=Math.max(J.rush,S.score);
- let dBest=null;if(S.def.dailyRush&&!PROJ){const td=today(),old=J.dr&&J.dr.d===td?J.dr.best:0;dBest={old,now:Math.max(old,S.score),nw:S.score>old};J.dr={d:td,best:dBest.now};lvRow()}badgeCheck();
+ let dBest=null;if(S.def.dailyRush&&!PROJ){const td=today(),old=J.dr&&J.dr.d===td?J.dr.best:0;dBest={old,now:Math.max(old,S.score),nw:S.score>old};J.dr={d:td,best:dBest.now};lvRow();if(S.timerOn&&window.ddBoard)try{ddBoard.post(dBest.now)}catch(e){}}badgeCheck();
  if(stars>=2&&window.ddParty&&!RM)try{ddParty.big()}catch(e){}if(stars)confetti();
  endOverlay(`${ART(stars>=2?'por-halie-cheer':'por-halie-oops','por')}<p class="ovk">${S.def.dailyRush?'📅 Daily Rush':'Salt Rush'}</p><h3 id="ovT">${S.timerOn?'⏱️ Time!':'Round done'}</h3><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
- <p style="text-align:center">Score <b>${S.score}</b>${dBest?(dBest.nw?' · 📅 new best today!':' · today’s best '+dBest.now):best?' · 🏆 new best!':' · best '+J.rush}<br>${S.made} salt${S.made===1?'':'s'} · ${S.nameRight} name${S.nameRight===1?'':'s'} right first try</p>
+ <p style="text-align:center">Score <b>${S.score}</b>${dBest?(dBest.nw?' · 📅 new best today!':' · today’s best '+dBest.now):best?' · 🏆 new best!':' · best '+J.rush}<br>${S.made} salt${S.made===1?'':'s'} · ${S.nameRight} name${S.nameRight===1?'':'s'} right first try</p>${dBest&&S.timerOn&&window.ddBoard?(ddBoard.joined()?`<p class="tmrw">🏆 Your best today is on the ${esc(ddBoard.code().toUpperCase())} class board. <button type="button" class="dd-btn-quiet" id="seeBoard">See the board</button></p>`:`<p class="tmrw">🏆 Compare today’s best with your class. <button type="button" class="dd-btn-quiet" id="seeBoard">Class board</button></p>`):''}
  <button type="button" class="dd-btn dd-wide" id="agBtn">New round ↻</button>`);$('agBtn').onclick=setup;setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
 
 /* ---------- modes, course, buttons ---------- */
@@ -1321,6 +1337,11 @@ addEventListener('keydown',e=>{if(e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey&
  if(q.has('project'))q.delete('project');else{q.set('project','');q.set('mode','puzzle');if(!q.get('level'))q.set('level','daily');q.set('course',S.course)}location.search=q.toString().replace(/project=(&|$)/,'project$1')}});
 {const pc=(params.get('course')||'').toUpperCase();if(COURSES.includes(pc))S.course=pc;const pm=params.get('mode');if(MODES.some(m=>m.id===pm)){S.mode=pm;const lr=params.get('level'),lv=parseInt(lr,10);S.lv=pm==='puzzle'&&lr==='daily'?0:Number.isFinite(lv)?(pm==='puzzle'?lv:lv-1):lvGet(pm)}else S.lv=lvGet(S.mode)}
 applySkin();buildModes();buildCourses();renderJ();setup();S.booted=true;
+/* 🏆 Class board (games/brand/classboard.v1.js): today's best timed Daily Rush score, opt-in, nickname only. Boards live at mwboards/sm-<class>/<date>. */
+if(window.ddBoard&&!PROJ){ddBoard.init({id:GAME_KEY,prefix:'sm-',period:'day',mode:'best',mount:'#lbBody',chip:'#lbChip',what:'best timed Daily Rush score today',unit:'pts',who:'Miner',empty:'No scores yet today. Play a timed 📅 Daily Rush to be first.'});if(J.dr&&J.dr.d===today()&&ddBoard.score()<J.dr.best)ddBoard.post(J.dr.best)}else{const b=$('classBoard');if(b)b.hidden=true}
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#seeBoard'))return;const b=$('classBoard');if(!b)return;b.open=true;if(window.ddView)try{ddView.reveal(b,{block:'start'})}catch(x){}});
+/* ?drill=acids (etc.): open straight into an 8-question Practice drill on one topic, for a Canvas link. Hydrates are CHEM 1A only. */
+{const dk=DRILL_SLUG[(params.get('drill')||'').toLowerCase()];if(dk&&!PROJ&&(dk!=='Hydrates'||S.course==='1A'))addEventListener('load',()=>setTimeout(()=>drill(dk),200))}
 if(params.get('mode'))addEventListener('load',()=>setTimeout(goTop,150));   /* deep link: open on the board */
 if(window.ddTour)ddTour.init({id:'saltmine',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!PROJ&&!J.xp&&!J.correct&&!params.get('mode')});
 addEventListener('DOMContentLoaded',()=>{refPanel();if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'#practice'})});

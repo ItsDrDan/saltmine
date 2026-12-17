@@ -31,7 +31,7 @@
     "spaced review",
     "daily puzzle"
   ],
-  "version": "2.0",
+  "version": "2.1",
   "status": "working",
   "provides": [
     {
