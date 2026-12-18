@@ -843,7 +843,7 @@ const BPROG={ten:j=>[j.correct,10],fifty:j=>[j.correct,50],names:j=>[j.names,15]
  allmine:j=>[MINE.filter(l=>j.mine[l.id]).length,MINE.length],orders:j=>[j.orders,10],myst:j=>[j.myst,10],cov:j=>[j.cov,10],hyd:j=>[j.hyd,5],acid:j=>[j.acid,10],rush:j=>[j.rush,2000],
  puz:j=>{const L=pzFor(S.course);return[L.filter(l=>j.puz[l.id]).length,L.length]},check:j=>[j.check,9],fix:j=>[j.fixed,10],streak3:j=>[j.day?j.day.best:0,3],streak7:j=>[j.day?j.day.best:0,7],streak30:j=>[j.day?j.day.best:0,30]};
 /* 📊 Mastery: the last 12 first tries in each family (salts, names, formulas, skill checks) */
-const DRILL_SLUG={type1:'Type I (fixed charge)',roman:'Type II (Roman numeral)',polyatomic:'Polyatomic ions',covalent:'Covalent (prefixes)',acids:'Acids',hydrates:'Hydrates'};
+const DRILL_SLUG={type1:'Type I (fixed charge)',roman:'Type II (Roman numeral)',polyatomic:'Polyatomic ions',covalent:'Covalent (prefixes)',acids:'Acids',hydrates:'Hydrates',warm:'warm'};
 const MTOPICS=['Type I (fixed charge)','Type II (Roman numeral)','Polyatomic ions','Covalent (prefixes)','Acids','Hydrates'];
 const MSHORT={'Type I (fixed charge)':'Type I metals','Type II (Roman numeral)':'Roman numerals','Polyatomic ions':'Polyatomic ions','Covalent (prefixes)':'Covalent (prefixes)','Acids':'Acids','Hydrates':'Hydrates'};
 function mastRec(topic,ok){if(PROJ||typeof ok!=='boolean'||!topic)return;let tp=String(topic).replace(/^(Naming|Formula from name): /,'');if(tp==='Type II (find the charge)')tp='Type II (Roman numeral)';if(!MTOPICS.includes(tp))return;
