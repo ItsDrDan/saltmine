@@ -322,6 +322,8 @@ const ANIONS=[['F^-','fluoride','fluorine'],['Cl^-','chloride','chlorine'],['Br^
  ['Cr2O7^2-','dichromate'],['C2O4^2-','oxalate'],['S2O3^2-','thiosulfate'],['SiO3^2-','silicate'],['SeO4^2-','selenate'],['TeO4^2-','tellurate'],['HPO4^2-','hydrogen phosphate'],
  ['O2^2-','peroxide'],['PO4^3-','phosphate'],['AsO4^3-','arsenate'],['BO3^3-','borate']];
 /* Left out of random pools (Salt Rush, Mother Lode): rarer Green Sheet ions, peroxide, and mercury(I) (Hg2 needs brackets in some formulas) */
+/* salts that don't exist as written (no (NH4)2O, (NH4)3N, Cu3N2...): one filter for Skill Check, Ion Map drills, Salt Rush and the daily vault */
+const realPair=(c,a)=>!(c==='NH4^+'&&['O^2-','S^2-','N^3-','P^3-','O2^2-'].includes(a))&&!(c==='Cu^2+'&&a==='N^3-');
 const NOT_RANDOM=['Hg2^2+','O2^2-','BrO3^-','IO3^-','SiO3^2-','SeO4^2-','TeO4^2-','AsO4^3-','BO3^3-'];
 const MAXT=5;   // most tiles in one salt
 const R=['','I','II','III','IV','V','VI','VII'],PRE=['','mono','di','tri','tetra','penta','hexa','hepta','octa','nona','deca'];
@@ -624,14 +626,15 @@ const pickR=a=>a[Math.floor(RND()*a.length)];
 function randomPool(myst){const cs=Object.values(ION).filter(i=>i.cat&&!i.myst&&!i.h&&!NOT_RANDOM.includes(i.id)),as=Object.values(ION).filter(i=>!i.cat&&!i.atom&&!i.water&&!NOT_RANDOM.includes(i.id));
  const tid=i=>myst&&i.type2&&ION[i.sym+'?']?i.sym+'?':i.id,fits=(c,a)=>(ION[c].myst?ION[c].opts:[c]).every(o=>tilesFor(ION[o],ION[a])<=MAXT);
  for(let t=0;t<500;t++){const cat=[...new Set([pickR(cs.filter(i=>!i.type2)),pickR(cs.filter(i=>i.type2&&(!myst||ION[i.sym+'?']))),pickR(cs)].map(tid))],an=[...new Set([pickR(as.filter(i=>!i.poly)).id,pickR(as.filter(i=>i.poly)).id,pickR(as).id])];
-  if(cat.length<3||an.length<3)continue;if(cat.every(c=>an.every(a=>fits(c,a))))return {cat,an}}
+  if(cat.length<3||an.length<3)continue;if(cat.every(c=>an.every(a=>fits(c,a)&&(ION[c].myst?ION[c].opts:[c]).every(o=>realPair(o,a)))))return {cat,an}}
  return {cat:['Na^+','Ca^2+','Fe^3+'],an:['Cl^-','O^2-','SO4^2-']}}
 /* ---------- v1.5: name → formula choices, compounds by key, Skill Check questions, puzzles ---------- */
 /* a formula from any counts (noPar: brackets left off, a real slip) */
 const fmlH=(C,m,A,n,noPar)=>{const p=(I,k)=>k>1?(I.poly&&!noPar?'('+bodyH(I.body)+')':bodyH(I.body))+'<sub>'+k+'</sub>':bodyH(I.body);return p(C,m)+p(A,n)};
 const fmlT=(C,m,A,n,noPar)=>{const p=(I,k)=>k>1?(I.poly&&!noPar?'('+I.body+')':I.body)+k:I.body;return p(C,m)+p(A,n)};
 /* Formula from a name: the right formula + 3 wrong ones, each a real slip with its reason */
-function formulaQ(cp){const ds=[],ans=cp.text,add=(h,t,why,slip)=>{if(ds.length<3&&t!==ans&&!ds.some(d=>d.t===t))ds.push({h,t,why,slip})};
+function formulaQ(cp){const ds=[],ans=cp.text,hg1=cp.C&&cp.C.id==='Hg^2+'&&!cp.cov&&!cp.acid&&!cp.hyd&&ION['Hg2^2+']?compound(ION['Hg2^2+'],cp.A):null,
+  add=(h,t,why,slip)=>{if(hg1&&t===hg1.text){why=`${hg1.html} is ${hg1.name}: mercury(I) is the Hg<sub>2</sub><sup>2+</sup> ion. Mercury(II) is Hg<sup>2+</sup> → ${cp.html}.`;slip='numeral-wrong'}if(ds.length<3&&t!==ans&&!ds.some(d=>d.t===t))ds.push({h,t,why,slip})};
  if(cp.hyd){const b=cp.base,w=cp.hyd,wH=k=>'·'+(k>1?k:'')+bodyH('H2O'),wT=k=>'·'+watT(k),pre=PRE[w]+'-';
   const fq=formulaQ(b).options.find(o=>o.t!==b.text);if(fq)add(fq.h+wH(w),fq.t+wT(w),`The salt part is wrong. ${fq.why}`,fq.slip);
   [w+1,w-1,w+2].filter(k=>k>=1&&k<=10).forEach(k=>add(b.html+wH(k),b.text+wT(k),`${cap(pre)} means ${w}, so ${hydName(w)} is ${w} H<sub>2</sub>O: ${cp.html}.`,'hyd-count'));
@@ -668,7 +671,7 @@ function kindWhy(cp,pick){const k=kindOf(cp);if(pick===k)return '';
   :`${cp.C.poly?`${ionH(cp.C)} (${cp.C.name}) is a cation`:`${cap(baseName(cp.C))} is a metal`}, so this is <b>ionic</b>: charges set the ratio, and the name has no prefixes${cp.hyd?' (only hydrate gets one)':''}.`}
 /* Skill Check: question makers by topic (the same topics the tracker uses) */
 const SKC=Object.values(ION).filter(i=>i.cat&&!i.myst&&!i.h&&!i.atom&&!NOT_RANDOM.includes(i.id)),SKA=Object.values(ION).filter(i=>!i.cat&&!i.atom&&!i.water&&!NOT_RANDOM.includes(i.id));
-function genIonic(okC,okA){for(let t=0;t<400;t++){const C=pickR(SKC.filter(okC)),A=pickR(SKA.filter(okA));if(tilesFor(C,A)<=MAXT)return compound(C,A)}return compound(ION['Na^+'],ION['Cl^-'])}
+function genIonic(okC,okA){for(let t=0;t<400;t++){const C=pickR(SKC.filter(okC)),A=pickR(SKA.filter(okA));if(tilesFor(C,A)<=MAXT&&realPair(C.id,A.id))return compound(C,A)}return compound(ION['Na^+'],ION['Cl^-'])}
 const GEN={'Type I (fixed charge)':()=>genIonic(C=>!C.type2&&!C.poly,A=>!A.poly),'Type II (Roman numeral)':()=>genIonic(C=>C.type2&&C.id!=='Hg2^2+',A=>!A.poly),
  'Polyatomic ions':()=>Math.random()<.25?genIonic(C=>C.poly,A=>!['N^3-','O^2-','P^3-','O2^2-'].includes(A.id)):genIonic(C=>!C.poly,A=>A.poly),'Covalent (prefixes)':()=>pickR(Object.values(MOLS)),
  'Acids':()=>compound(ION['H^+'],ION[pickR(Object.keys(ACIDS).filter(x=>ION[x]&&!NOT_RANDOM.includes(x)))]),'Hydrates':()=>pickR(Object.values(HYD))};
@@ -741,7 +744,7 @@ function dayRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.
  return ()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
 function pzDaily(date,course){const tier=dailyTier(date,course),T=DAILY_SETS[tier],R=dayRng('saltmine-'+date+(tier===5?'-1A':''));
  const pick=(a,n)=>{const b=a.slice(),o=[];while(o.length<n&&b.length)o.push(b.splice(Math.floor(R()*b.length),1)[0]);return o};
- const okPair=(c,a)=>!(c==='NH4^+'&&['O^2-','S^2-','N^3-'].includes(a));
+ const okPair=realPair;
  for(let tries=0;tries<60;tries++){
   let cats,ans,salts=[];const tiles=[],put=(id,n)=>{for(let i=0;i<n;i++)tiles.push(id)};
   if(T.kind==='cov'){const pool=Object.values(MOLS).filter(m=>m.m+m.n<=MAXT),ms=[pick(pool,1)[0]],els=new Set([ms[0].C.id,ms[0].A.id]);
@@ -882,7 +885,7 @@ function ionRec(cp,ok){if(PROJ||!cp||cp.cov||typeof ok!=='boolean')return;J.ionm
 const ionSt=id=>{const s=(J.ionm||{})[id]||'',n=s.length,r=s.split('').filter(c=>c==='1').length;return !n?'new':s.slice(-1)==='0'||r/n<.67?'shaky':n>=3&&r/n>=.8?'solid':'learn'};
 const ION_GROUPS=[['Fixed-charge metals',I=>I.cat&&!I.type2&&!I.poly],['Roman-numeral metals',I=>I.cat&&I.type2],['Simple anions',I=>!I.cat&&!I.poly],['Polyatomic ions',I=>I.poly]];
 const mapIons=()=>Object.values(ION).filter(I=>mapIon(I)&&(!NOT_RANDOM.includes(I.id)||(J.ionm||{})[I.id]));
-function ionQs(id){const I=ION[id];if(!I)return [];const pool=shuf(allCps().filter(c=>(c.C===I||c.A===I)&&!c.hyd&&(NOT_RANDOM.includes(id)||![c.C.id,c.A.id].some(x=>NOT_RANDOM.includes(x)))));
+function ionQs(id){const I=ION[id];if(!I)return [];const pool=shuf(allCps().filter(c=>(c.C===I||c.A===I)&&!c.hyd&&realPair(c.C.id,c.A.id)&&(NOT_RANDOM.includes(id)||![c.C.id,c.A.id].some(x=>NOT_RANDOM.includes(x)))));
  return pool.slice(0,8).map((cp,i)=>({cp,dir:i%2?'formula':'name',cls:false,topic:topicOf(cp)}))}
 /* 🧪 Daily Ions warm-up: 5 quick questions, one salt per ion: shaky ions first (worst first), then ones still being learned, always 1 not tried yet, then solid ones not seen for a while. Finishing it keeps the daily streak. */
 function warmIons(){const ids=mapIons().filter(I=>ionQs(I.id).length).map(I=>I.id),m=J.ionm||{},sc=id=>{const s=m[id]||'';return s.split('').filter(c=>c==='1').length/(s.length||1)};
@@ -1059,7 +1062,7 @@ function make(cp,path){S.lock=true;const gen=S.gen;if(S.def.puzzle){S.hist.push(
   else if(S.def.name&&!S.named.has(cp.key)){S.nqNote=sh;askName(cp)}else{S.msg=`${sh}✅ ${cp.html} is <b>${cp.name}</b>.`;S.msgK='good';sr(`Made ${cp.text}, ${cp.name}`);finishTurn()}},RM?0:340)},RM?0:270)}
 function pzHintGo(){const b={n:20000},sol=pzSolve(pzGridIds(),null,b);clearHint();S.sel=[];
  if(!sol||!sol.length){S.msg=b.n<0?'💡 Try the biggest salt first.':'💡 No way to clear every tile from here. Tap <b>↶ Undo</b>.';S.msgK='';drawSel();sr(S.msg);return}
- S.pzHint=true;sol[0].cells.forEach(([r,c])=>{const el=EL.get(S.grid[r][c].id);if(el)el.classList.add('hintg')});
+ S.pzHint=true;S.hinted=true;sol[0].cells.forEach(([r,c])=>{const el=EL.get(S.grid[r][c].id);if(el)el.classList.add('hintg')});
  S.msg=`💡 Mine these glowing tiles next: ${sol[0].cp.html} keeps the board clearable.`;S.msgK='';drawSel();sr('Hint: make '+sol[0].cp.text)}
 /* Puzzle Vault: after a salt, is the board clear, stuck, or no longer clearable? */
 function pzGridIds(){return S.grid.map(r=>r.map(t=>t?t.ion:null))}
@@ -1160,7 +1163,7 @@ function quizStart(fix){ac();let qs;const due=dueMist().sort((a,b)=>a.due-b.due)
  S.quiz={qs,n:qs.length,i:0,right:0,fix,drill:dr||null,againDone:false};S.playing=true;S.t0=Date.now();S.log=[];renderLog();quizAsk()}
 const quizHead=q=>{const Q=S.quiz;return `<p class="ovk">${Q.drill==='warm'?'🧪 Daily Ions warm-up':Q.drill?'🎯 Practice: '+esc(drillName(Q.drill)):Q.fix?'🔁 Fix-it':'📝 Skill Check'} · ${q.again?'🔁 One more like it':`${Q.i+1} of ${Q.n}`}${q.mk&&!Q.fix?' · 🔁 back again':''}</p>`};
 function quizSave(clear){if(PROJ)return;try{const k=GAME_KEY+'-quiz';if(clear||!S.quiz){localStorage.removeItem(k);return}const Q=S.quiz;
- localStorage.setItem(k,JSON.stringify({at:Date.now(),course:S.course,i:Q.i,right:Q.right,fix:!!Q.fix,drill:Q.drill,againDone:Q.againDone,qs:Q.qs.map(q=>({key:q.cp.key,dir:q.dir,cls:q.cls,topic:q.topic,mk:q.mk,miss:q.miss,again:q.again}))}))}catch(e){}}
+ localStorage.setItem(k,JSON.stringify({at:Date.now(),course:S.course,i:Q.i,right:Q.right,fix:!!Q.fix,drill:Q.drill,againDone:Q.againDone,qs:Q.qs.map(q=>({key:q.cp.key,dir:q.dir,cls:q.cls,topic:q.topic,mk:q.mk,miss:q.miss,again:q.again,ion:q.ion}))}))}catch(e){}}
 function quizSaved(){try{const o=JSON.parse(localStorage.getItem(GAME_KEY+'-quiz')||'null');if(!o||Date.now()-o.at>6*36e5||o.course!==S.course||!o.i)return null;const qs=o.qs.map(q=>Object.assign({},q,{cp:cpFromKey(q.key)}));if(qs.some(q=>!q.cp))return null;o.qs=qs;return o}catch(e){return null}}
 function quizResume(o){ac();S.quiz={qs:o.qs,n:o.qs.filter(q=>!q.again).length,i:o.i,right:o.right,fix:o.fix,drill:o.drill||null,againDone:o.againDone};S.playing=true;S.t0=Date.now();S.log=[];renderLog();quizAsk()}
 function quizAsk(){const Q=S.quiz,q=Q.qs[Q.i];quizSave();q.miss=false;q.done=false;S.nq=null;S.msg='';S.msgK='';hud();drawSel();
@@ -1175,7 +1178,7 @@ const quizTopic=(q,kind)=>kind?'Ionic or covalent?':(q.dir==='name'?'Naming: ':'
 function quizMiss(q,slip,kind){S.combo=0;sfx('bad');if(q.miss)return;q.miss=true;q.slip=slip;track({topic:quizTopic(q,kind),correct:false,slip,cp:kind?null:q.cp});
  if(q.mk)mistResult(q.mk,false);else if(!q.again)saveMistake(q.cp,q.dir,kind?'kind':slip);hud()}
 function quizRight(q,why){const Q=S.quiz,last=Q.i>=Q.qs.length-1&&(Q.againDone||!Q.qs.some(x=>x.miss&&!x.again));q.done=true;S.nq=null;
- if(!q.miss){if(!q.again){Q.right++;S.score++;wkAdd(1)}S.combo++;xp(5);sfx('ding');track({topic:quizTopic(q),correct:true,slip:'',cp:q.cls?null:q.cp});if(q.mk)mistResult(q.mk,true);badgeCheck()}
+ if(!q.miss){if(!q.again){Q.right++;S.score++;wkAdd(1)}S.combo++;xp(5);sfx('ding');track({topic:quizTopic(q),correct:true,slip:'',cp:q.cp});if(q.mk)mistResult(q.mk,true);badgeCheck()}
  S.log.unshift(q.cp);renderLog();hud();
  $('nfb').innerHTML=`<div class="good">✅ ${q.miss||q.again?'':'<b>+1</b> '}${why}</div><button type="button" class="dd-btn dd-wide" id="goOn">${last?'See your score →':'Next question →'}</button>`;
  $('goOn').onclick=quizNext;$('goOn').focus({preventScroll:true});fbView();sr('Correct. '+(q.dir==='name'?q.cp.name:q.cp.text))}
@@ -1305,7 +1308,10 @@ function intro(){if(S.def.quiz)return quizIntro();const d=S.def,mv=Number.isFini
  ovShow(h);introFocus();$('goBtn').onclick=start;const tb=$('tmBtn');if(tb)tb.onclick=()=>{S.timerOn=!S.timerOn;ui.timer=S.timerOn;saveUI();S.time=S.timerOn?RUSH.time:0;intro();hud()}}
 function start(){if(S.def.daily&&S.def.daily!==today()&&!S.made){setup();return}ac();ovHide();S.playing=true;S.t0=Date.now();S.msg='';drawSel();paintUndo();
  /* phones: meter, board and Make it / Hint / Clear all on screen, clear of Safari's bottom toolbar */
- if(window.ddView&&phone())try{ddView.reveal($('actRow'),{block:'nearest',keep:$('meter'),margin:84})}catch(e){}if(S.mode==='rush'&&S.timerOn)startTimer();
+ if(window.ddView&&phone())try{ddView.reveal($('actRow'),{block:'nearest',keep:$('meter'),margin:84})}catch(e){}
+ /* desktop: if the card is cut off (top row of the board above the screen), bring the whole play card into view */
+ else if(window.ddView&&!PROJ)try{const r=$('practice').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)ddView.reveal($('practice'),{block:'start',behavior:'auto'})}catch(e){}
+ if(S.mode==='rush'&&S.timerOn)startTimer();
  const t=S.grid[S.kf[0]]&&S.grid[S.kf[0]][S.kf[1]];if(t&&EL.get(t.id)&&matchMedia('(hover:hover)').matches)EL.get(t.id).focus({preventScroll:true})}
 let TM=0;function startTimer(){stopTimer();let last=Date.now();TM=setInterval(()=>{const now=Date.now(),dt=Math.min(.5,(now-last)/1000);last=now;if(!S.playing||S.nq||document.hidden)return;S.time-=dt;hud();if(S.time<=0&&!S.lock)endRush()},250)}
 function stopTimer(){clearInterval(TM);TM=0}
@@ -1382,7 +1388,7 @@ function cgpMake(n){const out=[],seen=new Set();
  for(let r=0;r<8&&out.length<n;r++)for(const q of skillQs(S.course)){if(out.length>=n)break;const cp=q.cp;if(seen.has(cp.key))continue;seen.add(cp.key);
   const ionic=!cp.cov&&!cp.acid&&!cp.hyd,h=CGP_HINT[q.topic]||'';
   if(q.cls){const k=kindOf(cp),w=['Ionic','Covalent','Acid'].filter(o=>o!==k);
-   out.push({t:'Ionic, covalent or acid?',q:`Is ${cp.html} ionic, covalent or an acid?`,c:[k,...w],x:['',...w.map(o=>kindWhy(cp,o))],h:'Metal + nonmetal (or a polyatomic ion) is ionic. Two nonmetals is covalent. H first, in water (aq), is an acid.',w:kindWhy(cp,k)});continue}
+   out.push({t:'Ionic, covalent or acid?',q:`Is ${cp.html} ionic, covalent or an acid?`,c:[k,...w],x:['',...w.map(o=>kindWhy(cp,o))],h:'Metal + nonmetal (or a polyatomic ion) is ionic. Two nonmetals is covalent. H first, in water (aq), is an acid.',w:kindWhy(cp,k==='Ionic'?'Covalent':'Ionic')});continue}
   if(q.dir==='name'&&ionic){const nq=nameQ(cp),wrong=nq.options.filter(o=>o!==cp.name);
    out.push({t:'Name it: '+q.topic,q:`Name the compound ${cp.html}.`,c:[cp.name,...wrong],x:['',...wrong.map(o=>nq.whyNot[o]||'')],h:'Name the cation first, then the anion. Does the metal need a Roman numeral?',w:nameWhy(cp)});continue}
   const f=formulaQ(cp),wr=f.options.filter(o=>o.why);

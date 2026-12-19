@@ -2,9 +2,9 @@
 
 Arcade game for CHEM 1A (OpenStax 2.7) and CHEM 3A (Ch 4). Live at https://itsdrdan.github.io/saltmine/
 
-Current version: 2.3
+Current version: 2.3.2
 
-Drag across touching ion tiles to build a neutral salt (one cation kind + one anion kind, charges add to zero, lowest ratio), then build its name from word tiles. Salt School (12 lessons) → Mine Levels (25) and Puzzle Vault (10 hand-built boards) → Salt Rush (90 s) and Skill Check (10 questions like the test).
+Drag across touching ion tiles to build a neutral salt (one cation kind + one anion kind, charges add to zero, lowest ratio), then build its name from word tiles. Salt School (12 lessons) → Mine Levels (25) and Puzzle Vault (a new board every day + 20 hand-built boards; 2 are CHEM 1A hydrates) → Salt Rush (90 s) and Skill Check (10 questions like the test).
 
 Training wheels come off level by level: tile names go, then charges go (recall them), and ❓ tiles hide a metal's charge (Fe + 3 Cl⁻ → Fe is 3+, iron(III)). 🧾 Order levels go the other way: a name is given, build its formula.
 
@@ -25,6 +25,7 @@ Base: `https://itsdrdan.github.io/saltmine/?class=drdan` (fills in the class cod
 | Today's Daily Rush | `?class=drdan&mode=rush&level=2` |
 
 ## Versions
+- v2.3.2 (2026-12-18): Fable review fixes. Skill Check "ionic, covalent or acid?" questions now count a right first try for the salt's ions too (before, they could only add misses to the Ion Map and the Hub's Ions to reteach). Desktop: pressing Start brings the whole play card into view, so the top row of the board is never cut off. One shared filter (`realPair`) keeps salts that don't exist as written ((NH₄)₂O, (NH₄)₃N, (NH₄)₃P, Cu₃N₂) out of Skill Check, Ion Map drills, Salt Rush and the daily vault. Present to class: the ionic/covalent/acid questions now show their explanation. A resumed Daily Ions warm-up keeps its ion summary. "Write the formula for mercury(II) chloride": Hg₂Cl₂ is now explained as mercury(I) chloride (the Hg₂²⁺ ion). The Puzzle Vault 💡 Hint now halves that salt's points, as the tips say.
 - v2.3.1 (2026-12-18): phone turned sideways (landscape pass). On a short landscape screen (height 500 px or less, e.g. iPhone 844×390) a mine splits into two columns: the board stays in view on the left, as tall as the screen, with the title, levels, score, goal, charge meter, Make it / Hint / Clear and the salt log on the right; smaller header; name panels fit the board; toasts sit bottom-right so they never cover Check. iPad sideways (1024×768): the board sits beside the meter and buttons so the whole board and Make it fit. `viewport-fit=cover` with `env(safe-area-inset-*)` padding for the notch and home bar; dvh with a vh fallback. Turning the phone mid-level brings the mine back into view; the level, score and any open name panel stay. Desktop, the 📽️ projector vault and portrait phones are unchanged.
 - v2.3 (2026-12-17): 🧪 Daily Ions warm-up: 5 quick questions picked from your Ion Map (shaky ions first, worst first, then ones still being learned, always one not tried yet). Finishing it keeps the 🔥 daily streak, same as Today’s Vault (streak badges now say vault or warm-up). Start it from Skill Check, the Ion Map, or `?drill=warm`. Each answer now sends its salt as a question code (`n:` name it, `f:` formula, `m:` made on the board, then `cation|anion`, `·n` for hydrates; outcome style, ver `out1`), so the Chemistry Professor Hub lists Salt Mine! in Questions to check and builds the **Ions to reteach** panel (games/stats.html).
 - v2.2.1 (2026-12-17): 🔥 On a Roll, 📅 Vault Week and 🏆 Vault Keeper streak badges get their pictures (made with ChatGPT in the badge style; full-size source in Study Games/Salt Mine/v2.1 art source/).
