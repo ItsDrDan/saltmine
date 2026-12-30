@@ -2,12 +2,13 @@
 
 Arcade game for CHEM 1A (OpenStax 2.7) and CHEM 3A (Ch 4). Live at https://itsdrdan.github.io/saltmine/
 
-Current version: 2.3.2
+Current version: 2.4.0
 
 Drag across touching ion tiles to build a neutral salt (one cation kind + one anion kind, charges add to zero, lowest ratio), then build its name from word tiles. Salt School (12 lessons) → Mine Levels (25) and Puzzle Vault (a new board every day + 20 hand-built boards; 2 are CHEM 1A hydrates) → Salt Rush (90 s) and Skill Check (10 questions like the test).
 
 Training wheels come off level by level: tile names go, then charges go (recall them), and ❓ tiles hide a metal's charge (Fe + 3 Cl⁻ → Fe is 3+, iron(III)). 🧾 Order levels go the other way: a name is given, build its formula.
 
+- v2.4.0 (2026-12-30): 🎬 **Watch It Happen** button (shared `games/brand/watch.v1.js`): ionic bonding, give and take. The animations live in the textbook repos; edit them there.
 - Deep links: `?course=3A`, `?mode=learn|mine|puzzle|rush|check`, `&level=N (Puzzle Vault: 1–10 or daily); add `&project` for the 📽️ class vault on the projector`.
 - Check: `node tools/check.js` (needs the `questionbank` clone next to this repo). It checks every ion against `questionbank/data/ions.json`, 36 hand-checked formulas and names, the Name-it choices for every cation–anion pair, and random Rush pools. In the browser console, `audit()` runs the pool checks.
 
